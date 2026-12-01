@@ -87,9 +87,13 @@ Two files exist:
 - `student-terms.js` (repository root)
 - `assets/student-terms.js`
 
-The embedded admin loader and standalone `admin.html` load the root file. The two copies have matching function-name inventories but are not byte-identical; differences include CSS, generated markup, and later logic. The root file is the runtime source used by the inspected entry points. The asset copy's intended consumer is unresolved.
+The root file is the canonical runtime source. Both inspected admin entry paths load it:
+- Embedded admin loader in `assets/gym20-script-01.js` loads `/student-terms.js?v=20261126-student-terms-canonical-v2`.
+- Standalone `admin.html` loads `./student-terms.js?v=20261125-student-terms-canonical-v1`.
 
-Important CI mismatch: `.github/workflows/admin-rebuild-check.yml` asserts exact equality between these files. It also searches for `20261122-term-session-count-sync-v1` in `admin.html` and `assets/gym20-script-01.js`, but that string is absent from both files at this baseline. Resolve the intended source-of-truth and update the test contract together; do not blindly copy one file over the other.
+Git history explains the duplicate: on 2026-11-21, commits `191e02e` and `c6cb7cb` introduced and switched the embedded admin to `/assets/student-terms.js`. Subsequent changes copied calendar fixes to both files on 2026-11-22. Later, the embedded admin was moved back to the root file (canonical cache key dated 2026-11-25/26); by the 2026-11-26 decoupling commit `f4b29f0`, its required module explicitly loaded `/student-terms.js`. The current checked entry pages contain no runtime script reference or prefetch for `assets/student-terms.js`. It is therefore a stale duplicate from the earlier path experiment, not a second active implementation.
+
+Important CI mismatch: `.github/workflows/admin-rebuild-check.yml` still asserts exact equality between the root canonical file and the stale asset copy. It also searches for `20261122-term-session-count-sync-v1` in `admin.html` and `assets/gym20-script-01.js`, but the current entry points use different cache keys. These assertions are stale and likely to fail on a PR touching watched paths. Do not synchronize or delete the asset copy merely to satisfy CI; update the workflow to test the canonical runtime file and explicitly document the legacy duplicate decision in a separate reviewed change.
 
 ## 7. Supabase data architecture
 
