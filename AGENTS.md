@@ -49,7 +49,7 @@
 
 ## Known baseline audit findings (2026-12-01)
 - `student-terms.js` is canonical; `assets/student-terms.js` is a stale duplicate left from the temporary 2026-11-21 asset-path experiment. They are not identical and have functional/markup differences.
-- `.github/workflows/admin-rebuild-check.yml` currently asserts those files are identical and checks for a cache key absent from both `admin.html` and `assets/gym20-script-01.js`. A PR touching its watched paths is therefore expected to fail those checks until the workflow or sources are reconciled.
+- At the protected baseline, `.github/workflows/admin-rebuild-check.yml` incorrectly asserted that the canonical root module and stale asset copy were identical and checked for an obsolete cache key. The audit branch updates these checks to validate the actual canonical runtime path and shared student-selection contract; the revised static assertions passed locally within the audit inspection, but GitHub Actions has not yet been run.
 - `optimize-music-image.yml` is a write-capable workflow restricted to pushes to `main` when that workflow file changes; it commits and pushes generated files.
 - The Supabase project returned a warning that leaked-password protection is disabled. This is recorded for review; do not change Auth settings without approval.
 - The three deployed push Edge Functions were not byte-for-byte identical to the repository copies at audit time. Compare behavior and deployment history before changing either side.
