@@ -376,15 +376,22 @@
     try{
       const registration=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
       await navigator.serviceWorker.ready;
-      const subscription=await registration.pushManager.getSubscription();
+      let subscription=await registration.pushManager.getSubscription();
       if(!subscription){
-        setExercisePushButtonState(button,false);
-        exercisePushStatus(Notification.permission==='denied'?'اجازه اعلان برای سایت مسدود است. از تنظیمات مرورگر فعالش کن.':'برای دریافت گزارش انجام تمرین، اعلان این گوشی را فعال کن.');
-        return;
+        if(Notification.permission!=='granted'){
+          setExercisePushButtonState(button,false);
+          exercisePushStatus(Notification.permission==='denied'?'اجازه اعلان برای سایت مسدود است. از تنظیمات گوشی فعالش کن.':'برای فعال‌سازی اعلان انجام تمرین، دکمه قرمز را بزن.');
+          return;
+        }
+        const config=await invokeExercisePush({action:'admin-config'});
+        subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(config.public_key)});
       }
       const state=await invokeExercisePush({action:'admin-status',endpoint:subscription.endpoint});
-      setExercisePushButtonState(button,!!state.active);
-      exercisePushStatus(state.active?'اعلان انجام تمرین برای این گوشی فعال است.':'اشتراک اعلان این گوشی هنوز برای مدیر فعال نشده است.');
+      if(!state.active){
+        await invokeExercisePush({action:'admin-subscribe',subscription:subscription.toJSON(),user_agent:navigator.userAgent});
+      }
+      setExercisePushButtonState(button,true);
+      exercisePushStatus(state.active?'اعلان انجام تمرین برای مدیر فعال است.':'اشتراک اعلان مدیر به‌صورت خودکار بازیابی و فعال شد.');
     }catch(e){
       setExercisePushButtonState(button,false);
       exercisePushStatus('بررسی وضعیت اعلان ناموفق بود: '+(e.message||'خطای ارتباط'),true);
