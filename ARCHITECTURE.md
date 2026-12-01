@@ -124,7 +124,12 @@ The project listed these deployed functions:
 - `telegram-channel-info` (version 2)
 - `student-push-admin` (version 4)
 
-The deployed copies of `student-push`, `student-push-admin`, and `student-push-cron` were not byte-for-byte identical to their GitHub source files during this audit. This can be caused by deployment-time edits or formatting, but must be investigated before a deployment or behavior change. Server credentials remain server-side.
+The deployed copies of `student-push` (v6), `student-push-admin` (v4), and `student-push-cron` (v8) differ behaviorally from their GitHub source files during this audit:
+- `student-push`: deployed code releases the exercise-notification deduplication claim when any device fails (`sent < subs.length`); repository source releases it only when no device succeeds (`sent === 0`). This changes whether partial failures are retried.
+- `student-push-admin`: deployed custom-message notifications derive the title from the message; repository source uses the fixed title `وقت تمرینه! 💪🔥`.
+- `student-push-cron`: deployed code searches a 3-minute pre-target session window rather than 1 minute, adds a session-specific title, checks active subscriptions before creating a delivery claim, and releases claims after partial device failures. Repository source uses a 1-minute window and releases the claim only when no device succeeds.
+
+These are material behavior differences, not just formatting. Do not deploy repository copies over the live functions until the intended retry/title/window behavior is decided and reconciled with tests. Server credentials remain server-side.
 
 Supabase returned one warning: leaked-password protection is disabled. No Auth or database settings were changed during this audit.
 
