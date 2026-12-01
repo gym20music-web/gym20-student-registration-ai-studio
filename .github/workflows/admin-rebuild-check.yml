@@ -69,8 +69,8 @@ jobs:
           root = Path("student-terms.js").read_text(encoding="utf-8")
           integrated = Path("assets/gym20-script-01.js").read_text(encoding="utf-8")
           standalone = Path("admin.html").read_text(encoding="utf-8")
-          assert re.search(r"""['"]/?student-terms\\.js\\?v=[^'"]+""", integrated), "Embedded admin must load the canonical root student-terms.js"
-          assert re.search(r"""['"]\\./student-terms\\.js\\?v=[^'"]+""", standalone), "Standalone admin must load the canonical root student-terms.js"
+          assert re.search(r"""['"]/?student-terms\.js\?v=[^'"]+""", integrated), "Embedded admin must load the canonical root student-terms.js"
+          assert re.search(r"""['"]\./student-terms\.js\?v=[^'"]+""", standalone), "Standalone admin must load the canonical root student-terms.js"
           assert "/assets/student-terms.js" not in integrated, "Embedded admin must not load the legacy duplicate from assets"
           assert "window.gym20SelectedStudentContext=" in root, "Canonical student-terms module must publish shared student/term context"
           assert "gym20:student-selected" in root and "gym20:student-term-selected" in root, "Canonical module must preserve student/term selection events"
@@ -97,8 +97,8 @@ jobs:
 
           standalone = Path("admin.html").read_text(encoding="utf-8")
           integrated = Path("assets/gym20-script-01.js").read_text(encoding="utf-8")
-          assert re.search(r"""\\./student-terms\\.js\\?v=[^'"]+""", standalone), "Standalone admin student-terms URL must include a cache key"
-          assert re.search(r"""['"]/student-terms\\.js\\?v=[^'"]+""", integrated), "Embedded admin student-terms URL must include a cache key"
+          assert re.search(r"""\./student-terms\.js\?v=[^'"]+""", standalone), "Standalone admin student-terms URL must include a cache key"
+          assert re.search(r"""['"]/student-terms\.js\?v=[^'"]+""", integrated), "Embedded admin student-terms URL must include a cache key"
           print("Canonical student-terms cache-busting checks passed")
           PY
       - name: Check schedule migration regression
