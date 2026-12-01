@@ -1,0 +1,152 @@
+# GYM20 architecture and operational map
+
+Audit baseline: 2026-12-01  
+Repository: `gym20music-web/gym20-student-registration-ai-studio`  
+Baseline commit: `2234beb1d3cea002d418eb58bf80ba4de1af955a`  
+Protected snapshot: `backup/gym20-baseline-2026-12-01`  
+Audit branch: `chore/prompt-friendly-audit`
+
+## 1. Runtime overview
+
+GYM20 is a static front end backed by Supabase. The repository has no root `package.json` or root `README.md` at this baseline. Runtime assets are served as static files; classic browser scripts, global bindings, HTML IDs, and explicit script order are important parts of the architecture.
+
+### Entry pages
+| File | Role |
+|---|---|
+| `index.html` | Public registration/home page, pricing/style/region selection, and embedded admin modal |
+| `student.html` | Student schedule, term selector, individual/group exercises, push controls |
+| `admin.html` | Separate standalone admin interface |
+| `404.html` | Routes GitHub Pages short student URLs to `student.html?c=<code>` |
+| `sw.js` | Push display and notification-click navigation |
+
+The public short-link form is `/s/<12-hex-code>`. The service worker rewrites notification clicks for this route to `/student.html?c=<code>`.
+
+## 2. Public home page script graph
+
+`index.html` loads a bundled stylesheet and then the following classic scripts with `defer` in this order:
+
+1. `assets/gym20-guided-flow.js`
+2. `assets/gym20-admin-tab-sort.js`
+3. `supabase-auth.js`
+4. `assets/gym20-script-01.js`
+5. `assets/gym20-region-pricing-map.js`
+6. `assets/gym20-script-02.js` through `assets/gym20-script-07.js`
+
+The split script files are not independent modules. They share DOM state and browser globals. `gym20-script-01.js` contains most registration and embedded-admin behavior; the other files provide dropdowns, music animation, rule selection, and small browser-specific behavior.
+
+The CSS bundle is `assets/gym20-home.bundle.css`. The split-assets workflow checks that the bundle contains its source CSS files in the expected order.
+
+## 3. Admin paths
+
+There are two admin implementations:
+
+### Embedded admin (from `index.html`)
+- Authentication helper: `supabase-auth.js`, exposed as `window.GYM20AdminAuth`.
+- Main UI and shared globals: `assets/gym20-script-01.js`.
+- Student/term module: root `student-terms.js`, loaded lazily by `loadGym20AdminModules()`.
+- Exercise module: root `student-exercises.js`, loaded after the exercise tab/student workspace is activated.
+- Push controls: `student-push-admin.js`, loaded as an optional module.
+- Cross-module selection events include `gym20:student-selected` and `gym20:student-term-selected`.
+
+### Standalone admin (`admin.html`)
+- Main UI/auth/data logic: `admin-panel.js`.
+- Loads Supabase JS v2 from jsDelivr.
+- Loads root `student-terms.js`, `student-push-admin.js`, and `student-exercises.js` as deferred scripts.
+- Contains a small inline bridge for student and term selection events.
+
+The two paths share Supabase tables and some modules but do not share the same top-level admin implementation. Test both paths when modifying common modules.
+
+## 4. Student runtime
+
+`student.html` dynamically creates a per-student web manifest and normalizes a short URL to `/s/<code>`. It loads `student-view.js`.
+
+`student-view.js`:
+- Uses the public Supabase Publishable key and direct REST/RPC requests.
+- Loads the public schedule through `get_student_public_schedule_by_code` or the token-based equivalent.
+- Loads individual and group exercise data through public RPCs.
+- Persists a cached schedule in local storage and refreshes the schedule periodically.
+- Refreshes exercises periodically and on visibility/focus events.
+- Registers/updates student push subscriptions through `student-push`.
+- Submits exercise completion through RPCs and then requests an admin push notification.
+
+Individual exercises are moved to the archive after 24 hours based on `created_at`; both completed and incomplete items are represented there, and the archive summary counts incomplete items. Group exercises have a separate current/archive presentation.
+
+## 5. Exercise administration
+
+`student-exercises.js` owns the admin-side individual and group exercise UI:
+- Reads student and term data from schema `gym20`.
+- Reads/writes `student_exercises`, `exercise_groups`, `exercise_group_members`, and `group_exercises`.
+- Synchronizes selected student and term state with the term workspace through custom window events.
+- Uses the authorized admin client supplied by the surrounding admin implementation.
+
+Do not create a second student/term selector or a competing source of selected-student state without checking this integration.
+
+## 6. Student/term module duplication
+
+Two files exist:
+- `student-terms.js` (repository root)
+- `assets/student-terms.js`
+
+The embedded admin loader and standalone `admin.html` load the root file. The two copies have matching function-name inventories but are not byte-identical; differences include CSS, generated markup, and later logic. The root file is the runtime source used by the inspected entry points. The asset copy's intended consumer is unresolved.
+
+Important CI mismatch: `.github/workflows/admin-rebuild-check.yml` asserts exact equality between these files. It also searches for `20261122-term-session-count-sync-v1` in `admin.html` and `assets/gym20-script-01.js`, but that string is absent from both files at this baseline. Resolve the intended source-of-truth and update the test contract together; do not blindly copy one file over the other.
+
+## 7. Supabase data architecture
+
+Live project at audit time:
+- Name: `gym20-recovery`
+- Project ref: `ubrafxjpnqtjnjdaskba`
+- Region: `eu-west-2`
+- PostgreSQL major version: 17
+- Application schema: `gym20`
+- All inspected application tables in `gym20` had RLS enabled; no application tables were returned in `public`.
+
+Major data areas:
+- Identity/authorization: `profiles`
+- Students and course enrollment: `students`, `courses`, `enrollments`
+- Term scheduling: `student_terms`, `term_enrollments`, `term_schedule_versions`, `class_sessions`, `class_session_styles`, `attendance`
+- Site and registration: `site_settings`, `public_registration_requests`
+- Finance: `payments`, `student_payments`
+- Individual/group exercise: `student_exercises`, `exercise_groups`, `exercise_group_members`, `group_exercises`, `group_exercise_completions`
+- Push: `student_push_vapid`, `student_push_subscriptions`, `student_push_deliveries`, `admin_push_subscriptions`, `admin_exercise_push_deliveries`, `admin_group_exercise_push_deliveries`
+
+The live migration history at audit time contained migrations from `20261118075334_gym20_core_schema` through `20261122003826_group_exercises` (20 recorded migrations). Verify live migration state before any schema change.
+
+### Edge Functions
+The project listed these deployed functions:
+- `telegram-notify` (version 5)
+- `student-push` (version 6)
+- `student-push-cron` (version 8)
+- `telegram-channel-info` (version 2)
+- `student-push-admin` (version 4)
+
+The deployed copies of `student-push`, `student-push-admin`, and `student-push-cron` were not byte-for-byte identical to their GitHub source files during this audit. This can be caused by deployment-time edits or formatting, but must be investigated before a deployment or behavior change. Server credentials remain server-side.
+
+Supabase returned one warning: leaked-password protection is disabled. No Auth or database settings were changed during this audit.
+
+## 8. GitHub Actions and deployment safety
+
+### `admin-rebuild-check.yml`
+- Trigger: pull requests targeting `main` when watched admin, term, exercise, or migration files change.
+- Checks JS syntax, duplicate IDs and required admin scripts, term-file equality, calendar behavior, a cache-busting string, and a migration contract.
+- At the audit baseline, the term-file equality and cache-key assertions are inconsistent with the checked-in files and are expected to fail when the workflow is triggered by its watched paths.
+
+### `validate-split-assets.yml`
+- Trigger: pull requests targeting `main` when public entry pages, student view, assets, or the workflow itself change.
+- Checks JavaScript syntax, CSS bundle/source ordering, script ordering, expected asset references, and CSS brace balance.
+
+### `optimize-music-image.yml`
+- Trigger: push to `main` when the workflow file itself changes.
+- It processes `music.jpg`, writes `music.webp`, updates references in `index.html`, and commits/pushes the result.
+- This is write-capable and must be treated as a production-affecting workflow.
+
+The available repository inspection did not expose the GitHub Pages publishing-source setting. The absence of a Pages workflow file is not proof of the configured publishing source. Verify the Pages settings in GitHub before making claims about which branch is published.
+
+## 9. Audit boundaries and known unknowns
+
+This audit was read-only against application code and Supabase metadata. It did not:
+- modify production source, DNS, GitHub Pages settings, Supabase schema/data, Auth settings, secrets, or Edge Functions;
+- deploy or merge any branch;
+- create a backup of Supabase data or GitHub/DNS settings.
+
+The GitHub baseline branch preserves repository code only. Database backups, DNS records, Pages settings, and secret values require separate approved procedures. Never copy secrets into this repository.
