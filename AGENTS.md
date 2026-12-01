@@ -21,7 +21,7 @@
 - `student-terms.js` relies on shared global bindings such as `gym20OwnerAuthorized` and `gym20AdminClient`. Preserve the load order and event contracts.
 - `student-exercises.js` communicates with the term workspace through events including `gym20:student-selected`, `gym20:student-term-selected`, `gym20:students-loaded`, and `gym20:exercise-tab-opened`.
 - `admin.html` is a second, standalone admin interface. It loads `admin-panel.js`, root `student-terms.js`, `student-push-admin.js`, and `student-exercises.js` directly. Do not assume it is identical to the modal admin interface.
-- The root `student-terms.js` is the current file loaded by both checked admin entry paths. `assets/student-terms.js` is a divergent duplicate. Do not overwrite or synchronize either copy until its history, consumers, and intended role are resolved.
+- The root `student-terms.js` is the canonical file loaded by both checked admin entry paths. Git history shows the embedded admin briefly switched to `/assets/student-terms.js` on 2026-11-21, then returned to the root file by 2026-11-25/26. The asset copy is a stale divergent duplicate with no current runtime reference found in the inspected entry points. Do not delete it or copy over the root file without a separate reviewed cleanup plan.
 
 ## Supabase and data safety
 - Live project audited: `gym20-recovery`, ref `ubrafxjpnqtjnjdaskba`, region `eu-west-2`.
@@ -48,7 +48,7 @@
 7. Do not merge or deploy without explicit approval.
 
 ## Known baseline audit findings (2026-12-01)
-- `student-terms.js` and `assets/student-terms.js` are not identical; they differ in styling and functional markup/logic.
+- `student-terms.js` is canonical; `assets/student-terms.js` is a stale duplicate left from the temporary 2026-11-21 asset-path experiment. They are not identical and have functional/markup differences.
 - `.github/workflows/admin-rebuild-check.yml` currently asserts those files are identical and checks for a cache key absent from both `admin.html` and `assets/gym20-script-01.js`. A PR touching its watched paths is therefore expected to fail those checks until the workflow or sources are reconciled.
 - `optimize-music-image.yml` is a write-capable workflow restricted to pushes to `main` when that workflow file changes; it commits and pushes generated files.
 - The Supabase project returned a warning that leaked-password protection is disabled. This is recorded for review; do not change Auth settings without approval.
