@@ -132,8 +132,8 @@ Supabase returned one warning: leaked-password protection is disabled. No Auth o
 
 ### `admin-rebuild-check.yml`
 - Trigger: pull requests targeting `main` when watched admin, term, exercise, or migration files change.
-- Checks JS syntax, duplicate IDs and required admin scripts, term-file equality, calendar behavior, a cache-busting string, and a migration contract.
-- At the audit baseline, the term-file equality and cache-key assertions are inconsistent with the checked-in files and are expected to fail when the workflow is triggered by its watched paths.
+- Checks JS syntax, duplicate IDs and required admin scripts, canonical student-terms entry paths and shared selection events, calendar behavior, cache-busting URLs, and a migration contract.
+- At the protected baseline, the workflow's term-file equality and fixed cache-key assertions were stale and inconsistent with the runtime. On the audit branch, these checks have been revised to test the canonical root module and the actual URLs. The corresponding 12 source-level assertions passed during this audit; a GitHub Actions run and browser tests have not been performed.
 
 ### `validate-split-assets.yml`
 - Trigger: pull requests targeting `main` when public entry pages, student view, assets, or the workflow itself change.
