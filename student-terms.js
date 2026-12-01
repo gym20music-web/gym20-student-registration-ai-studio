@@ -1087,7 +1087,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   async function loadPushSettings(){
     const {data,error}=await db().from('site_settings').select('value').eq('key','student_push_config').maybeSingle();
     if(error)throw error;
-    S.reminderDraft={enabled:true,reminder_1_hours:6,reminder_2_hours:2,...DEFAULT_PUSH_TEMPLATES,...(data?.value||{})};
+    S.reminderDraft={...DEFAULT_PUSH_TEMPLATES,...(data?.value||{}),enabled:true,reminder_1_hours:6,reminder_2_hours:2};
     const legacy1='{student} عزیز 🌟 یادآوری دوستانه؛ کلاس شما {relative}، {day} ساعت {time} برگزار می‌شود. برای یک تمرین پرقدرت آماده باشید!';
     const legacy2='وقت تمرینه! 💪 {student} عزیز، کلاس شما {relative}، {day} ساعت {time} شروع می‌شود. منتظرتون هستیم!';
     if(S.reminderDraft.reminder_1_template===legacy1)S.reminderDraft.reminder_1_template=DEFAULT_PUSH_TEMPLATES.reminder_1_template;
@@ -1113,7 +1113,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       if(firstHours>0&&secondHours>0&&firstHours===secondHours)throw Error('ساعت یادآوری اول و دوم باید متفاوت باشد.');
       if(firstHours>0&&secondHours>0&&firstHours<secondHours)throw Error('یادآوری اول باید زودتر از یادآوری دوم باشد؛ مثلاً ۶ و سپس ۲ ساعت.');
       const {data:{user},error:userError}=await gym20AdminClient.auth.getUser();if(userError)throw userError;
-      const value={...S.reminderDraft,...DEFAULT_PUSH_TEMPLATES,enabled:S.reminderDraft.enabled!==false,reminder_1_template:first,reminder_2_template:second,reminder_1_hours:firstHours,reminder_2_hours:secondHours};
+      const value={...S.reminderDraft,...DEFAULT_PUSH_TEMPLATES,enabled:true,reminder_1_template:first,reminder_2_template:second,reminder_1_hours:firstHours,reminder_2_hours:secondHours};
       const {error}=await db().from('site_settings').upsert({key:'student_push_config',value,updated_at:new Date().toISOString(),updated_by:user?.id||null},{onConflict:'key'});
       if(error)throw error;
       S.reminderDraft=value;if(feedback)feedback.textContent='متن یادآوری‌ها ذخیره شد ✓';

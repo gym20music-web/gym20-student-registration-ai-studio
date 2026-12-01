@@ -345,7 +345,7 @@
   function setExercisePushButtonState(button,active){
     if(!button)return;
     button.dataset.active=active?'1':'0';
-    button.textContent=active?'اعلان فعال':'اعلان خاموش';
+    button.textContent=active?'اعلان انجام تمرین: فعال':'اعلان انجام تمرین: خاموش';
     button.style.setProperty('border-color',active?'rgba(85,197,138,.75)':'rgba(248,90,105,.72)','important');
     button.style.setProperty('background',active?'rgba(85,197,138,.16)':'rgba(248,90,105,.16)','important');
     button.style.setProperty('color',active?'#55c58a':'#ff7b86','important');
@@ -376,50 +376,45 @@
     try{
       const registration=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
       await navigator.serviceWorker.ready;
-      const subscription=await registration.pushManager.getSubscription();
+      let subscription=await registration.pushManager.getSubscription();
       if(!subscription){
-        setExercisePushButtonState(button,false);
-        exercisePushStatus(Notification.permission==='denied'?'اجازه اعلان برای سایت مسدود است. از تنظیمات مرورگر فعالش کن.':'برای دریافت گزارش انجام تمرین، اعلان این گوشی را فعال کن.');
-        return;
+        if(Notification.permission!=='granted'){
+          setExercisePushButtonState(button,false);
+          exercisePushStatus(Notification.permission==='denied'?'اجازه اعلان برای سایت مسدود است. از تنظیمات گوشی فعالش کن.':'برای فعال‌سازی اعلان انجام تمرین، دکمه قرمز را بزن.');
+          return;
+        }
+        const config=await invokeExercisePush({action:'admin-config'});
+        subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(config.public_key)});
       }
       const state=await invokeExercisePush({action:'admin-status',endpoint:subscription.endpoint});
-      setExercisePushButtonState(button,!!state.active);
-      exercisePushStatus(state.active?'اعلان انجام تمرین برای این گوشی فعال است.':'اشتراک اعلان این گوشی هنوز برای مدیر فعال نشده است.');
+      if(!state.active){
+        await invokeExercisePush({action:'admin-subscribe',subscription:subscription.toJSON(),user_agent:navigator.userAgent});
+      }
+      setExercisePushButtonState(button,true);
+      exercisePushStatus(state.active?'اعلان انجام تمرین برای مدیر فعال است.':'اشتراک اعلان مدیر به‌صورت خودکار بازیابی و فعال شد.');
     }catch(e){
-      button.dataset.active='0';button.textContent='اعلان خاموش';
+      setExercisePushButtonState(button,false);
       exercisePushStatus('بررسی وضعیت اعلان ناموفق بود: '+(e.message||'خطای ارتباط'),true);
     }
   }
   async function toggleExercisePush(){
-    const button=$('gym20ExercisePushToggle');
-    if(!button)return;
-    const wasActive=button.dataset.active==='1';
+    const button=$('gym20ExercisePushToggle');if(!button)return;
+    if(button.dataset.active==='1'){exercisePushStatus('اعلان انجام تمرین برای مدیر فعال است و خاموش نمی‌شود.');return;}
     button.disabled=true;
-    const old=wasActive?'اعلان فعال':'اعلان خاموش';
     try{
-      const registration=await navigator.serviceWorker.register('/sw.js',{scope:'/'});
-      await navigator.serviceWorker.ready;
-      let subscription=await registration.pushManager.getSubscription();
-      if(wasActive){
-        if(subscription)await invokeExercisePush({action:'admin-unsubscribe',endpoint:subscription.endpoint});
-        button.dataset.active='0';button.textContent='اعلان خاموش';
-        exercisePushStatus('اعلان انجام تمرین برای این گوشی غیرفعال شد.');
-      }else{
-        if(!('Notification' in window)||!('PushManager' in window))throw new Error('این مرورگر از اعلان گوشی پشتیبانی نمی‌کند.');
-        let permission=Notification.permission;
-        if(permission!=='granted')permission=await Notification.requestPermission();
-        if(permission!=='granted')throw new Error('اجازه نمایش اعلان داده نشد.');
-        const config=await invokeExercisePush({action:'admin-config'});
-        if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(config.public_key)});
-        await invokeExercisePush({action:'admin-subscribe',subscription:subscription.toJSON(),user_agent:navigator.userAgent});
-        setExercisePushButtonState(button,true);
-        const test=await invokeExercisePush({action:'admin-test',endpoint:subscription.endpoint});
-        exercisePushStatus(test.sent>0?'اعلان فعال شد؛ پیام آزمایشی هم به این گوشی ارسال شد.':'اشتراک ثبت شد، اما پیام آزمایشی به گوشی نرسید.',test.sent<=0);
-      }
-    }catch(e){
-      setExercisePushButtonState(button,wasActive);
-      exercisePushStatus(e.message||'فعال‌سازی اعلان ناموفق بود.',true);
-    }finally{button.disabled=false;}
+      if(!('Notification' in window)||!('PushManager' in window))throw new Error('این مرورگر از اعلان گوشی پشتیبانی نمی‌کند.');
+      const registration=await navigator.serviceWorker.register('/sw.js',{scope:'/'});await navigator.serviceWorker.ready;
+      let subscription=await registration.pushManager.getSubscription();let permission=Notification.permission;
+      if(permission!=='granted')permission=await Notification.requestPermission();
+      if(permission!=='granted')throw new Error('اجازه اعلان در تنظیمات گوشی یا مرورگر داده نشده است.');
+      const config=await invokeExercisePush({action:'admin-config'});
+      if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(config.public_key)});
+      await invokeExercisePush({action:'admin-subscribe',subscription:subscription.toJSON(),user_agent:navigator.userAgent});
+      setExercisePushButtonState(button,true);
+      const test=await invokeExercisePush({action:'admin-test',endpoint:subscription.endpoint});
+      exercisePushStatus(test.sent>0?'اعلان انجام تمرین فعال شد؛ پیام آزمایشی ارسال شد.':'اشتراک فعال شد، اما پیام آزمایشی به گوشی نرسید.',test.sent<=0);
+    }catch(e){setExercisePushButtonState(button,false);exercisePushStatus(e.message||'فعال‌سازی اعلان ناموفق بود.',true);}
+    finally{button.disabled=false;}
   }
 
   function renderGroupStudentChecklist(selectedIds=[]) {
@@ -619,7 +614,7 @@
     mounted = true;
     const pushBar=document.createElement('div');
     pushBar.id='gym20ExercisePushBar';
-    pushBar.innerHTML='<button type="button" id="gym20ExercisePushToggle" aria-live="polite" data-active="0">اعلان خاموش</button>';
+    pushBar.innerHTML='<button type="button" id="gym20ExercisePushToggle" aria-live="polite" data-active="0">اعلان انجام تمرین: خاموش</button>';
     const pushHost=embedded?$('gym20ExercisesTab'):panel;
     const pushHeading=pushHost?.querySelector('.admin-section-subhead');
     if(pushHeading){
@@ -628,7 +623,7 @@
     }else pushHost?.prepend(pushBar);
     const pushStyle=document.createElement('style');
     pushStyle.id='gym20ExercisePushStyle';
-    pushStyle.textContent='.gym20-exercise-heading-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;flex-wrap:wrap!important;min-width:0}.gym20-exercise-heading-row>*{min-width:0}#gym20ExercisePushBar{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin:0;padding:0;border:0;background:transparent;min-width:0;flex:0 0 auto}#gym20ExercisePushBar button{box-sizing:border-box;min-height:23px;height:23px;padding:0 7px;border:1px solid rgba(248,90,105,.58);border-radius:6px;background:rgba(248,90,105,.12);color:#ff7b86;font:800 8px Vazirmatn,sans-serif;white-space:nowrap}#gym20ExercisePushBar button[data-active="0"]{border-color:rgba(248,90,105,.58);background:rgba(248,90,105,.12);color:#ff7b86}#gym20ExercisePushBar button[data-active="1"]{border-color:rgba(85,197,138,.55);background:rgba(85,197,138,.10);color:#55c58a}#gym20ExercisePushBar button:disabled{opacity:.65}@media(max-width:420px){#gym20ExercisePushBar button{padding:0 6px;font-size:7px;min-height:22px;height:22px}.gym20-exercise-heading-row{gap:5px!important}}';
+    pushStyle.textContent='.gym20-exercise-heading-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;flex-wrap:wrap!important;min-width:0}.gym20-exercise-heading-row>*{min-width:0}#gym20ExercisePushBar{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin:0;padding:0;border:0;background:transparent;min-width:0;flex:0 0 auto}#gym20ExercisePushBar button{box-sizing:border-box;min-height:23px;height:23px;padding:0 7px;border:1px solid rgba(248,90,105,.58);border-radius:6px;background:rgba(248,90,105,.12);color:#ff7b86;font:800 8px Vazirmatn,sans-serif;white-space:nowrap}#gym20ExercisePushBar button[data-active="0"]{border-color:rgba(248,90,105,.72);background:rgba(248,90,105,.18);color:#ff7b86}#gym20ExercisePushBar button[data-active="1"]{border-color:rgba(34,197,94,.75);background:rgba(34,197,94,.18);color:#4ade80}#gym20ExercisePushBar button:disabled{opacity:.65}@media(max-width:420px){#gym20ExercisePushBar button{padding:0 6px;font-size:7px;min-height:22px;height:22px}.gym20-exercise-heading-row{gap:5px!important}}';
     document.head.appendChild(pushStyle);
     const groupToggle=document.createElement('button');
     groupToggle.type='button';groupToggle.id='gym20ExerciseGroupToggle';groupToggle.className='gym20-group-toggle';
