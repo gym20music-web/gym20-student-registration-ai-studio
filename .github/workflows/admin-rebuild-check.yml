@@ -30,7 +30,6 @@ jobs:
         run: |
           node --check admin-panel.js
           node --check student-terms.js
-          node --check assets/student-terms.js
           node --check student-push-admin.js
           node --check student-exercises.js
       - name: Check admin HTML IDs and required modules
@@ -68,8 +67,13 @@ jobs:
           import re
 
           root = Path("student-terms.js").read_text(encoding="utf-8")
-          asset = Path("assets/student-terms.js").read_text(encoding="utf-8")
-          assert root == asset, "Admin and prefetched student-terms modules must stay identical"
+          integrated = Path("assets/gym20-script-01.js").read_text(encoding="utf-8")
+          standalone = Path("admin.html").read_text(encoding="utf-8")
+          assert re.search(r"""['"]/?student-terms\\.js\\?v=[^'"]+""", integrated), "Embedded admin must load the canonical root student-terms.js"
+          assert re.search(r"""['"]\\./student-terms\\.js\\?v=[^'"]+""", standalone), "Standalone admin must load the canonical root student-terms.js"
+          assert "/assets/student-terms.js" not in integrated, "Embedded admin must not load the legacy duplicate from assets"
+          assert "window.gym20SelectedStudentContext=" in root, "Canonical student-terms module must publish shared student/term context"
+          assert "gym20:student-selected" in root and "gym20:student-term-selected" in root, "Canonical module must preserve student/term selection events"
 
           calendar_start = root.index("function initManualMultiCalendar")
           calendar_end = root.index("async function persistDraft", calendar_start)
@@ -89,11 +93,13 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          version = "20261122-term-session-count-sync-v1"
-          for path in ("admin.html", "assets/gym20-script-01.js"):
-              source = Path(path).read_text(encoding="utf-8")
-              assert version in source, f"{path} is missing the updated calendar module cache key"
-          print("Calendar module cache-busting check passed")
+          import re
+
+          standalone = Path("admin.html").read_text(encoding="utf-8")
+          integrated = Path("assets/gym20-script-01.js").read_text(encoding="utf-8")
+          assert re.search(r"""\\./student-terms\\.js\\?v=[^'"]+""", standalone), "Standalone admin student-terms URL must include a cache key"
+          assert re.search(r"""['"]/student-terms\\.js\\?v=[^'"]+""", integrated), "Embedded admin student-terms URL must include a cache key"
+          print("Canonical student-terms cache-busting checks passed")
           PY
       - name: Check schedule migration regression
         run: |
