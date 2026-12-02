@@ -1,0 +1,54 @@
+{
+  "captured_at": "2026-12-02",
+  "installed_extensions": [
+    {
+      "name": "pg_stat_statements",
+      "schema": "extensions",
+      "default_version": "1.11",
+      "installed_version": "1.11",
+      "comment": "track planning and execution statistics of all SQL statements executed"
+    },
+    {
+      "name": "supabase_vault",
+      "schema": "vault",
+      "default_version": "0.3.2",
+      "installed_version": "0.3.2",
+      "comment": "Supabase Vault Extension"
+    },
+    {
+      "name": "pg_net",
+      "schema": "extensions",
+      "default_version": "0.20.4",
+      "installed_version": "0.20.4",
+      "comment": "Async HTTP"
+    },
+    {
+      "name": "pgcrypto",
+      "schema": "extensions",
+      "default_version": "1.3",
+      "installed_version": "1.3",
+      "comment": "cryptographic functions"
+    },
+    {
+      "name": "plpgsql",
+      "schema": "pg_catalog",
+      "default_version": "1.0",
+      "installed_version": "1.0",
+      "comment": "PL/pgSQL procedural language"
+    },
+    {
+      "name": "uuid-ossp",
+      "schema": "extensions",
+      "default_version": "1.1",
+      "installed_version": "1.1",
+      "comment": "generate universally unique identifiers (UUIDs)"
+    },
+    {
+      "name": "pg_cron",
+      "schema": "pg_catalog",
+      "default_version": "1.6.4",
+      "installed_version": "1.6.4",
+      "comment": "Job scheduler for PostgreSQL"
+    }
+  ]
+}
