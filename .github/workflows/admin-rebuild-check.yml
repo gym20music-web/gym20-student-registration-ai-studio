@@ -59,7 +59,14 @@ jobs:
           required = {"./admin-panel.js", "./student-terms.js", "./student-push-admin.js", "./student-exercises.js"}
           missing = required - set(parser.scripts)
           assert not missing, f"Missing script references: {sorted(missing)}"
-          print(f"HTML static check passed: {len(parser.ids)} unique IDs")
+
+          nav_views = re.findall(r'data-view="([^"]+)"', Path("admin.html").read_text(encoding="utf-8"))
+          content_views = [value.removeprefix("view-") for value in parser.ids if value.startswith("view-")]
+          assert len(nav_views) == 13, f"Expected 13 admin navigation tabs, found {len(nav_views)}"
+          assert len(set(nav_views)) == 13, "Admin navigation contains duplicate tab targets"
+          missing_views = sorted(set(nav_views) - set(content_views))
+          assert not missing_views, f"Admin navigation targets have no matching view section: {missing_views}"
+          print(f"HTML static check passed: {len(parser.ids)} unique IDs, {len(nav_views)} mapped admin tabs")
           PY
       - name: Check calendar session drawer regressions
         run: |
