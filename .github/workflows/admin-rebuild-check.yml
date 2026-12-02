@@ -13,6 +13,7 @@ on:
       - 'student-push-admin.js'
       - 'student-exercises.js'
       - 'supabase/migrations/**'
+      - 'supabase/public-registration.sql'
       - '.github/workflows/admin-rebuild-check.yml'
 
 permissions:
@@ -21,6 +22,19 @@ permissions:
 jobs:
   static-checks:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: gym20_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d gym20_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,12 +47,14 @@ jobs:
           node --check assets/student-terms.js
           node --check student-push-admin.js
           node --check student-exercises.js
+          node --check assets/gym20-script-01.js
       - name: Check admin HTML IDs and required modules
         run: |
           python3 - <<'PY'
           from html.parser import HTMLParser
           from collections import Counter
           from pathlib import Path
+          import re
 
           class Check(HTMLParser):
               def __init__(self):
@@ -59,7 +75,14 @@ jobs:
           required = {"./admin-panel.js", "./student-terms.js", "./student-push-admin.js", "./student-exercises.js"}
           missing = required - set(parser.scripts)
           assert not missing, f"Missing script references: {sorted(missing)}"
-          print(f"HTML static check passed: {len(parser.ids)} unique IDs")
+
+          nav_views = re.findall(r'data-view="([^"]+)"', Path("admin.html").read_text(encoding="utf-8"))
+          content_views = [value.removeprefix("view-") for value in parser.ids if value.startswith("view-")]
+          assert len(nav_views) == 13, f"Expected 13 admin navigation tabs, found {len(nav_views)}"
+          assert len(set(nav_views)) == 13, "Admin navigation contains duplicate tab targets"
+          missing_views = sorted(set(nav_views) - set(content_views))
+          assert not missing_views, f"Admin navigation targets have no matching view section: {missing_views}"
+          print(f"HTML static check passed: {len(parser.ids)} unique IDs, {len(nav_views)} mapped admin tabs")
           PY
       - name: Check calendar session drawer regressions
         run: |
@@ -69,7 +92,18 @@ jobs:
 
           root = Path("student-terms.js").read_text(encoding="utf-8")
           asset = Path("assets/student-terms.js").read_text(encoding="utf-8")
-          assert root == asset, "Admin and prefetched student-terms modules must stay identical"
+          def section(source, start, end):
+              start_at = source.index(start)
+              end_at = source.index(end, start_at)
+              return source[start_at:end_at]
+
+          # The two entry points intentionally carry different visual themes.
+          # Their critical term/calendar behavior must remain identical.
+          for start, end in (
+              ("function initManualMultiCalendar", "async function persistDraft"),
+              ("async function stageNewTerm", "async function deleteSelectedTerm"),
+          ):
+              assert section(root, start, end) == section(asset, start, end), f"Behavior drift between term modules: {start}"
 
           calendar_start = root.index("function initManualMultiCalendar")
           calendar_end = root.index("async function persistDraft", calendar_start)
@@ -89,12 +123,77 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          version = "20261122-term-session-count-sync-v1"
+          version = "20261126-student-terms-canonical-v2"
           for path in ("admin.html", "assets/gym20-script-01.js"):
               source = Path(path).read_text(encoding="utf-8")
               assert version in source, f"{path} is missing the updated calendar module cache key"
           print("Calendar module cache-busting check passed")
           PY
+      - name: Check public online registration contract
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          setup_sql = Path("supabase/public-registration.sql").read_text(encoding="utf-8")
+          migration = Path("supabase/migrations/20261202120000_allow_online_public_registration.sql").read_text(encoding="utf-8")
+          html = Path("index.html").read_text(encoding="utf-8")
+          js = Path("assets/gym20-script-01.js").read_text(encoding="utf-8")
+          allowed = "('normal', 'semi', 'private', 'vip', 'online')"
+          assert allowed in setup_sql, "Setup SQL must allow online class type in its table constraint"
+          assert "p_class_type not in " + allowed in setup_sql, "Setup RPC must accept online class type"
+          assert allowed in migration, "Migration must update the table constraint to include online"
+          assert "p_class_type not in " + allowed in migration, "Migration RPC must accept online class type"
+          import re
+          for label, source in (("setup SQL", setup_sql), ("migration", migration)):
+              assert re.search(r"(?m)^as \$\$", source), f"{label} must open PL/pgSQL bodies with as $"
+              assert re.search(r"(?m)^\$\$;$", source), f"{label} must close PL/pgSQL bodies with $;"
+              assert not re.search(r"(?m)^as \$(?!\$)$", source), f"{label} contains a malformed single-dollar opener"
+              assert not re.search(r"(?m)^\$;$", source), f"{label} contains a malformed single-dollar closer"
+          assert 'data-val="online"' in html, "Public form must expose online class type"
+          assert "p_class_type:currentClassType" in js, "Public form must send the selected class type to the RPC"
+          assert "online: 'آنلاین" in js, "Registration summary must label online class type"
+          print("Public online registration contract checks passed")
+          PY
+      - name: Execute public registration migration on isolated PostgreSQL
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/gym20_test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE EXTENSION IF NOT EXISTS pgcrypto;
+          CREATE SCHEMA gym20;
+          CREATE ROLE anon;
+          CREATE TABLE gym20.public_registration_requests (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+            full_name text NOT NULL,
+            phone text NOT NULL,
+            birth_date date,
+            notes text,
+            course_id uuid,
+            selected_styles text[] NOT NULL DEFAULT '{}',
+            age_group text NOT NULL DEFAULT 'adult',
+            class_type text NOT NULL CONSTRAINT public_registration_requests_class_type_check
+              CHECK (class_type IN ('normal', 'semi', 'private', 'vip')),
+            total_sessions integer NOT NULL,
+            package_type text NOT NULL DEFAULT 'sessions',
+            payment_confirmed boolean NOT NULL DEFAULT false
+          );
+          SQL
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261202120000_allow_online_public_registration.sql
+          # The migration must be safe to reapply.
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261202120000_allow_online_public_registration.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT gym20.submit_public_registration('GYM20 Test','09123456789',NULL,NULL,ARRAY['Ninjutsu'],'adult','online',8,true);"
+          count="$(psql "$DATABASE_URL" -At -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM gym20.public_registration_requests WHERE class_type='online';")"
+          test "$count" = "1"
+          if psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT gym20.submit_public_registration('GYM20 Test','09123456789',NULL,NULL,ARRAY['Ninjutsu'],'adult','unsupported',8,true);" ; then
+            echo "Invalid class type was unexpectedly accepted"
+            exit 1
+          else
+            echo "Invalid class type correctly rejected"
+          fi
+          echo "Isolated PostgreSQL migration and RPC tests passed"
+
       - name: Check schedule migration regression
         run: |
           python3 - <<'PY'
