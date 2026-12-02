@@ -7,6 +7,7 @@ This branch stores a point-in-time code/configuration reference for the active S
 - `schema-inventory.json`: captured columns, constraints, RLS policies, function definitions, and triggers (no row data).
 - `migrations.json`: the 20 migration versions applied to the active project.
 - `extensions.json`: installed PostgreSQL extensions.
+- `site-settings-structure.json`: keys and shape of the two settings records, with values intentionally omitted.
 - `functions/<slug>/`: deployed Edge Function source files captured from Supabase on 2026-12-02, with deployment version/hash recorded in each function's README.
 
 ## Not included
