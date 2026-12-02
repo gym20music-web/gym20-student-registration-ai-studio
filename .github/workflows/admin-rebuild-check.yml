@@ -21,6 +21,19 @@ permissions:
 jobs:
   static-checks:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: gym20_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d gym20_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -139,6 +152,46 @@ jobs:
           assert "online: 'آنلاین" in js, "Registration summary must label online class type"
           print("Public online registration contract checks passed")
           PY
+      - name: Execute public registration migration on isolated PostgreSQL
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/gym20_test
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE EXTENSION IF NOT EXISTS pgcrypto;
+          CREATE SCHEMA gym20;
+          CREATE ROLE anon;
+          CREATE TABLE gym20.public_registration_requests (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+            full_name text NOT NULL,
+            phone text NOT NULL,
+            birth_date date,
+            notes text,
+            course_id uuid,
+            selected_styles text[] NOT NULL DEFAULT '{}',
+            age_group text NOT NULL DEFAULT 'adult',
+            class_type text NOT NULL CONSTRAINT public_registration_requests_class_type_check
+              CHECK (class_type IN ('normal', 'semi', 'private', 'vip')),
+            total_sessions integer NOT NULL,
+            package_type text NOT NULL DEFAULT 'sessions',
+            payment_confirmed boolean NOT NULL DEFAULT false
+          );
+          SQL
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261202120000_allow_online_public_registration.sql
+          # The migration must be safe to reapply.
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261202120000_allow_online_public_registration.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT gym20.submit_public_registration('GYM20 Test','09123456789',NULL,NULL,ARRAY['Ninjutsu'],'adult','online',8,true);"
+          count="$(psql "$DATABASE_URL" -At -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM gym20.public_registration_requests WHERE class_type='online';")"
+          test "$count" = "1"
+          if psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c "SELECT gym20.submit_public_registration('GYM20 Test','09123456789',NULL,NULL,ARRAY['Ninjutsu'],'adult','unsupported',8,true);" ; then
+            echo "Invalid class type was unexpectedly accepted"
+            exit 1
+          else
+            echo "Invalid class type correctly rejected"
+          fi
+          echo "Isolated PostgreSQL migration and RPC tests passed"
+
       - name: Check schedule migration regression
         run: |
           python3 - <<'PY'
