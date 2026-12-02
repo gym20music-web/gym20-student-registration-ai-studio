@@ -1,0 +1,86 @@
+{
+  "captured_at": "2026-12-02",
+  "count": 20,
+  "migrations": [
+    {
+      "version": "20261118075334",
+      "name": "gym20_core_schema"
+    },
+    {
+      "version": "20261118075349",
+      "name": "public_registration"
+    },
+    {
+      "version": "20261118075428",
+      "name": "registration_request_management"
+    },
+    {
+      "version": "20261118075431",
+      "name": "student_term_scheduling"
+    },
+    {
+      "version": "20261118075433",
+      "name": "shared_term_session_count"
+    },
+    {
+      "version": "20261118075435",
+      "name": "term_schedule_workflows"
+    },
+    {
+      "version": "20261118075437",
+      "name": "restore_shared_term_editor"
+    },
+    {
+      "version": "20261118075440",
+      "name": "admin_finance_ledger"
+    },
+    {
+      "version": "20261118075456",
+      "name": "admin_panel_site_config"
+    },
+    {
+      "version": "20261118110917",
+      "name": "add_student_exercises_admin"
+    },
+    {
+      "version": "20261118112106",
+      "name": "restore_student_public_link_rpcs"
+    },
+    {
+      "version": "20261119015537",
+      "name": "public_student_schedule_rpcs"
+    },
+    {
+      "version": "20261119020031",
+      "name": "public_student_schedule_rpc_wrappers"
+    },
+    {
+      "version": "20261119045233",
+      "name": "restore_student_push_infrastructure"
+    },
+    {
+      "version": "20261119045454",
+      "name": "schedule_student_push_dispatch"
+    },
+    {
+      "version": "20261119045629",
+      "name": "harden_push_policies_and_admin_indexes"
+    },
+    {
+      "version": "20261120163802",
+      "name": "admin_exercise_push_notifications"
+    },
+    {
+      "version": "20261121195129",
+      "name": "allow_flexible_term_session_count"
+    },
+    {
+      "version": "20261121224010",
+      "name": "student_exercises_term_history"
+    },
+    {
+      "version": "20261122003826",
+      "name": "group_exercises"
+    }
+  ]
+}
