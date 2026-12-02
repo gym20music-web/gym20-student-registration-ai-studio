@@ -69,7 +69,18 @@ jobs:
 
           root = Path("student-terms.js").read_text(encoding="utf-8")
           asset = Path("assets/student-terms.js").read_text(encoding="utf-8")
-          assert root == asset, "Admin and prefetched student-terms modules must stay identical"
+          def section(source, start, end):
+              start_at = source.index(start)
+              end_at = source.index(end, start_at)
+              return source[start_at:end_at]
+
+          # The two entry points intentionally carry different visual themes.
+          # Their critical term/calendar behavior must remain identical.
+          for start, end in (
+              ("function initManualMultiCalendar", "async function persistDraft"),
+              ("async function stageNewTerm", "async function deleteSelectedTerm"),
+          ):
+              assert section(root, start, end) == section(asset, start, end), f"Behavior drift between term modules: {start}"
 
           calendar_start = root.index("function initManualMultiCalendar")
           calendar_end = root.index("async function persistDraft", calendar_start)
