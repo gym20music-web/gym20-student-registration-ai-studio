@@ -11,7 +11,7 @@ create table if not exists gym20.public_registration_requests (
   course_id uuid references gym20.courses(id) on delete restrict,
   selected_styles text[] not null default '{}',
   age_group text not null default 'adult' check (age_group in ('adult', 'kids')),
-  class_type text not null check (class_type in ('normal', 'semi', 'private', 'vip')),
+  class_type text not null constraint public_registration_requests_class_type_check check (class_type in ('normal', 'semi', 'private', 'vip', 'online')),
   total_sessions integer not null check (total_sessions in (8, 10, 12)),
   package_type text not null default 'sessions' check (package_type = 'sessions'),
   payment_confirmed boolean not null default false,
@@ -27,6 +27,13 @@ alter table gym20.public_registration_requests
   add column if not exists selected_styles text[] not null default '{}',
   add column if not exists age_group text not null default 'adult',
   add column if not exists payment_confirmed boolean not null default false;
+
+-- Keep the allowed class types consistent when this setup script is rerun.
+alter table gym20.public_registration_requests
+  drop constraint if exists public_registration_requests_class_type_check;
+alter table gym20.public_registration_requests
+  add constraint public_registration_requests_class_type_check
+  check (class_type in ('normal', 'semi', 'private', 'vip', 'online'));
 
 alter table gym20.public_registration_requests enable row level security;
 revoke all on table gym20.public_registration_requests from anon, authenticated;
@@ -63,7 +70,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = ''
-as $$
+as $
 declare
   v_id uuid;
   v_styles text[];
@@ -107,7 +114,7 @@ begin
     raise exception 'رده سنی معتبر نیست.';
   end if;
 
-  if p_class_type is null or p_class_type not in ('normal', 'semi', 'private', 'vip') then
+  if p_class_type is null or p_class_type not in ('normal', 'semi', 'private', 'vip', 'online') then
     raise exception 'نوع کلاس معتبر نیست.';
   end if;
 
@@ -142,7 +149,7 @@ begin
 
   return v_id;
 end;
-$$;
+$;
 
 revoke all on function gym20.public_registration_courses() from public;
 revoke all on function gym20.submit_public_registration(text, text, date, text, text[], text, text, integer, boolean) from public;
