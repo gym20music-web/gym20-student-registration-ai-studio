@@ -213,10 +213,22 @@
       if(revision!==selectionRevision||String(select.value||'')!==requestedStudentId||String($('gym20ExerciseTermSelect')?.value||'')!==requestedTermId)return;
       const rows = data || [];
       const today = tehranDateKey(Date.now());
+      const nowMs = Date.now();
       const openDays = new Set(Array.from(list.querySelectorAll('details[data-exercise-day][open]')).map(node => node.dataset.exerciseDay || ''));
-      const currentRows = rows.filter(x => !x.is_completed || !x.completed_at || tehranDateKey(x.completed_at) === today);
+      // Match the public student link: archive every individual exercise 24 hours after creation.
+      const isArchived = item => {
+        const stamp = Date.parse(item.created_at || '');
+        return Number.isFinite(stamp) && nowMs - stamp >= 24 * 60 * 60 * 1000;
+      };
+      const currentRows = rows.filter(item => !isArchived(item));
       currentRows.sort((a,b)=>Number(!!a.is_completed)-Number(!!b.is_completed)||Date.parse(b.created_at||0)-Date.parse(a.created_at||0));
-      const archivedRows = rows.filter(x => !!x.is_completed && !!x.completed_at && tehranDateKey(x.completed_at) !== today);
+      const archivedRows = rows.filter(isArchived);
+      const pendingCount = currentRows.filter(item => !item.is_completed).length;
+      const countLabel = pendingCount
+        ? pendingCount.toLocaleString('fa-IR') + ' تمرین باقی مانده برای انجام 💪🏻'
+        : 'همه تمرین‌ها انجام شده‌اند ✓';
+      const countHint = $('gym20ExerciseIndividualCount');
+      if (countHint) countHint.textContent = countLabel;
       const renderExercise = x => {
         const completed = !!x.is_completed, stamp = completed ? formatCompletedAt(x.completed_at) : null;
         const overdue = !completed && !!x.created_at && tehranDateKey(x.created_at) < today;
@@ -264,20 +276,24 @@
           '<button type="button" data-delete-exercise="' + esc(x.id) + '" aria-label="حذف تمرین" title="حذف تمرین">🗑️</button></div></article>';
       };
       const groups = new Map();
-      archivedRows.forEach(x => {
-        const key = tehranDateKey(x.completed_at);
+      archivedRows.forEach(item => {
+        const key = tehranDateKey(item.created_at);
         if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(x);
+        groups.get(key).push(item);
       });
       const archiveMarkup = Array.from(groups.entries()).sort((a,b)=>b[0].localeCompare(a[0])).map(([day,items]) => {
-        items.sort((a,b)=>Date.parse(b.completed_at)-Date.parse(a.completed_at));
+        items.sort((a,b)=>Date.parse(b.created_at||0)-Date.parse(a.created_at||0));
         const opened = openDays.has(day) ? ' open' : '';
-        return '<details class="gym20-ex-archive-day" data-exercise-day="' + esc(day) + '"' + opened + '><summary>تمرینات من ـ ' + esc(tehranDayLabel(items[0].completed_at)) + ' <span>' + items.length.toLocaleString('fa-IR') + ' تمرین</span></summary><div class="gym20-ex-archive-list">' + items.map(renderExercise).join('') + '</div></details>';
+        const archivedPending = items.filter(item => !item.is_completed).length;
+        const pendingLabel = archivedPending
+          ? ' <span class="gym20-ex-archive-pending">(' + archivedPending.toLocaleString('fa-IR') + ' تمرین انجام نشده)</span>'
+          : '';
+        return '<details class="gym20-ex-archive-day" data-exercise-day="' + esc(day) + '"' + opened + '><summary>تمرینات من ـ ' + esc(tehranDayLabel(items[0].created_at)) + pendingLabel + '</summary><div class="gym20-ex-archive-list">' + items.map(renderExercise).join('') + '</div></details>';
       }).join('');
       list.innerHTML = rows.length
-        ? '<div class="gym20-ex-count"><strong style="color:#22c55e !important;-webkit-text-fill-color:#22c55e !important">' + currentRows.length.toLocaleString('fa-IR') + ' تمرین جاری</strong><small>مجموع این ترم: ' + rows.length.toLocaleString('fa-IR') + ' تمرین</small></div>' +
-          (currentRows.length ? currentRows.map(renderExercise).join('') : '<p class="hint">تمرین جاری برای امروز باقی نمانده است.</p>') +
-          (groups.size ? '<details class="gym20-ex-archive" ' + (Array.from(list.querySelectorAll('details.gym20-ex-archive[open]')).length ? 'open' : '') + '><summary>آرشیو تمرینات انجام‌شده <span>' + archivedRows.length.toLocaleString('fa-IR') + ' تمرین</span></summary><div class="gym20-ex-archive-days">' + archiveMarkup + '</div></details>' : '')
+        ? '<div class="gym20-ex-count"><strong>' + esc(countLabel) + '</strong><small>مجموع این ترم: ' + rows.length.toLocaleString('fa-IR') + ' تمرین</small></div>' +
+          (currentRows.length ? currentRows.map(renderExercise).join('') : '<p class="hint">برای امروز تمرین در انتظاری ندارید.</p>') +
+          (groups.size ? '<div class="gym20-ex-archive-days">' + archiveMarkup + '</div>' : '')
         : '<p class="hint">برای این هنرجو هنوز تمرینی ثبت نشده است.</p>';
       say('');
     } catch (e) {
@@ -652,7 +668,7 @@
     individualCard.className='gym20-exercise-card gym20-exercise-individual-card';
     const individualToggle=document.createElement('button');
     individualToggle.type='button';individualToggle.id='gym20ExerciseIndividualToggle';individualToggle.className='gym20-group-toggle';
-    individualToggle.setAttribute('aria-expanded','false');individualToggle.textContent='🥋 تمرین انفرادی هنرجو';
+    individualToggle.setAttribute('aria-expanded','false');individualToggle.innerHTML='<span>🤸🏻‍♂️ تمرین‌های انفرادی</span><span id="gym20ExerciseIndividualCount" class="gym20-exercise-section-count">در حال دریافت…</span><span class="gym20-exercise-panel-chevron" aria-hidden="true">⌄</span>';
     const individualPanel=document.createElement('div');
     individualPanel.id='gym20ExerciseIndividualPanel';individualPanel.className='gym20-group-panel';individualPanel.hidden=true;
     const catalogHost=document.createElement('div');catalogHost.innerHTML=buildExerciseCatalogMarkup();
