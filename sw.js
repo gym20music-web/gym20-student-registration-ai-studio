@@ -22,5 +22,5 @@ self.addEventListener("notificationclick",event=>{
     targetUrl.pathname="/student.html";
     targetUrl.searchParams.set("c",studentMatch[1].toLowerCase());
   }
-  event.waitUntil(clients.openWindow(targetUrl.href));
+  // Carry the exact notification body to the student page so it can be acknowledged there.\n  if(body) targetUrl.searchParams.set("gym20_notice",body);\n  event.waitUntil(clients.openWindow(targetUrl.href));
 });
