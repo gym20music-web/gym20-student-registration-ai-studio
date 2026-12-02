@@ -22,5 +22,6 @@ self.addEventListener("notificationclick",event=>{
     targetUrl.pathname="/student.html";
     targetUrl.searchParams.set("c",studentMatch[1].toLowerCase());
   }
+  if(body) targetUrl.searchParams.set("gym20_notice",body);
   event.waitUntil(clients.openWindow(targetUrl.href));
 });
