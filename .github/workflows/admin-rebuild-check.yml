@@ -120,8 +120,12 @@ jobs:
           assert "p_class_type not in " + allowed in setup_sql, "Setup RPC must accept online class type"
           assert allowed in migration, "Migration must update the table constraint to include online"
           assert "p_class_type not in " + allowed in migration, "Migration RPC must accept online class type"
+          import re
           for label, source in (("setup SQL", setup_sql), ("migration", migration)):
-              assert "as $" in source and "$;" in source, f"{label} function dollar quoting is incomplete"
+              assert re.search(r"(?m)^as \\$\\$", source), f"{label} must open PL/pgSQL bodies with as $"
+              assert re.search(r"(?m)^\\$\\$;$", source), f"{label} must close PL/pgSQL bodies with $;"
+              assert not re.search(r"(?m)^as \\$\\s*$", source), f"{label} contains a malformed single-dollar opener"
+              assert not re.search(r"(?m)^\\$;$", source), f"{label} contains a malformed single-dollar closer"
           assert 'data-val="online"' in html, "Public form must expose online class type"
           assert "p_class_type:currentClassType" in js, "Public form must send the selected class type to the RPC"
           assert "online: 'آنلاین" in js, "Registration summary must label online class type"
