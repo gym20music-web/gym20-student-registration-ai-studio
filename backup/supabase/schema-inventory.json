@@ -1,0 +1,3189 @@
+{
+  "columns": [
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "admin_exercise_push_deliveries",
+      "column": "exercise_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "admin_exercise_push_deliveries",
+      "column": "completed_at",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "admin_exercise_push_deliveries",
+      "column": "sent_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "admin_group_exercise_push_deliveries",
+      "column": "exercise_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "admin_group_exercise_push_deliveries",
+      "column": "student_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "admin_group_exercise_push_deliveries",
+      "column": "completed_at",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "admin_group_exercise_push_deliveries",
+      "column": "sent_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 4,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "admin_push_subscriptions",
+      "column": "id",
+      "schema": "gym20",
+      "default": "gen_random_uuid()",
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "admin_push_subscriptions",
+      "column": "owner_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "admin_push_subscriptions",
+      "column": "endpoint",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "admin_push_subscriptions",
+      "column": "p256dh",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 4,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "admin_push_subscriptions",
+      "column": "auth",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 5,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "admin_push_subscriptions",
+      "column": "user_agent",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 6,
+      "nullable": "YES"
+    },
+    {
+      "udt": "bool",
+      "type": "boolean",
+      "table": "admin_push_subscriptions",
+      "column": "is_active",
+      "schema": "gym20",
+      "default": "true",
+      "ordinal": 7,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "admin_push_subscriptions",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 8,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "admin_push_subscriptions",
+      "column": "updated_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 9,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "admin_push_subscriptions",
+      "column": "last_seen_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 10,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "attendance",
+      "column": "id",
+      "schema": "gym20",
+      "default": "gen_random_uuid()",
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "attendance",
+      "column": "session_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "attendance",
+      "column": "student_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "attendance",
+      "column": "enrollment_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 4,
+      "nullable": "YES"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "attendance",
+      "column": "status",
+      "schema": "gym20",
+      "default": "'pending'::text",
+      "ordinal": 5,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "attendance",
+      "column": "confirmed_by",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 6,
+      "nullable": "YES"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "attendance",
+      "column": "confirmed_at",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 7,
+      "nullable": "YES"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "attendance",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 8,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "attendance",
+      "column": "notes",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 9,
+      "nullable": "YES"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "class_session_styles",
+      "column": "session_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "class_session_styles",
+      "column": "enrollment_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "class_session_styles",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "class_sessions",
+      "column": "id",
+      "schema": "gym20",
+      "default": "gen_random_uuid()",
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "class_sessions",
+      "column": "course_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "YES"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "class_sessions",
+      "column": "enrollment_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 3,
+      "nullable": "YES"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "class_sessions",
+      "column": "starts_at",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 4,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "class_sessions",
+      "column": "ends_at",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 5,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "class_sessions",
+      "column": "venue",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 6,
+      "nullable": "YES"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "class_sessions",
+      "column": "notes",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 7,
+      "nullable": "YES"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "class_sessions",
+      "column": "status",
+      "schema": "gym20",
+      "default": "'scheduled'::text",
+      "ordinal": 8,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "class_sessions",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 9,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "class_sessions",
+      "column": "created_by",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 10,
+      "nullable": "YES"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "class_sessions",
+      "column": "term_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 11,
+      "nullable": "YES"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "class_sessions",
+      "column": "schedule_version_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 12,
+      "nullable": "YES"
+    },
+    {
+      "udt": "int4",
+      "type": "integer",
+      "table": "class_sessions",
+      "column": "session_number",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 13,
+      "nullable": "YES"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "class_sessions",
+      "column": "coach_name",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 14,
+      "nullable": "YES"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "courses",
+      "column": "id",
+      "schema": "gym20",
+      "default": "gen_random_uuid()",
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "courses",
+      "column": "name",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "courses",
+      "column": "description",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 3,
+      "nullable": "YES"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "courses",
+      "column": "class_type",
+      "schema": "gym20",
+      "default": "'normal'::text",
+      "ordinal": 4,
+      "nullable": "NO"
+    },
+    {
+      "udt": "bool",
+      "type": "boolean",
+      "table": "courses",
+      "column": "is_active",
+      "schema": "gym20",
+      "default": "true",
+      "ordinal": 5,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "courses",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 6,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "enrollments",
+      "column": "id",
+      "schema": "gym20",
+      "default": "gen_random_uuid()",
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "enrollments",
+      "column": "student_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "enrollments",
+      "column": "course_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "enrollments",
+      "column": "package_type",
+      "schema": "gym20",
+      "default": "'sessions'::text",
+      "ordinal": 4,
+      "nullable": "NO"
+    },
+    {
+      "udt": "int4",
+      "type": "integer",
+      "table": "enrollments",
+      "column": "total_sessions",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 5,
+      "nullable": "YES"
+    },
+    {
+      "udt": "date",
+      "type": "date",
+      "table": "enrollments",
+      "column": "start_date",
+      "schema": "gym20",
+      "default": "CURRENT_DATE",
+      "ordinal": 6,
+      "nullable": "NO"
+    },
+    {
+      "udt": "date",
+      "type": "date",
+      "table": "enrollments",
+      "column": "end_date",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 7,
+      "nullable": "YES"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "enrollments",
+      "column": "status",
+      "schema": "gym20",
+      "default": "'active'::text",
+      "ordinal": 8,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "enrollments",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 9,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "enrollments",
+      "column": "class_type",
+      "schema": "gym20",
+      "default": "'normal'::text",
+      "ordinal": 10,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "enrollments",
+      "column": "age_group",
+      "schema": "gym20",
+      "default": "'adult'::text",
+      "ordinal": 11,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "exercise_group_members",
+      "column": "group_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "exercise_group_members",
+      "column": "student_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "exercise_group_members",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "exercise_groups",
+      "column": "id",
+      "schema": "gym20",
+      "default": "gen_random_uuid()",
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "exercise_groups",
+      "column": "name",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "exercise_groups",
+      "column": "created_by",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "exercise_groups",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 4,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "exercise_groups",
+      "column": "updated_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 5,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "group_exercise_completions",
+      "column": "exercise_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "group_exercise_completions",
+      "column": "student_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "group_exercise_completions",
+      "column": "completed_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "group_exercises",
+      "column": "id",
+      "schema": "gym20",
+      "default": "gen_random_uuid()",
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "group_exercises",
+      "column": "group_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "group_exercises",
+      "column": "title",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "group_exercises",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 4,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "payments",
+      "column": "id",
+      "schema": "gym20",
+      "default": "gen_random_uuid()",
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "payments",
+      "column": "student_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "payments",
+      "column": "enrollment_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 3,
+      "nullable": "YES"
+    },
+    {
+      "udt": "int8",
+      "type": "bigint",
+      "table": "payments",
+      "column": "amount_toman",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 4,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "payments",
+      "column": "payment_method",
+      "schema": "gym20",
+      "default": "'card'::text",
+      "ordinal": 5,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "payments",
+      "column": "status",
+      "schema": "gym20",
+      "default": "'paid'::text",
+      "ordinal": 6,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "payments",
+      "column": "reference",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 7,
+      "nullable": "YES"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "payments",
+      "column": "notes",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 8,
+      "nullable": "YES"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "payments",
+      "column": "created_by",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 9,
+      "nullable": "YES"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "payments",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 10,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "profiles",
+      "column": "id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "profiles",
+      "column": "full_name",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "YES"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "profiles",
+      "column": "role",
+      "schema": "gym20",
+      "default": "'coach'::text",
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "bool",
+      "type": "boolean",
+      "table": "profiles",
+      "column": "is_active",
+      "schema": "gym20",
+      "default": "true",
+      "ordinal": 4,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "profiles",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 5,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "profiles",
+      "column": "updated_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 6,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "public_registration_requests",
+      "column": "id",
+      "schema": "gym20",
+      "default": "gen_random_uuid()",
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "public_registration_requests",
+      "column": "full_name",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "public_registration_requests",
+      "column": "phone",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "date",
+      "type": "date",
+      "table": "public_registration_requests",
+      "column": "birth_date",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 4,
+      "nullable": "YES"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "public_registration_requests",
+      "column": "notes",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 5,
+      "nullable": "YES"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "public_registration_requests",
+      "column": "course_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 6,
+      "nullable": "YES"
+    },
+    {
+      "udt": "_text",
+      "type": "ARRAY",
+      "table": "public_registration_requests",
+      "column": "selected_styles",
+      "schema": "gym20",
+      "default": "'{}'::text[]",
+      "ordinal": 7,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "public_registration_requests",
+      "column": "age_group",
+      "schema": "gym20",
+      "default": "'adult'::text",
+      "ordinal": 8,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "public_registration_requests",
+      "column": "class_type",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 9,
+      "nullable": "NO"
+    },
+    {
+      "udt": "int4",
+      "type": "integer",
+      "table": "public_registration_requests",
+      "column": "total_sessions",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 10,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "public_registration_requests",
+      "column": "package_type",
+      "schema": "gym20",
+      "default": "'sessions'::text",
+      "ordinal": 11,
+      "nullable": "NO"
+    },
+    {
+      "udt": "bool",
+      "type": "boolean",
+      "table": "public_registration_requests",
+      "column": "payment_confirmed",
+      "schema": "gym20",
+      "default": "false",
+      "ordinal": 12,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "public_registration_requests",
+      "column": "status",
+      "schema": "gym20",
+      "default": "'pending'::text",
+      "ordinal": 13,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "public_registration_requests",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 14,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "public_registration_requests",
+      "column": "converted_student_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 15,
+      "nullable": "YES"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "public_registration_requests",
+      "column": "converted_at",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 16,
+      "nullable": "YES"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "public_registration_requests",
+      "column": "converted_by",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 17,
+      "nullable": "YES"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "site_settings",
+      "column": "key",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "jsonb",
+      "type": "jsonb",
+      "table": "site_settings",
+      "column": "value",
+      "schema": "gym20",
+      "default": "'{}'::jsonb",
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "site_settings",
+      "column": "updated_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "site_settings",
+      "column": "updated_by",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 4,
+      "nullable": "YES"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "student_exercises",
+      "column": "id",
+      "schema": "gym20",
+      "default": "gen_random_uuid()",
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "student_exercises",
+      "column": "student_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "varchar",
+      "type": "character varying",
+      "table": "student_exercises",
+      "column": "title",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "bool",
+      "type": "boolean",
+      "table": "student_exercises",
+      "column": "is_completed",
+      "schema": "gym20",
+      "default": "false",
+      "ordinal": 4,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "student_exercises",
+      "column": "completed_at",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 5,
+      "nullable": "YES"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "student_exercises",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 6,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "student_exercises",
+      "column": "term_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 7,
+      "nullable": "YES"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "student_payments",
+      "column": "id",
+      "schema": "gym20",
+      "default": "gen_random_uuid()",
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "student_payments",
+      "column": "student_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "student_payments",
+      "column": "transaction_type",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "int8",
+      "type": "bigint",
+      "table": "student_payments",
+      "column": "amount_toman",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 4,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "student_payments",
+      "column": "payment_method",
+      "schema": "gym20",
+      "default": "'card'::text",
+      "ordinal": 5,
+      "nullable": "NO"
+    },
+    {
+      "udt": "date",
+      "type": "date",
+      "table": "student_payments",
+      "column": "paid_at",
+      "schema": "gym20",
+      "default": "CURRENT_DATE",
+      "ordinal": 6,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "student_payments",
+      "column": "reference",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 7,
+      "nullable": "YES"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "student_payments",
+      "column": "notes",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 8,
+      "nullable": "YES"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "student_payments",
+      "column": "created_by",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 9,
+      "nullable": "YES"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "student_payments",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 10,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "student_public_links",
+      "column": "student_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "student_public_links",
+      "column": "code",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "student_public_links",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "student_public_links",
+      "column": "updated_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 4,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "student_push_deliveries",
+      "column": "id",
+      "schema": "gym20",
+      "default": "gen_random_uuid()",
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "student_push_deliveries",
+      "column": "student_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "student_push_deliveries",
+      "column": "session_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "student_push_deliveries",
+      "column": "reminder_kind",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 4,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "student_push_deliveries",
+      "column": "sent_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 5,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "student_push_subscriptions",
+      "column": "id",
+      "schema": "gym20",
+      "default": "gen_random_uuid()",
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "student_push_subscriptions",
+      "column": "student_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "student_push_subscriptions",
+      "column": "endpoint",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "student_push_subscriptions",
+      "column": "p256dh",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 4,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "student_push_subscriptions",
+      "column": "auth",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 5,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "student_push_subscriptions",
+      "column": "user_agent",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 6,
+      "nullable": "YES"
+    },
+    {
+      "udt": "bool",
+      "type": "boolean",
+      "table": "student_push_subscriptions",
+      "column": "is_active",
+      "schema": "gym20",
+      "default": "true",
+      "ordinal": 7,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "student_push_subscriptions",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 8,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "student_push_subscriptions",
+      "column": "updated_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 9,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "student_push_subscriptions",
+      "column": "last_seen_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 10,
+      "nullable": "NO"
+    },
+    {
+      "udt": "int2",
+      "type": "smallint",
+      "table": "student_push_vapid",
+      "column": "id",
+      "schema": "gym20",
+      "default": "1",
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "student_push_vapid",
+      "column": "public_key",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "student_push_vapid",
+      "column": "private_key",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "student_push_vapid",
+      "column": "subject",
+      "schema": "gym20",
+      "default": "'mailto:admin@gym20.ir'::text",
+      "ordinal": 4,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "student_push_vapid",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 5,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "student_push_vapid",
+      "column": "updated_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 6,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "student_terms",
+      "column": "id",
+      "schema": "gym20",
+      "default": "gen_random_uuid()",
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "student_terms",
+      "column": "student_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "student_terms",
+      "column": "term_name",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "int4",
+      "type": "integer",
+      "table": "student_terms",
+      "column": "term_order",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 4,
+      "nullable": "YES"
+    },
+    {
+      "udt": "date",
+      "type": "date",
+      "table": "student_terms",
+      "column": "start_date",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 5,
+      "nullable": "YES"
+    },
+    {
+      "udt": "date",
+      "type": "date",
+      "table": "student_terms",
+      "column": "end_date",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 6,
+      "nullable": "YES"
+    },
+    {
+      "udt": "int4",
+      "type": "integer",
+      "table": "student_terms",
+      "column": "total_sessions",
+      "schema": "gym20",
+      "default": "8",
+      "ordinal": 7,
+      "nullable": "NO"
+    },
+    {
+      "udt": "int4",
+      "type": "integer",
+      "table": "student_terms",
+      "column": "duration_minutes",
+      "schema": "gym20",
+      "default": "60",
+      "ordinal": 8,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "student_terms",
+      "column": "default_venue",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 9,
+      "nullable": "YES"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "student_terms",
+      "column": "schedule_mode",
+      "schema": "gym20",
+      "default": "'manual'::text",
+      "ordinal": 10,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "student_terms",
+      "column": "status",
+      "schema": "gym20",
+      "default": "'active'::text",
+      "ordinal": 11,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "student_terms",
+      "column": "published_version_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 12,
+      "nullable": "YES"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "student_terms",
+      "column": "created_by",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 13,
+      "nullable": "YES"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "student_terms",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 14,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "student_terms",
+      "column": "updated_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 15,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "students",
+      "column": "id",
+      "schema": "gym20",
+      "default": "gen_random_uuid()",
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "students",
+      "column": "full_name",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "students",
+      "column": "phone",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 3,
+      "nullable": "YES"
+    },
+    {
+      "udt": "date",
+      "type": "date",
+      "table": "students",
+      "column": "birth_date",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 4,
+      "nullable": "YES"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "students",
+      "column": "notes",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 5,
+      "nullable": "YES"
+    },
+    {
+      "udt": "bool",
+      "type": "boolean",
+      "table": "students",
+      "column": "is_active",
+      "schema": "gym20",
+      "default": "true",
+      "ordinal": 6,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "students",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 7,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "students",
+      "column": "updated_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 8,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "term_enrollments",
+      "column": "term_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "term_enrollments",
+      "column": "enrollment_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "term_enrollments",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "term_schedule_versions",
+      "column": "id",
+      "schema": "gym20",
+      "default": "gen_random_uuid()",
+      "ordinal": 1,
+      "nullable": "NO"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "term_schedule_versions",
+      "column": "term_id",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 2,
+      "nullable": "NO"
+    },
+    {
+      "udt": "int4",
+      "type": "integer",
+      "table": "term_schedule_versions",
+      "column": "version_number",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 3,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "term_schedule_versions",
+      "column": "status",
+      "schema": "gym20",
+      "default": "'draft'::text",
+      "ordinal": 4,
+      "nullable": "NO"
+    },
+    {
+      "udt": "text",
+      "type": "text",
+      "table": "term_schedule_versions",
+      "column": "notes",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 5,
+      "nullable": "YES"
+    },
+    {
+      "udt": "uuid",
+      "type": "uuid",
+      "table": "term_schedule_versions",
+      "column": "created_by",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 6,
+      "nullable": "YES"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "term_schedule_versions",
+      "column": "created_at",
+      "schema": "gym20",
+      "default": "now()",
+      "ordinal": 7,
+      "nullable": "NO"
+    },
+    {
+      "udt": "timestamptz",
+      "type": "timestamp with time zone",
+      "table": "term_schedule_versions",
+      "column": "published_at",
+      "schema": "gym20",
+      "default": null,
+      "ordinal": 8,
+      "nullable": "YES"
+    }
+  ],
+  "policies": [
+    {
+      "name": "admin_exercise_push_service_only",
+      "check": "true",
+      "roles": [
+        "service_role"
+      ],
+      "table": "admin_exercise_push_deliveries",
+      "using": "true",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "admin_group_exercise_push_service_only",
+      "check": "true",
+      "roles": [
+        "service_role"
+      ],
+      "table": "admin_group_exercise_push_deliveries",
+      "using": "true",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "admin_push_service_only",
+      "check": "true",
+      "roles": [
+        "service_role"
+      ],
+      "table": "admin_push_subscriptions",
+      "using": "true",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "owner_manage_all",
+      "check": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "attendance",
+      "using": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "class_session_styles_owner_all",
+      "check": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "class_session_styles",
+      "using": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "owner_manage_all",
+      "check": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "class_sessions",
+      "using": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "owner_manage_all",
+      "check": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "courses",
+      "using": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "owner_manage_all",
+      "check": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "enrollments",
+      "using": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "exercise_group_members_owner_all",
+      "check": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "exercise_group_members",
+      "using": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "exercise_groups_owner_all",
+      "check": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "exercise_groups",
+      "using": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "group_exercise_completions_owner_select",
+      "check": null,
+      "roles": [
+        "authenticated"
+      ],
+      "table": "group_exercise_completions",
+      "using": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "schema": "gym20",
+      "command": "SELECT"
+    },
+    {
+      "name": "group_exercises_owner_all",
+      "check": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "group_exercises",
+      "using": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "owner_manage_all",
+      "check": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "payments",
+      "using": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "owner_manage_all",
+      "check": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "profiles",
+      "using": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "registration_requests_owner_delete_unconverted",
+      "check": null,
+      "roles": [
+        "authenticated"
+      ],
+      "table": "public_registration_requests",
+      "using": "(( SELECT gym20.is_active_owner() AS is_active_owner) AND (converted_student_id IS NULL))",
+      "schema": "gym20",
+      "command": "DELETE"
+    },
+    {
+      "name": "registration_requests_owner_select",
+      "check": null,
+      "roles": [
+        "authenticated"
+      ],
+      "table": "public_registration_requests",
+      "using": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "schema": "gym20",
+      "command": "SELECT"
+    },
+    {
+      "name": "owner_manage_all",
+      "check": "gym20.is_active_owner()",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "site_settings",
+      "using": "gym20.is_active_owner()",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "public_read_site_config",
+      "check": null,
+      "roles": [
+        "anon"
+      ],
+      "table": "site_settings",
+      "using": "(key = 'public_site_config'::text)",
+      "schema": "gym20",
+      "command": "SELECT"
+    },
+    {
+      "name": "student_exercises_owner_all",
+      "check": "(EXISTS ( SELECT 1\n   FROM gym20.profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = 'owner'::text) AND (p.is_active = true))))",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "student_exercises",
+      "using": "(EXISTS ( SELECT 1\n   FROM gym20.profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = 'owner'::text) AND (p.is_active = true))))",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "student_payments_owner_all",
+      "check": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "student_payments",
+      "using": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "student_public_links_owner_insert",
+      "check": "(EXISTS ( SELECT 1\n   FROM gym20.profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = 'owner'::text) AND (p.is_active = true))))",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "student_public_links",
+      "using": null,
+      "schema": "gym20",
+      "command": "INSERT"
+    },
+    {
+      "name": "student_public_links_owner_select",
+      "check": null,
+      "roles": [
+        "authenticated"
+      ],
+      "table": "student_public_links",
+      "using": "(EXISTS ( SELECT 1\n   FROM gym20.profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = 'owner'::text) AND (p.is_active = true))))",
+      "schema": "gym20",
+      "command": "SELECT"
+    },
+    {
+      "name": "student_public_links_owner_update",
+      "check": "(EXISTS ( SELECT 1\n   FROM gym20.profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = 'owner'::text) AND (p.is_active = true))))",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "student_public_links",
+      "using": "(EXISTS ( SELECT 1\n   FROM gym20.profiles p\n  WHERE ((p.id = ( SELECT auth.uid() AS uid)) AND (p.role = 'owner'::text) AND (p.is_active = true))))",
+      "schema": "gym20",
+      "command": "UPDATE"
+    },
+    {
+      "name": "student_push_service_only",
+      "check": "true",
+      "roles": [
+        "service_role"
+      ],
+      "table": "student_push_deliveries",
+      "using": "true",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "student_push_service_only",
+      "check": "true",
+      "roles": [
+        "service_role"
+      ],
+      "table": "student_push_subscriptions",
+      "using": "true",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "student_push_service_only",
+      "check": "true",
+      "roles": [
+        "service_role"
+      ],
+      "table": "student_push_vapid",
+      "using": "true",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "owner_manage_all",
+      "check": "gym20.is_active_owner()",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "student_terms",
+      "using": "gym20.is_active_owner()",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "owner_manage_all",
+      "check": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "students",
+      "using": "( SELECT gym20.is_active_owner() AS is_active_owner)",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "owner_manage_all",
+      "check": "gym20.is_active_owner()",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "term_enrollments",
+      "using": "gym20.is_active_owner()",
+      "schema": "gym20",
+      "command": "ALL"
+    },
+    {
+      "name": "owner_manage_all",
+      "check": "gym20.is_active_owner()",
+      "roles": [
+        "authenticated"
+      ],
+      "table": "term_schedule_versions",
+      "using": "gym20.is_active_owner()",
+      "schema": "gym20",
+      "command": "ALL"
+    }
+  ],
+  "routines": [
+    {
+      "name": "convert_registration_request",
+      "schema": "gym20",
+      "definition": "CREATE OR REPLACE FUNCTION gym20.convert_registration_request(p_request_id uuid)\n RETURNS TABLE(student_id uuid, enrollment_count integer)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_owner_id uuid;\n  v_request gym20.public_registration_requests%rowtype;\n  v_student_id uuid;\n  v_style text;\n  v_course_name text;\n  v_course_id uuid;\n  v_count integer := 0;\nbegin\n  v_owner_id := (select auth.uid());\n  if v_owner_id is null or not (select gym20.is_active_owner()) then\n    raise exception 'اجازه انجام این عملیات را ندارید.' using errcode = '42501';\n  end if;\n\n  select *\n    into v_request\n    from gym20.public_registration_requests\n   where id = p_request_id\n   for update;\n\n  if not found then\n    raise exception 'درخواست ثبت‌نام پیدا نشد.';\n  end if;\n\n  if v_request.converted_student_id is not null or v_request.status = 'converted' then\n    raise exception 'این درخواست قبلاً به هنرجو تبدیل شده است.';\n  end if;\n\n  if v_request.status = 'rejected' then\n    raise exception 'ابتدا وضعیت درخواست ردشده را اصلاح کنید.';\n  end if;\n\n  if coalesce(cardinality(v_request.selected_styles),0) = 0 then\n    raise exception 'درخواست هیچ سبک ورزشی معتبری ندارد.';\n  end if;\n\n  insert into gym20.students(full_name, phone, birth_date, notes, is_active)\n  values (\n    v_request.full_name,\n    v_request.phone,\n    v_request.birth_date,\n    v_request.notes,\n    true\n  )\n  returning id into v_student_id;\n\n  for v_style in\n    select distinct btrim(s.style_name)\n      from unnest(v_request.selected_styles) as s(style_name)\n     order by 1\n  loop\n    v_course_name := case\n      when v_style ilike '%بریک%دنس%' then 'بریک‌دنس'\n      when v_style ilike '%بوکس%' then 'بوکس'\n      when v_style ilike '%پارکور%' then 'پارکور'\n      when v_style ilike '%کلیستنیکس%' or v_style ilike '%کالیستنیکس%' then 'کلیستنیکس'\n      when v_style ilike '%کیوکوشین%' then 'کاراته کیوکوشین'\n      when v_style ilike '%نینجوتسو%' then 'نینجوتسو'\n      else null\n    end;\n\n    if v_course_name is null then\n      raise exception 'سبک «%» در فهرست دوره‌های آکادمی قابل تطبیق نیست؛ تبدیل انجام نشد.', v_style;\n    end if;\n\n    select c.id\n      into v_course_id\n      from gym20.courses c\n     where c.name = v_course_name\n       and c.is_active = true\n     limit 1;\n\n    if v_course_id is null then\n      raise exception 'دوره «%» در جدول دوره‌ها فعال نیست؛ تبدیل انجام نشد.', v_course_name;\n    end if;\n\n    insert into gym20.enrollments(\n      student_id, course_id, package_type, total_sessions, start_date, status,\n      class_type, age_group\n    )\n    values (\n      v_student_id, v_course_id, 'sessions',\n      v_request.total_sessions, current_date, 'active',\n      coalesce(v_request.class_type, 'normal'),\n      coalesce(v_request.age_group, 'adult')\n    );\n\n    v_count := v_count + 1;\n  end loop;\n\n  update gym20.public_registration_requests\n     set status = 'converted',\n         converted_student_id = v_student_id,\n         converted_at = now(),\n         converted_by = v_owner_id\n   where id = p_request_id;\n\n  return query select v_student_id, v_count;\nend;\n$function$\n",
+      "identity_args": "p_request_id uuid",
+      "security_definer": true
+    },
+    {
+      "name": "create_student_public_link",
+      "schema": "gym20",
+      "definition": "CREATE OR REPLACE FUNCTION gym20.create_student_public_link(p_student_id uuid)\n RETURNS text\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog', 'gym20', 'auth'\nAS $function$\ndeclare\n  v_code text;\nbegin\n  if not exists (\n    select 1 from gym20.profiles p\n    where p.id = (select auth.uid())\n      and p.role = 'owner'\n      and p.is_active = true\n  ) then\n    raise exception 'دسترسی مدیر فعال نیست.';\n  end if;\n\n  if not exists (select 1 from gym20.students s where s.id = p_student_id) then\n    raise exception 'هنرجو پیدا نشد.';\n  end if;\n\n  insert into gym20.student_public_links(student_id, code)\n  values (p_student_id, substr(md5(gen_random_uuid()::text || clock_timestamp()::text), 1, 12))\n  on conflict (student_id) do update\n    set code = excluded.code, updated_at = now()\n  returning code into v_code;\n\n  return v_code;\nend;\n$function$\n",
+      "identity_args": "p_student_id uuid",
+      "security_definer": false
+    },
+    {
+      "name": "create_student_term",
+      "schema": "gym20",
+      "definition": "CREATE OR REPLACE FUNCTION gym20.create_student_term(p_student_id uuid, p_term_name text, p_start_date date, p_end_date date, p_total_sessions integer, p_duration_minutes integer, p_default_venue text, p_schedule_mode text, p_enrollment_ids uuid[])\n RETURNS TABLE(term_id uuid, draft_version_id uuid)\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\ndeclare\n  v_term_id uuid;\n  v_version_id uuid;\n  v_count integer;\nbegin\n  if (select auth.uid()) is null or not (select gym20.is_active_owner()) then\n    raise exception 'اجازه انجام این عملیات را ندارید.' using errcode = '42501';\n  end if;\n\n  if p_student_id is null or not exists (\n    select 1 from gym20.students s where s.id = p_student_id and s.is_active = true\n  ) then\n    raise exception 'هنرجوی فعال پیدا نشد.';\n  end if;\n\n  if p_term_name is null or char_length(btrim(p_term_name)) not between 1 and 100 then\n    raise exception 'نام ترم معتبر نیست.';\n  end if;\n\n  if p_total_sessions is null or p_total_sessions < 1 or p_total_sessions > 100 then\n    raise exception 'تعداد جلسات معتبر نیست.';\n  end if;\n\n  if p_duration_minutes not in (60,90) then\n    raise exception 'مدت جلسه باید ۶۰ یا ۹۰ دقیقه باشد.';\n  end if;\n\n  if p_schedule_mode not in ('weekly','manual') then\n    raise exception 'روش برنامه‌ریزی معتبر نیست.';\n  end if;\n\n  if p_end_date is not null and p_start_date is not null and p_end_date < p_start_date then\n    raise exception 'تاریخ پایان ترم نمی‌تواند قبل از شروع باشد.';\n  end if;\n\n  if coalesce(cardinality(p_enrollment_ids),0) = 0 then\n    raise exception 'حداقل یک سبک/ثبت‌نام را انتخاب کنید.';\n  end if;\n\n  select count(distinct x) into v_count from unnest(p_enrollment_ids) x;\n  if v_count <> cardinality(p_enrollment_ids) then\n    raise exception 'یک ثبت‌نام را بیش از یک بار انتخاب کرده‌اید.';\n  end if;\n\n  if exists (\n    select 1\n    from unnest(p_enrollment_ids) x\n    left join gym20.enrollments e on e.id = x\n    where e.id is null or e.student_id <> p_student_id or e.status not in ('active','paused')\n  ) then\n    raise exception 'یکی از سبک‌های انتخاب‌شده متعلق به این هنرجو نیست یا ثبت‌نام فعال ندارد.';\n  end if;\n\n  insert into gym20.student_terms(\n    student_id, term_name, start_date, end_date, total_sessions,\n    duration_minutes, default_venue, schedule_mode, created_by\n  )\n  values (\n    p_student_id, btrim(p_term_name), p_start_date, p_end_date, p_total_sessions,\n    p_duration_minutes, nullif(btrim(coalesce(p_default_venue,'')), ''),\n    p_schedule_mode, (select auth.uid())\n  )\n  returning id into v_term_id;\n\n  insert into gym20.term_enrollments(term_id, enrollment_id)\n  select v_term_id, x from unnest(p_enrollment_ids) x;\n\n  insert into gym20.term_schedule_versions(term_id, version_number, status, created_by)\n  values (v_term_id, 1, 'draft', (select auth.uid()))\n  returning id into v_version_id;\n\n  return query select v_term_id, v_version_id;\nend;\n$function$\n",
+      "identity_args": "p_student_id uuid, p_term_name text, p_start_date date, p_end_date date, p_total_sessions integer, p_duration_minutes integer, p_default_venue text, p_schedule_mode text, p_enrollment_ids uuid[]",
+      "security_definer": false
+    },
+    {
+      "name": "create_term_draft_from_published",
+      "schema": "gym20",
+      "definition": "CREATE OR REPLACE FUNCTION gym20.create_term_draft_from_published(p_term_id uuid)\n RETURNS uuid\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\ndeclare v_published_id uuid; v_draft_id uuid; v_next_version integer; v_old record; v_new_session_id uuid;\nbegin\n  if (select auth.uid()) is null or not (select gym20.is_active_owner()) then\n    raise exception 'اجازه انجام این عملیات را ندارید.' using errcode='42501';\n  end if;\n  perform 1 from gym20.student_terms where id=p_term_id for update;\n  if not found then raise exception 'ترم پیدا نشد.'; end if;\n  select id into v_draft_id from gym20.term_schedule_versions where term_id=p_term_id and status='draft' limit 1;\n  if v_draft_id is not null then return v_draft_id; end if;\n  select published_version_id into v_published_id from gym20.student_terms where id=p_term_id;\n  select coalesce(max(version_number),0)+1 into v_next_version from gym20.term_schedule_versions where term_id=p_term_id;\n  insert into gym20.term_schedule_versions(term_id,version_number,status,created_by)\n  values(p_term_id,v_next_version,'draft',(select auth.uid())) returning id into v_draft_id;\n  if v_published_id is not null then\n    for v_old in select * from gym20.class_sessions where schedule_version_id=v_published_id order by session_number loop\n      insert into gym20.class_sessions(course_id,enrollment_id,term_id,schedule_version_id,session_number,starts_at,ends_at,venue,notes,coach_name,status,created_by)\n      values(v_old.course_id,v_old.enrollment_id,v_old.term_id,v_draft_id,v_old.session_number,v_old.starts_at,v_old.ends_at,v_old.venue,v_old.notes,v_old.coach_name,'scheduled',(select auth.uid()))\n      returning id into v_new_session_id;\n      insert into gym20.class_session_styles(session_id,enrollment_id)\n      select v_new_session_id,css.enrollment_id from gym20.class_session_styles css where css.session_id=v_old.id\n      on conflict do nothing;\n      if not exists(select 1 from gym20.class_session_styles where session_id=v_new_session_id) and v_old.enrollment_id is not null then\n        insert into gym20.class_session_styles(session_id,enrollment_id) values(v_new_session_id,v_old.enrollment_id);\n      end if;\n    end loop;\n  end if;\n  return v_draft_id;\nend;\n$function$\n",
+      "identity_args": "p_term_id uuid",
+      "security_definer": false
+    },
+    {
+      "name": "create_term_edit_draft",
+      "schema": "gym20",
+      "definition": "CREATE OR REPLACE FUNCTION gym20.create_term_edit_draft(p_term_id uuid)\n RETURNS uuid\n LANGUAGE sql\n SET search_path TO ''\nAS $function$\n  select gym20.create_term_draft_from_published(p_term_id);\n$function$\n",
+      "identity_args": "p_term_id uuid",
+      "security_definer": false
+    },
+    {
+      "name": "get_student_exercises_by_code",
+      "schema": "gym20",
+      "definition": "CREATE OR REPLACE FUNCTION gym20.get_student_exercises_by_code(p_code text)\n RETURNS jsonb\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  with target as (\n    select l.student_id\n    from gym20.student_public_links l\n    where l.code = lower(p_code) and p_code ~ '^[0-9a-f]{12}$'\n    limit 1\n  ), feed as (\n    select e.created_at as sort_at,\n      jsonb_build_object(\n        'id',e.id,'term_id',e.term_id,'title',e.title,\n        'is_completed',e.is_completed,'completed_at',e.completed_at,\n        'created_at',e.created_at,'kind','individual'\n      ) as item\n    from gym20.student_exercises e\n    where e.student_id = (select student_id from target)\n    union all\n    select ge.created_at as sort_at,\n      jsonb_build_object(\n        'id',ge.id,'term_id',null,'title',ge.title,\n        'is_completed',exists(select 1 from gym20.group_exercise_completions c\n          where c.exercise_id=ge.id and c.student_id=(select student_id from target)),\n        'completed_at',(select c.completed_at from gym20.group_exercise_completions c\n          where c.exercise_id=ge.id and c.student_id=(select student_id from target)),\n        'created_at',ge.created_at,'kind','group',\n        'group_id',g.id,'group_name',g.name,\n        'members',coalesce((\n          select jsonb_agg(jsonb_build_object(\n            'student_id',s.id,'full_name',s.full_name,\n            'is_self',s.id=(select student_id from target),\n            'is_completed',c.completed_at is not null,\n            'completed_at',c.completed_at\n          ) order by s.full_name)\n          from gym20.exercise_group_members gm\n          join gym20.students s on s.id=gm.student_id\n          left join gym20.group_exercise_completions c\n            on c.exercise_id=ge.id and c.student_id=gm.student_id\n          where gm.group_id=g.id\n        ),'[]'::jsonb)\n      ) as item\n    from gym20.group_exercises ge\n    join gym20.exercise_groups g on g.id=ge.group_id\n    join gym20.exercise_group_members mine on mine.group_id=g.id\n      and mine.student_id=(select student_id from target)\n  )\n  select coalesce(jsonb_agg(item order by sort_at),'[]'::jsonb) from feed;\n$function$\n",
+      "identity_args": "p_code text",
+      "security_definer": true
+    },
+    {
+      "name": "get_student_public_link",
+      "schema": "gym20",
+      "definition": "CREATE OR REPLACE FUNCTION gym20.get_student_public_link(p_student_id uuid)\n RETURNS text\n LANGUAGE sql\n STABLE\n SET search_path TO 'pg_catalog', 'gym20', 'auth'\nAS $function$\n  select l.code\n  from gym20.student_public_links l\n  where l.student_id = p_student_id\n    and exists (\n      select 1 from gym20.profiles p\n      where p.id = (select auth.uid())\n        and p.role = 'owner'\n        and p.is_active = true\n    );\n$function$\n",
+      "identity_args": "p_student_id uuid",
+      "security_definer": false
+    },
+    {
+      "name": "get_student_public_schedule_by_code",
+      "schema": "gym20",
+      "definition": "CREATE OR REPLACE FUNCTION gym20.get_student_public_schedule_by_code(p_code text)\n RETURNS jsonb\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  with target as (\n    select l.student_id, s.full_name\n    from gym20.student_public_links l\n    join gym20.students s on s.id = l.student_id\n    where l.code = p_code and p_code ~ '^[0-9a-f]{12}$'\n    limit 1\n  ),\n  term_rows as (\n    select t.id,t.term_name,t.term_order,t.start_date,t.end_date,\n      coalesce((\n        select jsonb_agg(jsonb_build_object(\n          'id',cs.id,'session_number',cs.session_number,'starts_at',cs.starts_at,\n          'ends_at',cs.ends_at,'coach_name',cs.coach_name,'venue',cs.venue,\n          'notes',cs.notes,'attendance',coalesce(a.status,'pending')\n        ) order by cs.starts_at,cs.session_number)\n        from gym20.class_sessions cs\n        left join lateral (\n          select at.status from gym20.attendance at\n          where at.session_id=cs.id and at.student_id=(select student_id from target)\n          order by at.created_at desc limit 1\n        ) a on true\n        where cs.schedule_version_id=t.published_version_id\n      ),'[]'::jsonb) as sessions\n    from gym20.student_terms t\n    join gym20.term_schedule_versions v on v.id=t.published_version_id and v.term_id=t.id and v.status='published'\n    where t.student_id=(select student_id from target)\n  )\n  select case when exists(select 1 from target) then\n    jsonb_build_object(\n      'student',(select jsonb_build_object('full_name',full_name) from target),\n      'terms',coalesce((select jsonb_agg(jsonb_build_object(\n        'id',id,'term_name',term_name,'term_order',term_order,'start_date',start_date,\n        'end_date',end_date,'sessions',sessions\n      ) order by term_order nulls last,start_date desc nulls last) from term_rows),'[]'::jsonb)\n    )\n  else null end;\n$function$\n",
+      "identity_args": "p_code text",
+      "security_definer": true
+    },
+    {
+      "name": "is_active_owner",
+      "schema": "gym20",
+      "definition": "CREATE OR REPLACE FUNCTION gym20.is_active_owner()\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select exists (\n    select 1 from gym20.profiles p\n    where p.id = (select auth.uid())\n      and p.role = 'owner'\n      and p.is_active = true\n  );\n$function$\n",
+      "identity_args": "",
+      "security_definer": true
+    },
+    {
+      "name": "public_registration_courses",
+      "schema": "gym20",
+      "definition": "CREATE OR REPLACE FUNCTION gym20.public_registration_courses()\n RETURNS TABLE(id uuid, name text, description text, class_type text)\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select c.id, c.name, c.description, c.class_type\n  from gym20.courses as c\n  where c.is_active = true\n  order by c.name;\n$function$\n",
+      "identity_args": "",
+      "security_definer": true
+    },
+    {
+      "name": "publish_term_schedule",
+      "schema": "gym20",
+      "definition": "CREATE OR REPLACE FUNCTION gym20.publish_term_schedule(p_term_id uuid, p_version_id uuid)\n RETURNS void\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\ndeclare v_total integer; v_status text; v_count integer;\nbegin\n  if (select auth.uid()) is null or not (select gym20.is_active_owner()) then\n    raise exception 'اجازه انجام این عملیات را ندارید.' using errcode='42501';\n  end if;\n  select t.total_sessions,v.status into v_total,v_status\n  from gym20.student_terms t join gym20.term_schedule_versions v on v.term_id=t.id\n  where t.id=p_term_id and v.id=p_version_id for update of t,v;\n  if v_status is null or v_status<>'draft' then raise exception 'نسخه انتخاب‌شده پیش‌نویس قابل انتشار نیست.'; end if;\n\n  if exists (\n    select 1 from gym20.class_sessions cs\n    where cs.schedule_version_id=p_version_id\n      and not exists(select 1 from gym20.class_session_styles css where css.session_id=cs.id)\n  ) then raise exception 'برای هر جلسه حداقل یک سبک باید انتخاب شود.'; end if;\n  if exists (\n    select 1 from gym20.term_enrollments te\n    where te.term_id=p_term_id and not exists (\n      select 1 from gym20.class_sessions cs\n      join gym20.class_session_styles css on css.session_id=cs.id\n      where cs.schedule_version_id=p_version_id and css.enrollment_id=te.enrollment_id\n    )\n  ) then raise exception 'برای تمام سبک‌های انتخاب‌شده حداقل یک جلسه باید برنامه‌ریزی شود.'; end if;\n  update gym20.term_schedule_versions set status='superseded'\n   where term_id=p_term_id and status='published';\n  update gym20.term_schedule_versions set status='published',published_at=now() where id=p_version_id;\n  update gym20.student_terms set published_version_id=p_version_id,updated_at=now() where id=p_term_id;\nend;\n$function$\n",
+      "identity_args": "p_term_id uuid, p_version_id uuid",
+      "security_definer": false
+    },
+    {
+      "name": "replace_term_draft_sessions",
+      "schema": "gym20",
+      "definition": "CREATE OR REPLACE FUNCTION gym20.replace_term_draft_sessions(p_version_id uuid, p_sessions jsonb)\n RETURNS integer\n LANGUAGE plpgsql\n SET search_path TO ''\nAS $function$\ndeclare\n  v_term_id uuid;\n  v_total integer;\n  v_duration integer;\n  v_student_id uuid;\n  v_inserted integer := 0;\n  v_session_id uuid;\n  v_session_rec record;\n  v_course_id uuid;\n  v_enrollment_id uuid;\nbegin\n  if (select auth.uid()) is null or not (select gym20.is_active_owner()) then\n    raise exception 'اجازه انجام این عملیات را ندارید.' using errcode = '42501';\n  end if;\n  if p_sessions is null or jsonb_typeof(p_sessions) <> 'array' then\n    raise exception 'فهرست جلسات معتبر نیست.';\n  end if;\n  select t.id,t.total_sessions,t.duration_minutes,t.student_id\n    into v_term_id,v_total,v_duration,v_student_id\n  from gym20.term_schedule_versions v\n  join gym20.student_terms t on t.id=v.term_id\n  where v.id=p_version_id and v.status='draft'\n  for update of v,t;\n  if v_term_id is null then raise exception 'نسخه پیش‌نویس پیدا نشد یا قبلاً منتشر شده است.'; end if;\n  if exists (\n    select 1 from gym20.class_sessions cs join gym20.attendance a on a.session_id=cs.id\n    where cs.schedule_version_id=p_version_id\n  ) then raise exception 'برای این پیش‌نویس حضور و غیاب ثبت شده است؛ ویرایش مستقیم مجاز نیست.'; end if;\n  if jsonb_array_length(p_sessions) = 0 or jsonb_array_length(p_sessions) > 1000 then\n    raise exception 'تعداد تاریخ‌های انتخابی باید بین ۱ تا ۱۰۰۰ باشد.';\n  end if;\n  if exists (\n    select 1 from jsonb_to_recordset(p_sessions) as session_row(\n      session_number integer, starts_at timestamptz, ends_at timestamptz,\n      venue text, notes text, coach_name text, enrollment_ids uuid[]\n    )\n    where session_row.session_number is null or session_row.session_number < 1 or session_row.session_number > jsonb_array_length(p_sessions)\n       or session_row.starts_at is null or session_row.ends_at is null or session_row.ends_at <= session_row.starts_at\n       or extract(epoch from (session_row.ends_at-session_row.starts_at)) <> v_duration*60\n       or char_length(coalesce(session_row.venue,''))>250 or char_length(coalesce(session_row.notes,''))>1000\n       or coalesce(cardinality(session_row.enrollment_ids),0)=0\n  ) then raise exception 'اطلاعات یکی از جلسات ناقص یا نامعتبر است؛ برای هر جلسه حداقل یک سبک انتخاب کنید.'; end if;\n  if exists (\n    select 1 from jsonb_to_recordset(p_sessions) as session_row(\n      session_number integer, starts_at timestamptz, ends_at timestamptz,\n      venue text, notes text, coach_name text, enrollment_ids uuid[]\n    ) group by session_row.session_number having count(*)>1\n  ) then raise exception 'شماره جلسه تکراری است.'; end if;\n  if (select count(distinct session_row.session_number) from jsonb_to_recordset(p_sessions) as session_row(\n      session_number integer, starts_at timestamptz, ends_at timestamptz,\n      venue text, notes text, coach_name text, enrollment_ids uuid[]\n    )) <> jsonb_array_length(p_sessions) then raise exception 'شماره جلسات باید از ۱ تا تعداد تاریخ‌های انتخابی کامل باشد.'; end if;\n  if exists (\n    select 1\n    from jsonb_to_recordset(p_sessions) as session_row(\n      session_number integer, starts_at timestamptz, ends_at timestamptz,\n      venue text, notes text, coach_name text, enrollment_ids uuid[]\n    )\n    cross join lateral unnest(session_row.enrollment_ids) as ids(enrollment_id)\n    left join gym20.term_enrollments te on te.term_id=v_term_id and te.enrollment_id=ids.enrollment_id\n    where te.enrollment_id is null\n  ) then raise exception 'یکی از سبک‌های جلسه جزو سبک‌های انتخاب‌شده این ترم نیست.'; end if;\n  if exists (\n    select 1 from jsonb_to_recordset(p_sessions) as session_row(\n      session_number integer, starts_at timestamptz, ends_at timestamptz,\n      venue text, notes text, coach_name text, enrollment_ids uuid[]\n    ) cross join lateral unnest(session_row.enrollment_ids) as ids(enrollment_id)\n    group by session_row.session_number,ids.enrollment_id having count(*)>1\n  ) then raise exception 'یک سبک در یک جلسه دوبار انتخاب شده است.'; end if;\n  if exists (\n    select 1 from gym20.term_enrollments te\n    where te.term_id=v_term_id and not exists (\n      select 1 from jsonb_to_recordset(p_sessions) as session_row(\n        session_number integer, starts_at timestamptz, ends_at timestamptz,\n        venue text, notes text, coach_name text, enrollment_ids uuid[]\n      ) cross join lateral unnest(session_row.enrollment_ids) as ids(enrollment_id)\n      where ids.enrollment_id=te.enrollment_id\n    )\n  ) then raise exception 'برای همه سبک‌های انتخاب‌شده باید حداقل یک جلسه اختصاص داده شود.'; end if;\n\n  delete from gym20.class_sessions where schedule_version_id=p_version_id;\n  for v_session_rec in select * from jsonb_to_recordset(p_sessions) as session_row(\n    session_number integer, starts_at timestamptz, ends_at timestamptz,\n    venue text, notes text, coach_name text, enrollment_ids uuid[]\n  ) order by session_number\n  loop\n    v_enrollment_id := v_session_rec.enrollment_ids[1];\n    select e.course_id into v_course_id from gym20.enrollments e where e.id=v_enrollment_id;\n    insert into gym20.class_sessions(\n      course_id,enrollment_id,term_id,schedule_version_id,session_number,\n      starts_at,ends_at,venue,notes,coach_name,status,created_by\n    ) values (\n      v_course_id,null,v_term_id,p_version_id,v_session_rec.session_number,\n      v_session_rec.starts_at,v_session_rec.ends_at,nullif(btrim(coalesce(v_session_rec.venue,'')),''),\n      nullif(btrim(coalesce(v_session_rec.notes,'')),''),nullif(btrim(coalesce(v_session_rec.coach_name,'')),''),'scheduled',(select auth.uid())\n    ) returning id into v_session_id;\n    insert into gym20.class_session_styles(session_id,enrollment_id)\n    select v_session_id,ids.enrollment_id from unnest(v_session_rec.enrollment_ids) ids(enrollment_id);\n    v_inserted:=v_inserted+1;\n  end loop;\n  return v_inserted;\nend;\n$function$\n",
+      "identity_args": "p_version_id uuid, p_sessions jsonb",
+      "security_definer": false
+    },
+    {
+      "name": "set_student_exercise_completion",
+      "schema": "gym20",
+      "definition": "CREATE OR REPLACE FUNCTION gym20.set_student_exercise_completion(p_code text, p_exercise_id uuid, p_completed boolean)\n RETURNS boolean\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare v_student_id uuid; v_rows integer;\nbegin\n  if p_code is null or p_code !~ '^[0-9a-f]{12}$' then return false; end if;\n  select l.student_id into v_student_id from gym20.student_public_links l where l.code=p_code limit 1;\n  if v_student_id is null then return false; end if;\n  update gym20.student_exercises\n  set is_completed=coalesce(p_completed,false),\n      completed_at=case when coalesce(p_completed,false) then now() else null end\n  where id=p_exercise_id and student_id=v_student_id;\n  get diagnostics v_rows=row_count;\n  return v_rows=1;\nend;\n$function$\n",
+      "identity_args": "p_code text, p_exercise_id uuid, p_completed boolean",
+      "security_definer": true
+    },
+    {
+      "name": "set_student_group_exercise_completion",
+      "schema": "gym20",
+      "definition": "CREATE OR REPLACE FUNCTION gym20.set_student_group_exercise_completion(p_code text, p_exercise_id uuid, p_completed boolean)\n RETURNS boolean\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare v_student_id uuid; v_group_id uuid; v_rows integer;\nbegin\n  if p_code is null or p_code !~ '^[0-9a-f]{12}$' then return false; end if;\n  select l.student_id into v_student_id from gym20.student_public_links l\n    where l.code=lower(p_code) limit 1;\n  if v_student_id is null then return false; end if;\n  select ge.group_id into v_group_id from gym20.group_exercises ge where ge.id=p_exercise_id;\n  if v_group_id is null or not exists(\n    select 1 from gym20.exercise_group_members gm\n    where gm.group_id=v_group_id and gm.student_id=v_student_id\n  ) then return false; end if;\n  if coalesce(p_completed,false) then\n    insert into gym20.group_exercise_completions(exercise_id,student_id,completed_at)\n    values(p_exercise_id,v_student_id,now())\n    on conflict(exercise_id,student_id) do update set completed_at=excluded.completed_at;\n  else\n    delete from gym20.group_exercise_completions\n      where exercise_id=p_exercise_id and student_id=v_student_id;\n  end if;\n  return true;\nend;\n$function$\n",
+      "identity_args": "p_code text, p_exercise_id uuid, p_completed boolean",
+      "security_definer": true
+    },
+    {
+      "name": "submit_public_registration",
+      "schema": "gym20",
+      "definition": "CREATE OR REPLACE FUNCTION gym20.submit_public_registration(p_full_name text, p_phone text, p_birth_date date, p_notes text, p_selected_styles text[], p_age_group text, p_class_type text, p_total_sessions integer, p_payment_confirmed boolean)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_id uuid;\n  v_styles text[];\nbegin\n  if p_full_name is null or char_length(btrim(p_full_name)) < 2\n     or char_length(btrim(p_full_name)) > 120 then\n    raise exception 'نام و نام خانوادگی معتبر وارد کنید.';\n  end if;\n\n  if p_phone is null\n     or char_length(regexp_replace(p_phone, '[^0-9+]', '', 'g')) < 8\n     or char_length(regexp_replace(p_phone, '[^0-9+]', '', 'g')) > 16 then\n    raise exception 'شماره تلفن معتبر وارد کنید.';\n  end if;\n\n  if p_notes is not null and char_length(p_notes) > 1000 then\n    raise exception 'توضیحات بیش از حد طولانی است.';\n  end if;\n\n  if p_birth_date is not null and (p_birth_date > current_date or p_birth_date < date '1900-01-01') then\n    raise exception 'تاریخ تولد معتبر نیست.';\n  end if;\n\n  if p_selected_styles is null\n     or cardinality(p_selected_styles) < 1\n     or cardinality(p_selected_styles) > 20 then\n    raise exception 'حداقل یک سبک معتبر انتخاب کنید.';\n  end if;\n\n  if exists (\n    select 1\n    from unnest(p_selected_styles) as t(style_name)\n    where style_name is null\n       or char_length(btrim(style_name)) < 1\n       or char_length(btrim(style_name)) > 80\n  ) then\n    raise exception 'نام یکی از سبک‌های انتخاب‌شده معتبر نیست.';\n  end if;\n\n  if p_age_group is null or p_age_group not in ('adult', 'kids') then\n    raise exception 'رده سنی معتبر نیست.';\n  end if;\n\n  if p_class_type is null or p_class_type not in ('normal', 'semi', 'private', 'vip') then\n    raise exception 'نوع کلاس معتبر نیست.';\n  end if;\n\n  if p_total_sessions is null or p_total_sessions not in (8, 10, 12) then\n    raise exception 'تعداد جلسات معتبر نیست.';\n  end if;\n\n  if p_payment_confirmed is distinct from true then\n    raise exception 'ابتدا پرداخت شهریه را تأیید کنید.';\n  end if;\n\n  select array_agg(btrim(style_name) order by ord)\n    into v_styles\n  from unnest(p_selected_styles) with ordinality as t(style_name, ord);\n\n  insert into gym20.public_registration_requests\n    (full_name, phone, birth_date, notes, course_id, selected_styles, age_group,\n     class_type, total_sessions, package_type, payment_confirmed)\n  values\n    (btrim(p_full_name),\n     regexp_replace(btrim(p_phone), '[[:space:]]+', '', 'g'),\n     p_birth_date,\n     nullif(btrim(coalesce(p_notes, '')), ''),\n     null,\n     v_styles,\n     p_age_group,\n     p_class_type,\n     p_total_sessions,\n     'sessions',\n     true)\n  returning id into v_id;\n\n  return v_id;\nend;\n$function$\n",
+      "identity_args": "p_full_name text, p_phone text, p_birth_date date, p_notes text, p_selected_styles text[], p_age_group text, p_class_type text, p_total_sessions integer, p_payment_confirmed boolean",
+      "security_definer": true
+    },
+    {
+      "name": "update_registration_request_status",
+      "schema": "gym20",
+      "definition": "CREATE OR REPLACE FUNCTION gym20.update_registration_request_status(p_request_id uuid, p_status text)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\nbegin\n  if (select auth.uid()) is null or not (select gym20.is_active_owner()) then\n    raise exception 'اجازه انجام این عملیات را ندارید.' using errcode = '42501';\n  end if;\n\n  if p_status not in ('pending','approved','rejected') then\n    raise exception 'وضعیت انتخاب‌شده معتبر نیست.';\n  end if;\n\n  update gym20.public_registration_requests\n     set status = p_status\n   where id = p_request_id\n     and converted_student_id is null\n     and status <> 'converted';\n\n  if not found then\n    raise exception 'درخواست پیدا نشد یا قبلاً به هنرجو تبدیل شده است.';\n  end if;\nend;\n$function$\n",
+      "identity_args": "p_request_id uuid, p_status text",
+      "security_definer": true
+    },
+    {
+      "name": "verify_student_push_cron_secret",
+      "schema": "gym20",
+      "definition": "CREATE OR REPLACE FUNCTION gym20.verify_student_push_cron_secret(p_secret text)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select coalesce(\n    p_secret is not null\n    and p_secret = (\n      select ds.decrypted_secret\n      from vault.decrypted_secrets ds\n      where ds.name = 'gym20_student_push_cron_secret'\n      limit 1\n    ),\n    false\n  );\n$function$\n",
+      "identity_args": "p_secret text",
+      "security_definer": true
+    },
+    {
+      "name": "get_student_exercises_by_code",
+      "schema": "public",
+      "definition": "CREATE OR REPLACE FUNCTION public.get_student_exercises_by_code(p_code text)\n RETURNS jsonb\n LANGUAGE sql\n STABLE\n SET search_path TO ''\nAS $function$ select gym20.get_student_exercises_by_code(p_code); $function$\n",
+      "identity_args": "p_code text",
+      "security_definer": false
+    },
+    {
+      "name": "get_student_public_schedule_by_code",
+      "schema": "public",
+      "definition": "CREATE OR REPLACE FUNCTION public.get_student_public_schedule_by_code(p_code text)\n RETURNS jsonb\n LANGUAGE sql\n STABLE\n SET search_path TO ''\nAS $function$ select gym20.get_student_public_schedule_by_code(p_code); $function$\n",
+      "identity_args": "p_code text",
+      "security_definer": false
+    },
+    {
+      "name": "set_student_exercise_completion",
+      "schema": "public",
+      "definition": "CREATE OR REPLACE FUNCTION public.set_student_exercise_completion(p_code text, p_exercise_id uuid, p_completed boolean)\n RETURNS boolean\n LANGUAGE sql\n SET search_path TO ''\nAS $function$ select gym20.set_student_exercise_completion(p_code, p_exercise_id, p_completed); $function$\n",
+      "identity_args": "p_code text, p_exercise_id uuid, p_completed boolean",
+      "security_definer": false
+    },
+    {
+      "name": "set_student_group_exercise_completion",
+      "schema": "public",
+      "definition": "CREATE OR REPLACE FUNCTION public.set_student_group_exercise_completion(p_code text, p_exercise_id uuid, p_completed boolean)\n RETURNS boolean\n LANGUAGE sql\n SET search_path TO ''\nAS $function$ select gym20.set_student_group_exercise_completion(p_code,p_exercise_id,p_completed); $function$\n",
+      "identity_args": "p_code text, p_exercise_id uuid, p_completed boolean",
+      "security_definer": false
+    }
+  ],
+  "triggers": [],
+  "captured_at": "2026-12-02T07:32:17.017326+00:00",
+  "constraints": [
+    {
+      "name": "admin_exercise_push_deliveries_exercise_id_fkey",
+      "type": "f",
+      "table": "admin_exercise_push_deliveries",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (exercise_id) REFERENCES gym20.student_exercises(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "admin_exercise_push_deliveries_pkey",
+      "type": "p",
+      "table": "admin_exercise_push_deliveries",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (exercise_id, completed_at)"
+    },
+    {
+      "name": "admin_group_exercise_push_deliveries_exercise_id_fkey",
+      "type": "f",
+      "table": "admin_group_exercise_push_deliveries",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (exercise_id) REFERENCES gym20.group_exercises(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "admin_group_exercise_push_deliveries_pkey",
+      "type": "p",
+      "table": "admin_group_exercise_push_deliveries",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (exercise_id, student_id, completed_at)"
+    },
+    {
+      "name": "admin_group_exercise_push_deliveries_student_id_fkey",
+      "type": "f",
+      "table": "admin_group_exercise_push_deliveries",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (student_id) REFERENCES gym20.students(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "admin_push_subscriptions_endpoint_key",
+      "type": "u",
+      "table": "admin_push_subscriptions",
+      "schema": "gym20",
+      "definition": "UNIQUE (endpoint)"
+    },
+    {
+      "name": "admin_push_subscriptions_owner_id_fkey",
+      "type": "f",
+      "table": "admin_push_subscriptions",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (owner_id) REFERENCES gym20.profiles(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "admin_push_subscriptions_pkey",
+      "type": "p",
+      "table": "admin_push_subscriptions",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "attendance_confirmed_by_fkey",
+      "type": "f",
+      "table": "attendance",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (confirmed_by) REFERENCES gym20.profiles(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "attendance_enrollment_id_fkey",
+      "type": "f",
+      "table": "attendance",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (enrollment_id) REFERENCES gym20.enrollments(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "attendance_pkey",
+      "type": "p",
+      "table": "attendance",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "attendance_session_id_fkey",
+      "type": "f",
+      "table": "attendance",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (session_id) REFERENCES gym20.class_sessions(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "attendance_session_student_key",
+      "type": "u",
+      "table": "attendance",
+      "schema": "gym20",
+      "definition": "UNIQUE (session_id, student_id)"
+    },
+    {
+      "name": "attendance_status_check",
+      "type": "c",
+      "table": "attendance",
+      "schema": "gym20",
+      "definition": "CHECK (status = ANY (ARRAY['pending'::text, 'present'::text, 'absent'::text, 'excused'::text]))"
+    },
+    {
+      "name": "attendance_student_id_fkey",
+      "type": "f",
+      "table": "attendance",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (student_id) REFERENCES gym20.students(id) ON DELETE RESTRICT"
+    },
+    {
+      "name": "class_session_styles_enrollment_id_fkey",
+      "type": "f",
+      "table": "class_session_styles",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (enrollment_id) REFERENCES gym20.enrollments(id) ON DELETE RESTRICT"
+    },
+    {
+      "name": "class_session_styles_pkey",
+      "type": "p",
+      "table": "class_session_styles",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (session_id, enrollment_id)"
+    },
+    {
+      "name": "class_session_styles_session_id_fkey",
+      "type": "f",
+      "table": "class_session_styles",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (session_id) REFERENCES gym20.class_sessions(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "class_sessions_course_id_fkey",
+      "type": "f",
+      "table": "class_sessions",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (course_id) REFERENCES gym20.courses(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "class_sessions_created_by_fkey",
+      "type": "f",
+      "table": "class_sessions",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (created_by) REFERENCES gym20.profiles(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "class_sessions_enrollment_id_fkey",
+      "type": "f",
+      "table": "class_sessions",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (enrollment_id) REFERENCES gym20.enrollments(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "class_sessions_pkey",
+      "type": "p",
+      "table": "class_sessions",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "class_sessions_schedule_version_id_fkey",
+      "type": "f",
+      "table": "class_sessions",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (schedule_version_id) REFERENCES gym20.term_schedule_versions(id) ON DELETE RESTRICT"
+    },
+    {
+      "name": "class_sessions_session_number_check",
+      "type": "c",
+      "table": "class_sessions",
+      "schema": "gym20",
+      "definition": "CHECK (session_number IS NULL OR session_number > 0)"
+    },
+    {
+      "name": "class_sessions_term_id_fkey",
+      "type": "f",
+      "table": "class_sessions",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (term_id) REFERENCES gym20.student_terms(id) ON DELETE RESTRICT"
+    },
+    {
+      "name": "class_sessions_time_check",
+      "type": "c",
+      "table": "class_sessions",
+      "schema": "gym20",
+      "definition": "CHECK (ends_at > starts_at)"
+    },
+    {
+      "name": "courses_name_key",
+      "type": "u",
+      "table": "courses",
+      "schema": "gym20",
+      "definition": "UNIQUE (name)"
+    },
+    {
+      "name": "courses_pkey",
+      "type": "p",
+      "table": "courses",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "enrollments_age_group_check",
+      "type": "c",
+      "table": "enrollments",
+      "schema": "gym20",
+      "definition": "CHECK (age_group = ANY (ARRAY['adult'::text, 'kids'::text]))"
+    },
+    {
+      "name": "enrollments_class_type_check",
+      "type": "c",
+      "table": "enrollments",
+      "schema": "gym20",
+      "definition": "CHECK (class_type = ANY (ARRAY['normal'::text, 'semi'::text, 'private'::text, 'vip'::text, 'online'::text]))"
+    },
+    {
+      "name": "enrollments_course_id_fkey",
+      "type": "f",
+      "table": "enrollments",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (course_id) REFERENCES gym20.courses(id) ON DELETE RESTRICT"
+    },
+    {
+      "name": "enrollments_date_check",
+      "type": "c",
+      "table": "enrollments",
+      "schema": "gym20",
+      "definition": "CHECK (end_date IS NULL OR end_date >= start_date)"
+    },
+    {
+      "name": "enrollments_pkey",
+      "type": "p",
+      "table": "enrollments",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "enrollments_sessions_check",
+      "type": "c",
+      "table": "enrollments",
+      "schema": "gym20",
+      "definition": "CHECK (total_sessions IS NULL OR total_sessions > 0)"
+    },
+    {
+      "name": "enrollments_status_check",
+      "type": "c",
+      "table": "enrollments",
+      "schema": "gym20",
+      "definition": "CHECK (status = ANY (ARRAY['active'::text, 'completed'::text, 'cancelled'::text, 'paused'::text]))"
+    },
+    {
+      "name": "enrollments_student_id_fkey",
+      "type": "f",
+      "table": "enrollments",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (student_id) REFERENCES gym20.students(id) ON DELETE RESTRICT"
+    },
+    {
+      "name": "exercise_group_members_group_id_fkey",
+      "type": "f",
+      "table": "exercise_group_members",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (group_id) REFERENCES gym20.exercise_groups(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "exercise_group_members_pkey",
+      "type": "p",
+      "table": "exercise_group_members",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (group_id, student_id)"
+    },
+    {
+      "name": "exercise_group_members_student_id_fkey",
+      "type": "f",
+      "table": "exercise_group_members",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (student_id) REFERENCES gym20.students(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "exercise_groups_created_by_fkey",
+      "type": "f",
+      "table": "exercise_groups",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (created_by) REFERENCES gym20.profiles(id) ON DELETE RESTRICT"
+    },
+    {
+      "name": "exercise_groups_name_check",
+      "type": "c",
+      "table": "exercise_groups",
+      "schema": "gym20",
+      "definition": "CHECK (char_length(btrim(name)) >= 1 AND char_length(btrim(name)) <= 80)"
+    },
+    {
+      "name": "exercise_groups_pkey",
+      "type": "p",
+      "table": "exercise_groups",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "group_exercise_completions_exercise_id_fkey",
+      "type": "f",
+      "table": "group_exercise_completions",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (exercise_id) REFERENCES gym20.group_exercises(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "group_exercise_completions_pkey",
+      "type": "p",
+      "table": "group_exercise_completions",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (exercise_id, student_id)"
+    },
+    {
+      "name": "group_exercise_completions_student_id_fkey",
+      "type": "f",
+      "table": "group_exercise_completions",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (student_id) REFERENCES gym20.students(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "group_exercises_group_id_fkey",
+      "type": "f",
+      "table": "group_exercises",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (group_id) REFERENCES gym20.exercise_groups(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "group_exercises_pkey",
+      "type": "p",
+      "table": "group_exercises",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "group_exercises_title_check",
+      "type": "c",
+      "table": "group_exercises",
+      "schema": "gym20",
+      "definition": "CHECK (char_length(btrim(title)) >= 1 AND char_length(btrim(title)) <= 120)"
+    },
+    {
+      "name": "payments_amount_toman_check",
+      "type": "c",
+      "table": "payments",
+      "schema": "gym20",
+      "definition": "CHECK (amount_toman > 0)"
+    },
+    {
+      "name": "payments_created_by_fkey",
+      "type": "f",
+      "table": "payments",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (created_by) REFERENCES gym20.profiles(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "payments_enrollment_id_fkey",
+      "type": "f",
+      "table": "payments",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (enrollment_id) REFERENCES gym20.enrollments(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "payments_pkey",
+      "type": "p",
+      "table": "payments",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "payments_student_id_fkey",
+      "type": "f",
+      "table": "payments",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (student_id) REFERENCES gym20.students(id) ON DELETE RESTRICT"
+    },
+    {
+      "name": "profiles_id_fkey",
+      "type": "f",
+      "table": "profiles",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "profiles_pkey",
+      "type": "p",
+      "table": "profiles",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "profiles_role_check",
+      "type": "c",
+      "table": "profiles",
+      "schema": "gym20",
+      "definition": "CHECK (role = ANY (ARRAY['owner'::text, 'admin'::text, 'coach'::text]))"
+    },
+    {
+      "name": "public_registration_requests_age_group_check",
+      "type": "c",
+      "table": "public_registration_requests",
+      "schema": "gym20",
+      "definition": "CHECK (age_group = ANY (ARRAY['adult'::text, 'kids'::text]))"
+    },
+    {
+      "name": "public_registration_requests_class_type_check",
+      "type": "c",
+      "table": "public_registration_requests",
+      "schema": "gym20",
+      "definition": "CHECK (class_type = ANY (ARRAY['normal'::text, 'semi'::text, 'private'::text, 'vip'::text]))"
+    },
+    {
+      "name": "public_registration_requests_converted_by_fkey",
+      "type": "f",
+      "table": "public_registration_requests",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (converted_by) REFERENCES gym20.profiles(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "public_registration_requests_converted_student_id_fkey",
+      "type": "f",
+      "table": "public_registration_requests",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (converted_student_id) REFERENCES gym20.students(id) ON DELETE RESTRICT"
+    },
+    {
+      "name": "public_registration_requests_course_id_fkey",
+      "type": "f",
+      "table": "public_registration_requests",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (course_id) REFERENCES gym20.courses(id) ON DELETE RESTRICT"
+    },
+    {
+      "name": "public_registration_requests_full_name_check",
+      "type": "c",
+      "table": "public_registration_requests",
+      "schema": "gym20",
+      "definition": "CHECK (char_length(btrim(full_name)) >= 2 AND char_length(btrim(full_name)) <= 120)"
+    },
+    {
+      "name": "public_registration_requests_notes_check",
+      "type": "c",
+      "table": "public_registration_requests",
+      "schema": "gym20",
+      "definition": "CHECK (notes IS NULL OR char_length(notes) <= 1000)"
+    },
+    {
+      "name": "public_registration_requests_package_type_check",
+      "type": "c",
+      "table": "public_registration_requests",
+      "schema": "gym20",
+      "definition": "CHECK (package_type = 'sessions'::text)"
+    },
+    {
+      "name": "public_registration_requests_phone_check",
+      "type": "c",
+      "table": "public_registration_requests",
+      "schema": "gym20",
+      "definition": "CHECK (char_length(regexp_replace(phone, '[^0-9+]'::text, ''::text, 'g'::text)) >= 8 AND char_length(regexp_replace(phone, '[^0-9+]'::text, ''::text, 'g'::text)) <= 16)"
+    },
+    {
+      "name": "public_registration_requests_pkey",
+      "type": "p",
+      "table": "public_registration_requests",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "public_registration_requests_status_check",
+      "type": "c",
+      "table": "public_registration_requests",
+      "schema": "gym20",
+      "definition": "CHECK (status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text, 'converted'::text]))"
+    },
+    {
+      "name": "public_registration_requests_total_sessions_check",
+      "type": "c",
+      "table": "public_registration_requests",
+      "schema": "gym20",
+      "definition": "CHECK (total_sessions = ANY (ARRAY[8, 10, 12]))"
+    },
+    {
+      "name": "site_settings_pkey",
+      "type": "p",
+      "table": "site_settings",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (key)"
+    },
+    {
+      "name": "site_settings_updated_by_fkey",
+      "type": "f",
+      "table": "site_settings",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (updated_by) REFERENCES gym20.profiles(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "student_exercises_pkey",
+      "type": "p",
+      "table": "student_exercises",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "student_exercises_student_id_fkey",
+      "type": "f",
+      "table": "student_exercises",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (student_id) REFERENCES gym20.students(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "student_exercises_term_id_fkey",
+      "type": "f",
+      "table": "student_exercises",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (term_id) REFERENCES gym20.student_terms(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "student_exercises_title_check",
+      "type": "c",
+      "table": "student_exercises",
+      "schema": "gym20",
+      "definition": "CHECK (length(TRIM(BOTH FROM title)) >= 1 AND length(TRIM(BOTH FROM title)) <= 120)"
+    },
+    {
+      "name": "student_payments_amount_toman_check",
+      "type": "c",
+      "table": "student_payments",
+      "schema": "gym20",
+      "definition": "CHECK (amount_toman > 0)"
+    },
+    {
+      "name": "student_payments_created_by_fkey",
+      "type": "f",
+      "table": "student_payments",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (created_by) REFERENCES gym20.profiles(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "student_payments_notes_check",
+      "type": "c",
+      "table": "student_payments",
+      "schema": "gym20",
+      "definition": "CHECK (notes IS NULL OR char_length(notes) <= 500)"
+    },
+    {
+      "name": "student_payments_payment_method_check",
+      "type": "c",
+      "table": "student_payments",
+      "schema": "gym20",
+      "definition": "CHECK (payment_method = ANY (ARRAY['card'::text, 'cash'::text, 'online'::text, 'other'::text]))"
+    },
+    {
+      "name": "student_payments_pkey",
+      "type": "p",
+      "table": "student_payments",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "student_payments_reference_check",
+      "type": "c",
+      "table": "student_payments",
+      "schema": "gym20",
+      "definition": "CHECK (reference IS NULL OR char_length(reference) <= 120)"
+    },
+    {
+      "name": "student_payments_student_id_fkey",
+      "type": "f",
+      "table": "student_payments",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (student_id) REFERENCES gym20.students(id) ON DELETE RESTRICT"
+    },
+    {
+      "name": "student_payments_transaction_type_check",
+      "type": "c",
+      "table": "student_payments",
+      "schema": "gym20",
+      "definition": "CHECK (transaction_type = ANY (ARRAY['payment'::text, 'refund'::text]))"
+    },
+    {
+      "name": "student_public_links_code_check",
+      "type": "c",
+      "table": "student_public_links",
+      "schema": "gym20",
+      "definition": "CHECK (code ~ '^[0-9a-f]{12}$'::text)"
+    },
+    {
+      "name": "student_public_links_code_key",
+      "type": "u",
+      "table": "student_public_links",
+      "schema": "gym20",
+      "definition": "UNIQUE (code)"
+    },
+    {
+      "name": "student_public_links_pkey",
+      "type": "p",
+      "table": "student_public_links",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (student_id)"
+    },
+    {
+      "name": "student_public_links_student_id_fkey",
+      "type": "f",
+      "table": "student_public_links",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (student_id) REFERENCES gym20.students(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "student_push_deliveries_pkey",
+      "type": "p",
+      "table": "student_push_deliveries",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "student_push_deliveries_reminder_kind_check",
+      "type": "c",
+      "table": "student_push_deliveries",
+      "schema": "gym20",
+      "definition": "CHECK (reminder_kind = ANY (ARRAY['first'::text, 'second'::text, 'manual'::text]))"
+    },
+    {
+      "name": "student_push_deliveries_session_id_fkey",
+      "type": "f",
+      "table": "student_push_deliveries",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (session_id) REFERENCES gym20.class_sessions(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "student_push_deliveries_student_id_fkey",
+      "type": "f",
+      "table": "student_push_deliveries",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (student_id) REFERENCES gym20.students(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "student_push_deliveries_student_id_session_id_reminder_kind_key",
+      "type": "u",
+      "table": "student_push_deliveries",
+      "schema": "gym20",
+      "definition": "UNIQUE (student_id, session_id, reminder_kind)"
+    },
+    {
+      "name": "student_push_subscriptions_endpoint_key",
+      "type": "u",
+      "table": "student_push_subscriptions",
+      "schema": "gym20",
+      "definition": "UNIQUE (endpoint)"
+    },
+    {
+      "name": "student_push_subscriptions_pkey",
+      "type": "p",
+      "table": "student_push_subscriptions",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "student_push_subscriptions_student_id_fkey",
+      "type": "f",
+      "table": "student_push_subscriptions",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (student_id) REFERENCES gym20.students(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "student_push_vapid_id_check",
+      "type": "c",
+      "table": "student_push_vapid",
+      "schema": "gym20",
+      "definition": "CHECK (id = 1)"
+    },
+    {
+      "name": "student_push_vapid_pkey",
+      "type": "p",
+      "table": "student_push_vapid",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "student_terms_created_by_fkey",
+      "type": "f",
+      "table": "student_terms",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (created_by) REFERENCES gym20.profiles(id)"
+    },
+    {
+      "name": "student_terms_date_check",
+      "type": "c",
+      "table": "student_terms",
+      "schema": "gym20",
+      "definition": "CHECK (end_date IS NULL OR start_date IS NULL OR end_date >= start_date)"
+    },
+    {
+      "name": "student_terms_duration_minutes_check",
+      "type": "c",
+      "table": "student_terms",
+      "schema": "gym20",
+      "definition": "CHECK (duration_minutes = ANY (ARRAY[60, 90]))"
+    },
+    {
+      "name": "student_terms_name_check",
+      "type": "c",
+      "table": "student_terms",
+      "schema": "gym20",
+      "definition": "CHECK (char_length(btrim(term_name)) >= 1 AND char_length(btrim(term_name)) <= 100)"
+    },
+    {
+      "name": "student_terms_pkey",
+      "type": "p",
+      "table": "student_terms",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "student_terms_published_version_fkey",
+      "type": "f",
+      "table": "student_terms",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (published_version_id) REFERENCES gym20.term_schedule_versions(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "student_terms_schedule_mode_check",
+      "type": "c",
+      "table": "student_terms",
+      "schema": "gym20",
+      "definition": "CHECK (schedule_mode = ANY (ARRAY['weekly'::text, 'manual'::text]))"
+    },
+    {
+      "name": "student_terms_status_check",
+      "type": "c",
+      "table": "student_terms",
+      "schema": "gym20",
+      "definition": "CHECK (status = ANY (ARRAY['active'::text, 'completed'::text, 'archived'::text]))"
+    },
+    {
+      "name": "student_terms_student_id_fkey",
+      "type": "f",
+      "table": "student_terms",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (student_id) REFERENCES gym20.students(id) ON DELETE RESTRICT"
+    },
+    {
+      "name": "student_terms_student_name_key",
+      "type": "u",
+      "table": "student_terms",
+      "schema": "gym20",
+      "definition": "UNIQUE (student_id, term_name)"
+    },
+    {
+      "name": "student_terms_total_sessions_check",
+      "type": "c",
+      "table": "student_terms",
+      "schema": "gym20",
+      "definition": "CHECK (total_sessions > 0 AND total_sessions <= 100)"
+    },
+    {
+      "name": "students_pkey",
+      "type": "p",
+      "table": "students",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "term_enrollments_enrollment_id_fkey",
+      "type": "f",
+      "table": "term_enrollments",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (enrollment_id) REFERENCES gym20.enrollments(id) ON DELETE RESTRICT"
+    },
+    {
+      "name": "term_enrollments_pkey",
+      "type": "p",
+      "table": "term_enrollments",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (term_id, enrollment_id)"
+    },
+    {
+      "name": "term_enrollments_term_id_fkey",
+      "type": "f",
+      "table": "term_enrollments",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (term_id) REFERENCES gym20.student_terms(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "term_schedule_versions_created_by_fkey",
+      "type": "f",
+      "table": "term_schedule_versions",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (created_by) REFERENCES gym20.profiles(id)"
+    },
+    {
+      "name": "term_schedule_versions_pkey",
+      "type": "p",
+      "table": "term_schedule_versions",
+      "schema": "gym20",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "term_schedule_versions_status_check",
+      "type": "c",
+      "table": "term_schedule_versions",
+      "schema": "gym20",
+      "definition": "CHECK (status = ANY (ARRAY['draft'::text, 'published'::text, 'superseded'::text]))"
+    },
+    {
+      "name": "term_schedule_versions_term_id_fkey",
+      "type": "f",
+      "table": "term_schedule_versions",
+      "schema": "gym20",
+      "definition": "FOREIGN KEY (term_id) REFERENCES gym20.student_terms(id) ON DELETE CASCADE"
+    },
+    {
+      "name": "term_schedule_versions_term_id_version_number_key",
+      "type": "u",
+      "table": "term_schedule_versions",
+      "schema": "gym20",
+      "definition": "UNIQUE (term_id, version_number)"
+    },
+    {
+      "name": "term_schedule_versions_version_number_check",
+      "type": "c",
+      "table": "term_schedule_versions",
+      "schema": "gym20",
+      "definition": "CHECK (version_number > 0)"
+    }
+  ],
+  "project_ref": "ubrafxjpnqtjnjdaskba"
+}
