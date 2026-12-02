@@ -70,7 +70,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_id uuid;
   v_styles text[];
@@ -149,7 +149,7 @@ begin
 
   return v_id;
 end;
-$;
+$$;
 
 revoke all on function gym20.public_registration_courses() from public;
 revoke all on function gym20.submit_public_registration(text, text, date, text, text[], text, text, integer, boolean) from public;
