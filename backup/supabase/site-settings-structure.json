@@ -1,0 +1,46 @@
+{
+  "captured_at": "2026-12-02",
+  "table": "gym20.site_settings",
+  "rows": 2,
+  "settings": [
+    {
+      "key": "public_site_config",
+      "json_type": "object",
+      "top_level_keys": [
+        "bannerBg",
+        "bannerSubtitle",
+        "bannerTitle",
+        "brandTag",
+        "buttons",
+        "card",
+        "classTypesConfig",
+        "contact",
+        "multipliers",
+        "musicChannel",
+        "pageTexts",
+        "promoPopup",
+        "regions",
+        "rules",
+        "sessionRates",
+        "styles",
+        "telegramConfig",
+        "theme",
+        "titles"
+      ]
+    },
+    {
+      "key": "student_push_config",
+      "json_type": "object",
+      "top_level_keys": [
+        "enabled",
+        "reminder_1_hours",
+        "reminder_1_template",
+        "reminder_2_hours",
+        "reminder_2_template",
+        "subject",
+        "updated_at"
+      ]
+    }
+  ],
+  "note": "Values intentionally excluded because the GitHub repository is public; this file is structure-only."
+}
