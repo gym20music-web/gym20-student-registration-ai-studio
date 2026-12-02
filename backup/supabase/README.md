@@ -4,6 +4,9 @@ This branch stores a point-in-time code/configuration reference for the active S
 
 ## Included
 - `Database.types.ts`: generated TypeScript database schema types for `gym20` and `public`.
+- `schema-inventory.json`: captured columns, constraints, RLS policies, function definitions, and triggers (no row data).
+- `migrations.json`: the 20 migration versions applied to the active project.
+- `extensions.json`: installed PostgreSQL extensions.
 - `functions/<slug>/`: deployed Edge Function source files captured from Supabase on 2026-12-02, with deployment version/hash recorded in each function's README.
 
 ## Not included
