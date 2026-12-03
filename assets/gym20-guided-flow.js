@@ -116,6 +116,7 @@
   }
   function targetFor(id){
     const selectors={
+      classMode:'#classMode .pill-btn',
       ageGroup:'#pill_adult, #ageGroup',
       classType:'#classType .pill-btn',
       sessionsCount:'#sessionsCount .pill-btn',
@@ -159,7 +160,7 @@
     // Highlighting the styles step must not start the timer: preselected styles are not user confirmation.
     return true;
   }
-  const stepIds=['ageGroup','classType','sessionsCount','stylesList','publicRegistrationCard'];
+  const stepIds=['classMode','ageGroup','classType','sessionsCount','stylesList','publicRegistrationCard'];
   function focusFrom(index){
     for(let i=index;i<stepIds.length;i++)if(focusStep(stepIds[i],true))return true;
     return false;
@@ -252,9 +253,9 @@
     if(!target)return;
     const pill=target.closest('.pill-btn');
     if(pill){
-      const group=pill.closest('#ageGroup,#classType,#sessionsCount');
+      const group=pill.closest('#classMode,#ageGroup,#classType,#sessionsCount');
       if(!group)return;
-      const next={ageGroup:1,classType:2,sessionsCount:3}[group.id];
+      const next={classMode:1,ageGroup:2,classType:3,sessionsCount:4}[group.id];
       if(next!==undefined)setTimeout(()=>focusFrom(next),100);
       return;
     }
