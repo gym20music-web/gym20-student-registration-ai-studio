@@ -104,6 +104,20 @@
       "name": "دنس 💃"
     }
   ],
+  "regionClassPricing": {
+    "reg_north": {
+      "private": {
+        "base": {"8": 18000000, "10": 20000000, "12": 22000000},
+        "secondStyleAddon": 2000000,
+        "additionalStyleAddon": 500000
+      },
+      "vip": {
+        "base": {"8": 20000000, "10": 22000000, "12": 24000000},
+        "secondStyleAddon": 2000000,
+        "additionalStyleAddon": 1000000
+      }
+    }
+  },
   "multipliers": {
     "normal": 1,
     "online": 0.8,
