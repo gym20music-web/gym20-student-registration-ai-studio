@@ -1,5 +1,5 @@
 
-let appData = {}, selectedThemeKey = "stealth", currentRegionId = "", currentAge = "adult", currentClassType = "normal", currentSessions = "8", selectedStyles = [], currentEditingRuleKey = "online", adminActiveEditingClassType = "normal", adminActiveRegionId = "", adminTgRecipients = [];
+let appData = {}, selectedThemeKey = "stealth", currentRegionId = "", currentClassMode = "in_person", currentAge = "adult", currentClassType = "normal", currentSessions = "8", selectedStyles = [], currentEditingRuleKey = "online", adminActiveEditingClassType = "normal", adminActiveRegionId = "", adminTgRecipients = [];
 
 const regionDependentContentEl = document.getElementById('regionDependentContent'), stylesListEl = document.getElementById('stylesList'), finalPriceEl = document.getElementById('finalPrice'), priceBreakdownEl = document.getElementById('priceBreakdown'), acceptRulesEl = document.getElementById('acceptRules'), paymentSectionEl = document.getElementById('paymentSection'), toastEl = document.getElementById('toast'), classStatusNoticeBoxEl = document.getElementById('classStatusNoticeBox'), classNormalFlowContainerEl = document.getElementById('classNormalFlowContainer'), classRegistrationFlowEl = document.getElementById('classRegistrationFlow');
 const customRegionDropdownEl = document.getElementById('customRegionDropdown'), customRegionTriggerEl = document.getElementById('customRegionTrigger'), customRegionMenuEl = document.getElementById('customRegionMenu'), customRegionSelectedTextEl = document.getElementById('customRegionSelectedText');
@@ -366,9 +366,12 @@ function deleteStyle(id){
 }
 
 function updateDynamicRules(){
-    const cN={normal:'عمومی',semi:'نیمه‌خصوصی',private:'خصوصی',vip:'VIP 👑',online:'آنلاین 🌐'};
-    safeSetText('activeRuleBadge',`شرایط انتخابی: کلاس ${cN[currentClassType]||''} - ترم ${currentSessions} جلسه`);
-    safeSetText('classTypeRuleText',(appData.rules&&appData.rules[currentClassType])||'');
+    const cN={normal:'عمومی',semi:'نیمه‌خصوصی',private:'خصوصی',vip:'VIP 👑'};
+    const modeName=currentClassMode==='online'?'آنلاین':'حضوری';
+    const typeRules=(appData.rules&&appData.rules[currentClassType])||'';
+    const onlineRules=currentClassMode==='online'?(appData.rules&&appData.rules.online)||'':'';
+    safeSetText('activeRuleBadge',`شرایط انتخابی: کلاس ${modeName} - ${cN[currentClassType]||''} - ترم ${currentSessions} جلسه`);
+    safeSetText('classTypeRuleText',[typeRules,onlineRules].filter(Boolean).join('\n'));
     safeSetText('sessionRuleText',(appData.rules&&appData.rules['s'+currentSessions])||'');
     safeSetText('generalRuleText',(appData.rules&&appData.rules.general)||'');
 }
@@ -377,14 +380,17 @@ function calculatePrice(){
     let act=appData.regions&&appData.regions.find(r=>r.id===currentRegionId);
     let kb=act?act.kidsBase:1500000, ab=act?act.adultBase:2000000, ep=act?act.extraStylePrice:500000;
     let base=(currentAge==="adult")?ab:kb, addon=(selectedStyles.length-1)*ep, sub=base+addon;
-    let cf=(appData.multipliers&&appData.multipliers[currentClassType])||1.0, sf=(appData.sessionRates&&appData.sessionRates[currentSessions])||1.0;
-    let tot=Math.round(sub*cf*sf);safeSetText('finalPrice',formatTomanPersian(tot));
-    const cN={normal:'عمومی',semi:'نیمه‌خصوصی',private:'خصوصی',vip:'VIP',online:'آنلاین'}, aN={adult:'بزرگسال',kids:'کودک'}, rp=act?(act.name.split('(')[0].trim()+' | '):'';
-    safeSetText('priceBreakdown',`${rp}${selectedStyles.length} سبک (${aN[currentAge]} - ${cN[currentClassType]} - ${currentSessions} جلسه)`);
+    let cf=(appData.multipliers&&appData.multipliers[currentClassType])||1.0;
+    let modeFactor=currentClassMode==='online'?Number(appData.multipliers&&appData.multipliers.online)||0.8:1.0;
+    let sf=(appData.sessionRates&&appData.sessionRates[currentSessions])||1.0;
+    let tot=Math.round(sub*cf*modeFactor*sf);safeSetText('finalPrice',formatTomanPersian(tot));
+    const cN={normal:'عمومی',semi:'نیمه‌خصوصی',private:'خصوصی'}, aN={adult:'بزرگسال',kids:'کودک'}, modeName=currentClassMode==='online'?'آنلاین':'حضوری', rp=act?(act.name.split('(')[0].trim()+' | '):'';
+    safeSetText('priceBreakdown',`${rp}${selectedStyles.length} سبک (${modeName} - ${aN[currentAge]} - ${cN[currentClassType]} - ${currentSessions} جلسه)`);
     updateDynamicRules();
 }
 
 function setupPills(id,cb){const c=document.getElementById(id);c.querySelectorAll('.pill-btn').forEach(b=>{b.onclick=()=>{c.querySelectorAll('.pill-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');cb(b.getAttribute('data-val'));};});}
+setupPills('classMode',v=>{currentClassMode=v;calculatePrice();});
 setupPills('ageGroup',v=>{currentAge=v;calculatePrice();});
 setupPills('classType',v=>{currentClassType=v;updateClassStatusAndStylesFlow();});
 setupPills('sessionsCount',v=>{currentSessions=v;calculatePrice();});
@@ -1464,7 +1470,7 @@ registrationForm.addEventListener('submit',async e=>{
     if(fn.length<2||!ph||!styles.length){setRegistrationStatus('نام، موبایل و حداقل یک سبک لازم است.','error');return;}
     
     let gB=null,sTag='';if(rB){const p=rB.split(/[\/\-\.]/);if(p.length===3)gB=jalaliToGregorian(p[0],p[1],p[2]);sTag=`[تولد شمسی: ${rB}]\n`;}
-    const act=(appData.regions||[]).find(r=>r.id===currentRegionId),rTag=act?`[گروه تعرفه: ${act.name}]\n`:'',areaInfo=window.gym20SelectedAreaInfo,areaTag=areaInfo?`[محدوده سکونت: ${areaInfo.city} - ${areaInfo.name} | ${areaInfo.hoods}]\n`:'',cNotes=(areaTag+rTag+sTag+(notes||'')).trim()||null;
+    const act=(appData.regions||[]).find(r=>r.id===currentRegionId),modeTag=`[نحوه برگزاری: کلاس ${currentClassMode==='online'?'آنلاین':'حضوری'}]\n`,rTag=act?`[گروه تعرفه: ${act.name}]\n`:'',areaInfo=window.gym20SelectedAreaInfo,areaTag=areaInfo?`[محدوده سکونت: ${areaInfo.city} - ${areaInfo.name} | ${areaInfo.hoods}]\n`:'',cNotes=(modeTag+areaTag+rTag+sTag+(notes||'')).trim()||null;
     
     registrationSubmit.disabled=true;registrationSubmit.textContent='در حال ارسال…';setRegistrationStatus('');
     try{
@@ -1524,6 +1530,8 @@ function normalizeGym20SiteConfig(data){
   if(!Array.isArray(appData.regions))appData.regions=[];
   if(typeof window.gym20EnsureAreaPricing==='function')window.gym20EnsureAreaPricing();
   if(!Array.isArray(appData.styles))appData.styles=[];
+  const addedStyles=[{id:'yoga',name:'یوگا 🧘🏻‍♀️'},{id:'dance',name:'دنس 💃'}];
+  addedStyles.forEach(style=>{if(!appData.styles.some(existing=>existing&&existing.id===style.id))appData.styles.push(style);});
   if(!appData.rules)appData.rules={};
   Object.keys(appData.rules).forEach(key=>{appData.rules[key]=normalizeRuleText(appData.rules[key]);});
   if(!appData.rules.online)appData.rules.online="• برگزاری کلاس‌ها به‌صورت زنده (Live) با ارتباط تصویری دوطرفه.\n• نظارت مستقیم مربی بر اجرای صحیح تکنیک‌ها.";
