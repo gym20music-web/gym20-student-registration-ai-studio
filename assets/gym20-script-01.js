@@ -393,8 +393,8 @@ function calculatePrice(){
     let kb=act?act.kidsBase:1500000, ab=act?act.adultBase:2000000, ep=act?act.extraStylePrice:500000;
     let base=(currentAge==="adult")?ab:kb, addon=(selectedStyles.length-1)*ep, sub=base+addon;
     const regionClassPricing=appData.regionClassPricing&&appData.regionClassPricing[currentRegionId];
-    if(currentClassMode!=='online'&&currentRegionId==='reg_north'&&regionClassPricing&&(currentClassType==='private'||currentClassType==='vip')){
-        const typePricing=regionClassPricing[currentClassType]||{};
+    if(currentClassMode!=='online'&&currentRegionId==='reg_north'&&(currentClassType==='private'||currentClassType==='vip')){
+        const typePricing=(regionClassPricing&&regionClassPricing[currentClassType])||{};
         const defaults=currentClassType==='vip'
             ?{base:{"8":20000000,"10":22000000,"12":24000000},secondStyleAddon:2000000,additionalStyleAddon:1000000}
             :{base:{"8":18000000,"10":20000000,"12":22000000},secondStyleAddon:2000000,additionalStyleAddon:500000};
