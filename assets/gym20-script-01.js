@@ -1,5 +1,6 @@
 
 let appData = {}, selectedThemeKey = "stealth", currentRegionId = "", currentClassMode = "", currentAge = "adult", currentClassType = "normal", currentSessions = "8", selectedStyles = [], currentEditingRuleKey = "online", adminActiveEditingClassType = "normal", adminActiveRegionId = "", adminTgRecipients = [];
+let classTypeWasChosen = false;
 
 const regionDependentContentEl = document.getElementById('regionDependentContent'), stylesListEl = document.getElementById('stylesList'), finalPriceEl = document.getElementById('finalPrice'), priceBreakdownEl = document.getElementById('priceBreakdown'), acceptRulesEl = document.getElementById('acceptRules'), paymentSectionEl = document.getElementById('paymentSection'), toastEl = document.getElementById('toast'), classStatusNoticeBoxEl = document.getElementById('classStatusNoticeBox'), classNormalFlowContainerEl = document.getElementById('classNormalFlowContainer'), classRegistrationFlowEl = document.getElementById('classRegistrationFlow');
 const customRegionDropdownEl = document.getElementById('customRegionDropdown'), customRegionTriggerEl = document.getElementById('customRegionTrigger'), customRegionMenuEl = document.getElementById('customRegionMenu'), customRegionSelectedTextEl = document.getElementById('customRegionSelectedText');
@@ -109,6 +110,19 @@ function updateClassStatusAndStylesFlow(){
         if(ageGroup)ageGroup.style.display='none';
         if(classType)classType.style.display='none';
         if(classTypeLabel)classTypeLabel.style.display='none';
+        return;
+    }
+    if(!classTypeWasChosen){
+        if(classStatusNoticeBoxEl)classStatusNoticeBoxEl.style.display='none';
+        if(classNormalFlowContainerEl)classNormalFlowContainerEl.style.display='none';
+        if(classRegistrationFlowEl)classRegistrationFlowEl.style.display='none';
+        return;
+    }
+    if(currentClassMode==='in_person'&&currentRegionId==='reg_north'&&(currentClassType==='normal'||currentClassType==='semi')){
+        classStatusNoticeBoxEl.style.display='block';
+        classStatusNoticeBoxEl.textContent='در این محدوده، فعلاً کلاس‌های عمومی و نیمه‌خصوصی ارائه نمی‌شوند؛ ثبت‌نام فقط در کلاس‌های خصوصی و VIP امکان‌پذیر است.';
+        classNormalFlowContainerEl.style.display='none';
+        classRegistrationFlowEl.style.display='none';
         return;
     }
     if(!appData.classTypesConfig)appData.classTypesConfig={};const cfg=appData.classTypesConfig[currentClassType]||{enabled:true,statusText:"",allowedStyles:[]};
@@ -417,6 +431,7 @@ function calculatePrice(){
 function setupPills(id,cb){const c=document.getElementById(id);c.querySelectorAll('.pill-btn').forEach(b=>{b.onclick=()=>{c.querySelectorAll('.pill-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');cb(b.getAttribute('data-val'));};});}
 setupPills('classMode',v=>{
     currentClassMode=v;
+    classTypeWasChosen=false;
     const ageGroup=document.getElementById('ageGroup');
     const classTypeLabel=document.getElementById('txt_classTypeLabel');
     const classType=document.getElementById('classType');
@@ -432,7 +447,7 @@ setupPills('classMode',v=>{
     updateClassStatusAndStylesFlow();
 });
 setupPills('ageGroup',v=>{currentAge=v;calculatePrice();});
-setupPills('classType',v=>{currentClassType=v;updateClassStatusAndStylesFlow();});
+setupPills('classType',v=>{currentClassType=v;classTypeWasChosen=true;updateClassStatusAndStylesFlow();});
 setupPills('sessionsCount',v=>{currentSessions=v;calculatePrice();});
 
 document.querySelectorAll('.accordion-header').forEach(h=>{h.onclick=()=>h.parentElement.classList.toggle('open');});
