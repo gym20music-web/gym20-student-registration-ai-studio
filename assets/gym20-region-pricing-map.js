@@ -33,7 +33,8 @@ const ANDISHEH=[
 {id:'andisheh_6',name:'فاز ۶ اندیشه',zone:'فاز ۶',hoods:'فاز شش، محدوده شمالی و شمال‌غربی شهر جدید',path:'M150 95 L300 58 L455 62 L600 82 L575 145 L565 220 L475 245 L410 300 L330 330 L275 265 L185 225 L125 175',x:365,y:165}
 ];
 const DEFAULT_ASSIGNMENTS={
-reg_north:['tehran_1','tehran_2'],
+reg_north:['tehran_1'],
+reg_northwest:['tehran_2'],
 reg_west:['tehran_5','tehran_22'],
 reg_center:['tehran_6','tehran_7'],
 reg_east:['tehran_4','tehran_8']
@@ -45,9 +46,22 @@ const normalize=s=>String(s||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').rep
 function ensureAreaPricing(){
  if(!Array.isArray(appData.regions))return;
  const firstMigration=!appData.regions.some(r=>Array.isArray(r.areas));
+ let north=appData.regions.find(r=>r.id==='reg_north');
+ let region2=appData.regions.find(r=>r.id==='reg_northwest');
+ if(north&&!region2){
+  region2={id:'reg_northwest',name:'منطقه ۲ (غرب: سعادت‌آباد، شهرک غرب، طرشت، گیشا، مرزداران، ستارخان)',kidsBase:north.kidsBase,adultBase:north.adultBase,extraStylePrice:north.extraStylePrice,areas:[]};
+  appData.regions.splice(appData.regions.indexOf(north)+1,0,region2);
+ }
  appData.regions.forEach(r=>{
   if(!Array.isArray(r.areas))r.areas=firstMigration?(DEFAULT_ASSIGNMENTS[r.id]||[]).slice():[];
  });
+ north=appData.regions.find(r=>r.id==='reg_north');
+ region2=appData.regions.find(r=>r.id==='reg_northwest');
+ if(north&&region2){
+  north.areas=north.areas.filter(id=>id!=='tehran_2');
+  const existingOwner=appData.regions.find(r=>r.areas.includes('tehran_2'));
+  if(!existingOwner)region2.areas.push('tehran_2');
+ }
 }
 function ownerOf(areaId){return (appData.regions||[]).find(r=>Array.isArray(r.areas)&&r.areas.includes(areaId))||null;}
 function updateSelectedTitle(area){
