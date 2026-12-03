@@ -392,10 +392,23 @@ function calculatePrice(){
     let act=appData.regions&&appData.regions.find(r=>r.id===currentRegionId);
     let kb=act?act.kidsBase:1500000, ab=act?act.adultBase:2000000, ep=act?act.extraStylePrice:500000;
     let base=(currentAge==="adult")?ab:kb, addon=(selectedStyles.length-1)*ep, sub=base+addon;
-    let cf=(appData.multipliers&&appData.multipliers[currentClassType])||1.0;
-    let modeFactor=currentClassMode==='online'?Number(appData.multipliers&&appData.multipliers.online)||0.8:1.0;
-    let sf=(appData.sessionRates&&appData.sessionRates[currentSessions])||1.0;
-    let tot=Math.round(sub*cf*modeFactor*sf);safeSetText('finalPrice',formatTomanPersian(tot));
+    const regionClassPricing=appData.regionClassPricing&&appData.regionClassPricing[currentRegionId];
+    if(currentClassMode!=='online'&&currentRegionId==='reg_north'&&regionClassPricing&&(currentClassType==='private'||currentClassType==='vip')){
+        const typePricing=regionClassPricing[currentClassType]||{};
+        const defaults=currentClassType==='vip'
+            ?{base:{"8":20000000,"10":22000000,"12":24000000},secondStyleAddon:2000000,additionalStyleAddon:1000000}
+            :{base:{"8":18000000,"10":20000000,"12":22000000},secondStyleAddon:2000000,additionalStyleAddon:500000};
+        const basePrice=Number(typePricing.base&&typePricing.base[currentSessions])||defaults.base[currentSessions];
+        const styleCount=Math.max(1,selectedStyles.length);
+        const styleAddon=styleCount>=2?Number(typePricing.secondStyleAddon??defaults.secondStyleAddon)+(styleCount-2)*Number(typePricing.additionalStyleAddon??defaults.additionalStyleAddon):0;
+        sub=basePrice+styleAddon;
+    }else{
+        let cf=(appData.multipliers&&appData.multipliers[currentClassType])||1.0;
+        let modeFactor=currentClassMode==='online'?Number(appData.multipliers&&appData.multipliers.online)||0.8:1.0;
+        let sf=(appData.sessionRates&&appData.sessionRates[currentSessions])||1.0;
+        sub=Math.round(sub*cf*modeFactor*sf);
+    }
+    let tot=Math.round(sub);safeSetText('finalPrice',formatTomanPersian(tot));
     const cN={normal:'عمومی',semi:'نیمه‌خصوصی',private:'خصوصی'}, aN={adult:'بزرگسال',kids:'کودک'}, modeName=currentClassMode==='online'?'آنلاین':'حضوری', rp=act?(act.name.split('(')[0].trim()+' | '):'';
     safeSetText('priceBreakdown',`${rp}${selectedStyles.length} سبک (${modeName}${currentClassMode==='online'?'':' - '+aN[currentAge]} - ${cN[currentClassType]} - ${currentSessions} جلسه)`);
     updateDynamicRules();
@@ -1004,6 +1017,14 @@ function loadAdminForm(){
     currentEditingRuleKey=(window.gym20RuleSelector||document.getElementById('ruleSelector')).value;safeSetValue('activeRuleTextarea',normalizeRuleText((appData.rules&&appData.rules[currentEditingRuleKey])||''));
     if(appData.multipliers){safeSetValue('editOnlineFactor',appData.multipliers.online||0.8);safeSetValue('editSemiFactor',appData.multipliers.semi||1.4);safeSetValue('editPrivateFactor',appData.multipliers.private||2.0);safeSetValue('editVipFactor',appData.multipliers.vip||3.0);}
     if(appData.sessionRates){safeSetValue('editRate8',appData.sessionRates["8"]||1.0);safeSetValue('editRate10',appData.sessionRates["10"]||1.25);safeSetValue('editRate12',appData.sessionRates["12"]||1.5);}
+    const northPricing=appData.regionClassPricing?.reg_north||{};
+    const privatePricing=northPricing.private||{base:{"8":18000000,"10":20000000,"12":22000000},secondStyleAddon:2000000,additionalStyleAddon:500000};
+    const vipPricing=northPricing.vip||{base:{"8":20000000,"10":22000000,"12":24000000},secondStyleAddon:2000000,additionalStyleAddon:1000000};
+    ["8","10","12"].forEach(n=>{safeSetValue('editNorthPrivate'+n,formatNumberEn(privatePricing.base?.[n]??({8:18000000,10:20000000,12:22000000}[n])));safeSetValue('editNorthVip'+n,formatNumberEn(vipPricing.base?.[n]??({8:20000000,10:22000000,12:24000000}[n])));});
+    safeSetValue('editNorthPrivateSecond',formatNumberEn(privatePricing.secondStyleAddon??2000000));
+    safeSetValue('editNorthPrivateExtra',formatNumberEn(privatePricing.additionalStyleAddon??500000));
+    safeSetValue('editNorthVipSecond',formatNumberEn(vipPricing.secondStyleAddon??2000000));
+    safeSetValue('editNorthVipExtra',formatNumberEn(vipPricing.additionalStyleAddon??1000000));
     const bO=appData.buttons||{};
     const tO=appData.titles||{};
     const formVals = {
@@ -1035,6 +1056,11 @@ function collectFormData(){
     appData.theme=selectedThemeKey||'stealth';if(!appData.rules)appData.rules={};appData.rules[currentEditingRuleKey]=normalizeRuleText(document.getElementById('activeRuleTextarea').value);
     appData.multipliers={normal:1.0,online:Number(document.getElementById('editOnlineFactor').value)||0.8,semi:Number(document.getElementById('editSemiFactor').value)||1.4,private:Number(document.getElementById('editPrivateFactor').value)||2.0,vip:Number(document.getElementById('editVipFactor').value)||3.0};
     appData.sessionRates={"8":Number(document.getElementById('editRate8').value)||1.0,"10":Number(document.getElementById('editRate10').value)||1.25,"12":Number(document.getElementById('editRate12').value)||1.5};
+    if(!appData.regionClassPricing)appData.regionClassPricing={};
+    if(!appData.regionClassPricing.reg_north)appData.regionClassPricing.reg_north={};
+    const priceValue=id=>parsePureNumber(document.getElementById(id)?.value||'');
+    appData.regionClassPricing.reg_north.private={base:{"8":priceValue('editNorthPrivate8')||18000000,"10":priceValue('editNorthPrivate10')||20000000,"12":priceValue('editNorthPrivate12')||22000000},secondStyleAddon:priceValue('editNorthPrivateSecond')||2000000,additionalStyleAddon:priceValue('editNorthPrivateExtra')||500000};
+    appData.regionClassPricing.reg_north.vip={base:{"8":priceValue('editNorthVip8')||20000000,"10":priceValue('editNorthVip10')||22000000,"12":priceValue('editNorthVip12')||24000000},secondStyleAddon:priceValue('editNorthVipSecond')||2000000,additionalStyleAddon:priceValue('editNorthVipExtra')||1000000};
     const getVal=id=>(document.getElementById(id)?document.getElementById(id).value.trim():'');
     appData.buttons={onlinePay:getVal('editBtnOnlinePay'),copyCard:getVal('editBtnCopyCard'),sendReceipt:getVal('editBtnSendReceipt'),submitReg:getVal('editBtnSubmitReg'),musicJoin:getVal('editBtnMusicJoin'),instaBtn:getVal('editBtnInsta'),teleBtn:getVal('editBtnTele'),phoneBtn:getVal('editBtnPhone')};
     if(!appData.titles)appData.titles={};
