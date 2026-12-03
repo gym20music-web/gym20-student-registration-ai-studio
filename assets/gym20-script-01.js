@@ -99,6 +99,18 @@ document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.cl
 function updateRegionDependentVisibility(){regionDependentContentEl.style.display=currentRegionId?'block':'none';}
 
 function updateClassStatusAndStylesFlow(){
+    if(!currentClassMode){
+        if(classStatusNoticeBoxEl)classStatusNoticeBoxEl.style.display='none';
+        if(classNormalFlowContainerEl)classNormalFlowContainerEl.style.display='none';
+        if(classRegistrationFlowEl)classRegistrationFlowEl.style.display='none';
+        const ageGroup=document.getElementById('ageGroup');
+        const classType=document.getElementById('classType');
+        const classTypeLabel=document.getElementById('txt_classTypeLabel');
+        if(ageGroup)ageGroup.style.display='none';
+        if(classType)classType.style.display='none';
+        if(classTypeLabel)classTypeLabel.style.display='none';
+        return;
+    }
     if(!appData.classTypesConfig)appData.classTypesConfig={};const cfg=appData.classTypesConfig[currentClassType]||{enabled:true,statusText:"",allowedStyles:[]};
     if(cfg.enabled===false){classStatusNoticeBoxEl.style.display='block';classStatusNoticeBoxEl.textContent=cfg.statusText||'ظرفیت ثبت‌نام تکمیل شده است.';classNormalFlowContainerEl.style.display='none';classRegistrationFlowEl.style.display='none';}
     else{classStatusNoticeBoxEl.style.display='none';classNormalFlowContainerEl.style.display='block';classRegistrationFlowEl.style.display='block';renderStyles();calculatePrice();}
@@ -385,7 +397,7 @@ function calculatePrice(){
     let sf=(appData.sessionRates&&appData.sessionRates[currentSessions])||1.0;
     let tot=Math.round(sub*cf*modeFactor*sf);safeSetText('finalPrice',formatTomanPersian(tot));
     const cN={normal:'عمومی',semi:'نیمه‌خصوصی',private:'خصوصی'}, aN={adult:'بزرگسال',kids:'کودک'}, modeName=currentClassMode==='online'?'آنلاین':'حضوری', rp=act?(act.name.split('(')[0].trim()+' | '):'';
-    safeSetText('priceBreakdown',`${rp}${selectedStyles.length} سبک (${modeName} - ${aN[currentAge]} - ${cN[currentClassType]} - ${currentSessions} جلسه)`);
+    safeSetText('priceBreakdown',`${rp}${selectedStyles.length} سبک (${modeName}${currentClassMode==='online'?'':' - '+aN[currentAge]} - ${cN[currentClassType]} - ${currentSessions} جلسه)`);
     updateDynamicRules();
 }
 
@@ -395,9 +407,15 @@ setupPills('classMode',v=>{
     const ageGroup=document.getElementById('ageGroup');
     const classTypeLabel=document.getElementById('txt_classTypeLabel');
     const classType=document.getElementById('classType');
-    if(ageGroup)ageGroup.style.display='flex';
+    const vipButton=classType&&classType.querySelector('[data-val="vip"]');
+    if(ageGroup)ageGroup.style.display=v==='in_person'?'flex':'none';
     if(classTypeLabel)classTypeLabel.style.display='block';
     if(classType)classType.style.display='flex';
+    if(vipButton)vipButton.style.display=v==='online'?'none':'';
+    if(v==='online'&&currentClassType==='vip'){
+        currentClassType='normal';
+        classType.querySelectorAll('.pill-btn').forEach(button=>button.classList.toggle('active',button.getAttribute('data-val')==='normal'));
+    }
     updateClassStatusAndStylesFlow();
 });
 setupPills('ageGroup',v=>{currentAge=v;calculatePrice();});
