@@ -1,5 +1,5 @@
 
-let appData = {}, selectedThemeKey = "stealth", currentRegionId = "", currentClassMode = "in_person", currentAge = "adult", currentClassType = "normal", currentSessions = "8", selectedStyles = [], currentEditingRuleKey = "online", adminActiveEditingClassType = "normal", adminActiveRegionId = "", adminTgRecipients = [];
+let appData = {}, selectedThemeKey = "stealth", currentRegionId = "", currentClassMode = "", currentAge = "adult", currentClassType = "normal", currentSessions = "8", selectedStyles = [], currentEditingRuleKey = "online", adminActiveEditingClassType = "normal", adminActiveRegionId = "", adminTgRecipients = [];
 
 const regionDependentContentEl = document.getElementById('regionDependentContent'), stylesListEl = document.getElementById('stylesList'), finalPriceEl = document.getElementById('finalPrice'), priceBreakdownEl = document.getElementById('priceBreakdown'), acceptRulesEl = document.getElementById('acceptRules'), paymentSectionEl = document.getElementById('paymentSection'), toastEl = document.getElementById('toast'), classStatusNoticeBoxEl = document.getElementById('classStatusNoticeBox'), classNormalFlowContainerEl = document.getElementById('classNormalFlowContainer'), classRegistrationFlowEl = document.getElementById('classRegistrationFlow');
 const customRegionDropdownEl = document.getElementById('customRegionDropdown'), customRegionTriggerEl = document.getElementById('customRegionTrigger'), customRegionMenuEl = document.getElementById('customRegionMenu'), customRegionSelectedTextEl = document.getElementById('customRegionSelectedText');
@@ -390,7 +390,16 @@ function calculatePrice(){
 }
 
 function setupPills(id,cb){const c=document.getElementById(id);c.querySelectorAll('.pill-btn').forEach(b=>{b.onclick=()=>{c.querySelectorAll('.pill-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');cb(b.getAttribute('data-val'));};});}
-setupPills('classMode',v=>{currentClassMode=v;calculatePrice();});
+setupPills('classMode',v=>{
+    currentClassMode=v;
+    const ageGroup=document.getElementById('ageGroup');
+    const classTypeLabel=document.getElementById('txt_classTypeLabel');
+    const classType=document.getElementById('classType');
+    if(ageGroup)ageGroup.style.display='flex';
+    if(classTypeLabel)classTypeLabel.style.display='block';
+    if(classType)classType.style.display='flex';
+    updateClassStatusAndStylesFlow();
+});
 setupPills('ageGroup',v=>{currentAge=v;calculatePrice();});
 setupPills('classType',v=>{currentClassType=v;updateClassStatusAndStylesFlow();});
 setupPills('sessionsCount',v=>{currentSessions=v;calculatePrice();});
