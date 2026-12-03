@@ -61,21 +61,22 @@
             <div class="section-header" id="txt_stylesSection">🥋 ۱. انتخاب رده سنی، نوع کلاس و سبک‌ها</div>
             <div id="txt_classModeLabel" style="font-size:.66rem;color:var(--text-secondary);margin:5px 0 2px;">نحوه برگزاری کلاس:</div>
             <div class="pill-group" id="classMode">
-                <button class="pill-btn active" data-val="in_person">کلاس حضوری</button>
+                <button class="pill-btn" data-val="in_person">کلاس حضوری</button>
                 <button class="pill-btn" data-val="online">کلاس آنلاین 🌐</button>
             </div>
-            <div class="pill-group" id="ageGroup">
+            <div class="pill-group" id="ageGroup" style="display:none;">
                 <button class="pill-btn active" data-val="adult" id="pill_adult">بزرگسالان</button>
                 <button class="pill-btn" data-val="kids" id="pill_kids">کودکان</button>
             </div>
-            <div id="txt_classTypeLabel" style="font-size:.66rem;color:var(--text-secondary);margin:5px 0 2px;">نوع برگزاری کلاس:</div>
+            <div id="txt_classTypeLabel" style="display:none;font-size:.66rem;color:var(--text-secondary);margin:5px 0 2px;">نوع برگزاری کلاس:</div>
             <div class="pill-group" id="classType">
                 <button class="pill-btn active" data-val="normal">عمومی</button>
                 <button class="pill-btn" data-val="semi">نیمه‌خصوصی</button>
                 <button class="pill-btn" data-val="private">خصوصی</button>
+                <button class="pill-btn" data-val="vip">VIP 👑</button>
             </div>
-            <div id="classStatusNoticeBox" class="class-status-notice"></div>
-            <div id="classNormalFlowContainer">
+            <div id="classStatusNoticeBox" class="class-status-notice" style="display:none;"></div>
+            <div id="classNormalFlowContainer" style="display:none;">
                 <div id="txt_sessionCountLabel" style="font-size:.66rem;color:var(--text-secondary);margin:5px 0 2px;">تعداد جلسات هر ترم:</div>
                 <div class="pill-group" id="sessionsCount">
                     <button class="pill-btn active" data-val="8">۸ جلسه</button>
@@ -91,7 +92,7 @@
                 </div>
             </div>
         </div>
-        <div id="classRegistrationFlow">
+        <div id="classRegistrationFlow" style="display:none;">
             <div class="section-card" id="publicRegistrationCard">
                 <div class="section-header" id="txt_regTitle">📝 فرم ثبت‌نام هنرجو</div>
                 <form id="publicRegistrationForm">
@@ -630,7 +631,7 @@
 <script defer src="/assets/gym20-guided-flow.js?v=20261204-class-mode-v36"></script>
 <script defer src="/assets/gym20-admin-tab-sort.js?v=20261119-3"></script>
 <script defer src="/supabase-auth.js?v=gym20-fast-js-20261120-v1"></script>
-<script defer src="/assets/gym20-script-01.js?v=20261204-class-mode-yoga-dance-v41"></script>
+<script defer src="/assets/gym20-script-01.js?v=20261204-class-mode-reveal-v42"></script>
 <script defer src="/assets/gym20-region-pricing-map.js?v=gym20-fast-js-20261120-v1"></script>
 <script defer src="/assets/gym20-script-02.js?v=gym20-fast-js-20261120-v1"></script>
 <script defer src="/assets/gym20-script-03.js?v=gym20-fast-js-20261120-v1"></script>
