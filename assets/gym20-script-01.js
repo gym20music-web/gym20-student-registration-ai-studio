@@ -125,15 +125,16 @@ const birthInput = document.getElementById('regBirthDateShamsi');
         pop.style.top=Math.max(12,top)+'px';
     }
     function show(){pop.hidden=false;input.setAttribute('aria-expanded','true');render();requestAnimationFrame(positionPopover);}
-    function close(){pop.hidden=true;input.setAttribute('aria-expanded','false');}
+    function close(){closeSelectMenus();pop.hidden=true;input.setAttribute('aria-expanded','false');}
     function shift(delta){let m=view.m+delta;if(m<1){m=12;view.y--;}if(m>12){m=1;view.y++;}if(view.y>=minYear&&view.y<=maxYear){view.m=m;render();}}
     open.addEventListener('click',()=>pop.hidden?show():close());input.addEventListener('click',show);
     document.getElementById('gym20BirthPrev')?.addEventListener('click',()=>shift(-1));
     document.getElementById('gym20BirthNext')?.addEventListener('click',()=>shift(1));
     monthEl.addEventListener('click',()=>toggleSelectMenu(monthEl,monthMenu));
     yearEl.addEventListener('click',()=>toggleSelectMenu(yearEl,yearMenu));
-    monthMenu.addEventListener('click',e=>{const option=e.target.closest('[data-value]');if(!option)return;view.m=Number(option.dataset.value);closeSelectMenus();render();});
-    yearMenu.addEventListener('click',e=>{const option=e.target.closest('[data-value]');if(!option)return;view.y=Number(option.dataset.value);closeSelectMenus();render();});
+    monthMenu.addEventListener('click',e=>{e.stopPropagation();const option=e.target.closest('[data-value]');if(!option)return;view.m=Number(option.dataset.value);closeSelectMenus();render();});
+    yearMenu.addEventListener('click',e=>{e.stopPropagation();const option=e.target.closest('[data-value]');if(!option)return;view.y=Number(option.dataset.value);closeSelectMenus();render();});
+    pop.addEventListener('click',e=>e.stopPropagation());
     document.addEventListener('click',e=>{if(!e.target.closest('.gym20-birth-select-wrap'))closeSelectMenus();});
     document.getElementById('gym20BirthClear')?.addEventListener('click',()=>{input.value='';close();});
     document.getElementById('gym20BirthToday')?.addEventListener('click',()=>{view={...today};input.value=String(today.y).padStart(4,'0')+'/'+String(today.m).padStart(2,'0')+'/'+String(today.d).padStart(2,'0');close();});
