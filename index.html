@@ -187,17 +187,35 @@
 </style>
 
 <style id="gym20-speed-counter-style">
+#finalPrice{
+ direction:ltr;
+ unicode-bidi:isolate;
+}
+#finalPrice .g20-speed-counter-amount{
+ display:inline-block;
+ direction:ltr;
+ unicode-bidi:isolate;
+ white-space:nowrap;
+ font-variant-numeric:tabular-nums;
+}
 #finalPrice .g20-speed-counter-digit{
  display:inline-block;
- will-change:transform,filter,opacity;
- animation-name:g20-speed-counter-race;
- animation-timing-function:cubic-bezier(.16,.78,.22,1);
- animation-fill-mode:both;
+ position:relative;
+ transform-origin:50% 65%;
+ backface-visibility:hidden;
+ will-change:transform,opacity,filter;
+ animation:g20-speed-counter-roll 760ms cubic-bezier(.16,.82,.22,1.12) both;
 }
-@keyframes g20-speed-counter-race{
- 0%{opacity:.18;transform:translateX(var(--g20-speed-shift,8px)) skewX(-17deg);filter:blur(3px)}
- 58%{opacity:1;transform:translateX(calc(var(--g20-speed-shift,8px)*-.16)) skewX(3deg);filter:blur(.5px)}
- 100%{opacity:1;transform:translateX(0) skewX(0);filter:blur(0)}
+#finalPrice .g20-speed-counter-currency{
+ direction:rtl;
+ unicode-bidi:isolate;
+ display:inline-block;
+}
+@keyframes g20-speed-counter-roll{
+ 0%{opacity:0;transform:translateY(115%) rotateX(-82deg) scale(.78);filter:blur(4px)}
+ 62%{opacity:1;transform:translateY(-13%) rotateX(9deg) scale(1.08);filter:blur(.3px)}
+ 82%{transform:translateY(4%) rotateX(-3deg) scale(.99);filter:blur(0)}
+ 100%{opacity:1;transform:translateY(0) rotateX(0) scale(1);filter:blur(0)}
 }
 @media(prefers-reduced-motion:reduce){
  #finalPrice .g20-speed-counter-digit{animation:none!important;will-change:auto}
@@ -858,7 +876,7 @@
 <script defer src="/assets/gym20-guided-flow.js?v=20261204-sports-rules-confirm-v38"></script>
 <script defer src="/assets/gym20-admin-tab-sort.js?v=20261119-3"></script>
 <script defer src="/supabase-auth.js?v=gym20-fast-js-20261120-v1"></script>
-<script defer src="/assets/gym20-script-01.js?v=20261204-speed-counter-v70"></script>
+<script defer src="/assets/gym20-script-01.js?v=20261204-speed-counter-v71"></script>
 <script defer src="/assets/gym20-region-pricing-map.js?v=20261204-area-map-selected-region-v5"></script>
 <script defer src="/assets/gym20-script-02.js?v=gym20-fast-js-20261120-v1"></script>
 <script defer src="/assets/gym20-script-03.js?v=gym20-fast-js-20261120-v1"></script>
