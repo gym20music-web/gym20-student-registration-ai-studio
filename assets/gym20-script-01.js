@@ -114,7 +114,7 @@ const birthInput = document.getElementById('regBirthDateShamsi');
     function positionPopover(){
         if(pop.hidden)return;
         const rect=input.getBoundingClientRect();
-        const width=Math.min(310,Math.max(220,window.innerWidth-24));
+        const width=Math.min(280,Math.max(220,window.innerWidth-20));
         const left=Math.max(12,Math.min(rect.right-width,window.innerWidth-width-12));
         const estimatedHeight=pop.offsetHeight||330;
         let top=rect.bottom+7;
@@ -137,7 +137,7 @@ const birthInput = document.getElementById('regBirthDateShamsi');
     pop.addEventListener('click',e=>e.stopPropagation());
     document.addEventListener('click',e=>{if(!e.target.closest('.gym20-birth-select-wrap'))closeSelectMenus();});
     document.getElementById('gym20BirthClear')?.addEventListener('click',()=>{input.value='';close();});
-    document.getElementById('gym20BirthToday')?.addEventListener('click',()=>{view={...today};input.value=String(today.y).padStart(4,'0')+'/'+String(today.m).padStart(2,'0')+'/'+String(today.d).padStart(2,'0');close();});
+    document.getElementById('gym20BirthToday')?.addEventListener('click',()=>{view={...today};input.value=String(today.y).padStart(4,'0')+'/'+String(today.m).padStart(2,'0')+'/'+String(today.d).padStart(2,'0');close();input.dispatchEvent(new Event('change',{bubbles:true}));});
     document.addEventListener('click',e=>{if(!e.target.closest('#gym20BirthPicker'))close();});
     window.addEventListener('resize',positionPopover,{passive:true});
     window.addEventListener('scroll',positionPopover,{passive:true,capture:true});
