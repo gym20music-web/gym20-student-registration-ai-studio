@@ -7,11 +7,7 @@ const customRegionDropdownEl = document.getElementById('customRegionDropdown'), 
 
 function safeSetText(id, val){
  const el=document.getElementById(id);if(!el||val===undefined||val===null)return;
- if(id==='txt_birthDateLabel'){
-  let icon=el.querySelector('.gym20-birth-label-icon');
-  if(!icon){icon=document.createElement('span');icon.className='gym20-birth-label-icon';icon.setAttribute('aria-hidden','true');icon.textContent='📅';}
-  el.replaceChildren(icon,document.createTextNode(String(val)));
- }else el.innerText=val;
+ el.innerText=val;
 }
 function safeSetValue(id, val){const el=document.getElementById(id);if(el&&val!==undefined&&val!==null)el.value=val;}
 
