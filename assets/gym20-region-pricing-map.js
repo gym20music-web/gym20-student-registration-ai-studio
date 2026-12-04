@@ -79,7 +79,7 @@ function updatePricingStatus(area){
  if(!status)return;
  const group=area?ownerOf(area.id):null;
  if(!area){status.textContent='برای انتخاب محدوده، فقط روی نقشه بزنید.';status.className='gym20-area-status';}
- else if(group){status.textContent='تعرفه فعال: '+group.name+' · انتخاب: '+area.name;status.className='gym20-area-status is-ready';}
+ else if(group){const descriptor=(String(group.name||'').match(/\([^)]*\)\s*$/)||[])[0]||'';status.textContent='تعرفه فعال این محدوده: '+area.name+(descriptor?' '+descriptor:'');status.className='gym20-area-status is-ready';}
  else{status.textContent='برای '+area.name+' هنوز تعرفه‌ای تعریف نشده است. لطفاً محدوده دیگری انتخاب کنید یا با مدیریت تماس بگیرید.';status.className='gym20-area-status is-missing';}
 }
 function paintSelection(){
