@@ -139,12 +139,11 @@ function renderAreaClassAvailabilityNotice(policy){
         classStatusNoticeBoxEl.textContent='';
         return;
     }
-    const names={normal:'عمومی',semi:'نیمه‌خصوصی',private:'خصوصی',vip:'VIP 👑'};
-    const activeNames=policy.allowed.map(type=>names[type]).filter(Boolean);
-    classStatusNoticeBoxEl.innerHTML=policy.notice.replace(/(?:فقط کلاس VIP ارائه می‌شود|فقط کلاس‌های خصوصی و VIP فعال است|شرایط و تعرفه این محدوده مطابق منطقه ۱ است؛ فقط کلاس خصوصی و VIP فعال است)/g,match=>{
-        const labels=activeNames.map(name=>'<span style="color:#36c879;font-weight:800;">'+name+'</span>');
-        return labels.join(' و ')+' فعال است';
-    });
+    // Keep the complete notice sentence intact; highlight only the available class names.
+    const greenLabel='color:#36c879;font-weight:800;';
+    classStatusNoticeBoxEl.innerHTML=String(policy.notice)
+        .replace('خصوصی و VIP','<span style="'+greenLabel+'">خصوصی</span> و <span style="'+greenLabel+'">VIP</span>')
+        .replace('کلاس VIP','کلاس <span style="'+greenLabel+'">VIP</span>');
 }
 function updateClassStatusAndStylesFlow(){
     if(!currentClassMode){
