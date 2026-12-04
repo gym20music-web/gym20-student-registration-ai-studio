@@ -45,6 +45,7 @@ function setAnimatedTuitionPrice(value){
  const amountEl=document.createElement('span');
  amountEl.className='g20-speed-counter-amount';
  amountEl.dir='ltr';
+ amountEl.setAttribute('aria-label',amount);
  let digitIndex=0;
  for(const char of amount){
   if(/[۰-۹]/.test(char)){
@@ -54,8 +55,10 @@ function setAnimatedTuitionPrice(value){
    }else{
     const windowEl=document.createElement('span');
     windowEl.className='g20-speed-counter-window';
+    windowEl.setAttribute('aria-label',char);
     const roller=document.createElement('span');
     roller.className='g20-speed-counter-roller';
+    roller.setAttribute('aria-hidden','true');
     for(let n=0;n<=plan.steps;n++){
      const cell=document.createElement('span');
      cell.className='g20-speed-counter-digit';
@@ -66,8 +69,15 @@ function setAnimatedTuitionPrice(value){
     roller.style.setProperty('--g20-roll-duration',plan.duration+'ms');
     roller.style.setProperty('--g20-roll-delay',delays[digitIndex]+'ms');
     roller.style.setProperty('--g20-roll-distance',(-plan.steps*1.16)+'em');
+    const finalDigit=char;
+    const finishRoll=()=>{
+     if(windowEl.firstChild===roller)windowEl.replaceChildren(document.createTextNode(finalDigit));
+    };
+    roller.addEventListener('animationend',finishRoll,{once:true});
     windowEl.appendChild(roller);
     amountEl.appendChild(windowEl);
+    // Fallback also finalizes the DOM when reduced-motion disables CSS animation.
+    setTimeout(finishRoll,plan.duration+delays[digitIndex]+100);
    }
    digitIndex++;
   }else{
