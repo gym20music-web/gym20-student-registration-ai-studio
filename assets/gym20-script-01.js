@@ -120,7 +120,7 @@ function updateClassStatusAndStylesFlow(){
     }
     if(currentClassMode==='in_person'&&currentRegionId==='reg_north'&&(currentClassType==='normal'||currentClassType==='semi')){
         classStatusNoticeBoxEl.style.display='block';
-        classStatusNoticeBoxEl.textContent='در این محدوده، فعلاً کلاس‌های عمومی و نیمه‌خصوصی ارائه نمی‌شوند؛ ثبت‌نام فقط در کلاس‌های خصوصی و VIP امکان‌پذیر است.';
+        classStatusNoticeBoxEl.innerHTML='در این محدوده، فعلاً کلاس‌های عمومی و نیمه‌خصوصی ارائه نمی‌شوند؛ ثبت‌نام فقط در کلاس‌های <span style="color:#34d399;">خصوصی</span> و <span style="color:#34d399;">VIP</span> امکان‌پذیر است.';
         classNormalFlowContainerEl.style.display='none';
         classRegistrationFlowEl.style.display='none';
         return;
