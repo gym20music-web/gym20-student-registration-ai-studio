@@ -78,7 +78,7 @@ function updatePricingStatus(area){
  const status=document.getElementById('gym20AreaPricingStatus');
  if(!status)return;
  const group=area?ownerOf(area.id):null;
- if(!area){status.textContent='ابتدا شهر و محدوده مورد نظر را روی نقشه یا از فهرست انتخاب کنید.';status.className='gym20-area-status';}
+ if(!area){status.textContent='برای انتخاب محدوده، فقط روی نقشه بزنید.';status.className='gym20-area-status';}
  else if(group){status.textContent='تعرفه فعال این محدوده: '+group.name;status.className='gym20-area-status is-ready';}
  else{status.textContent='برای '+area.name+' هنوز تعرفه‌ای تعریف نشده است. لطفاً محدوده دیگری انتخاب کنید یا با مدیریت تماس بگیرید.';status.className='gym20-area-status is-missing';}
 }
@@ -233,11 +233,10 @@ function renderAreaPicker(){
  const wheel=menu.querySelector('#customRegionWheelList');if(wheel)wheel.style.display='none';
  const dependent=document.getElementById('regionDependentContent');if(dependent){const initial=allAreas().find(a=>a.id===activeAreaId);dependent.style.display=initial&&ownerOf(initial.id)?'':'none';}
  const root=document.createElement('section');root.className='gym20-area-picker';
- root.innerHTML='<div class="gym20-area-head"><div class="gym20-city-switch" role="group" aria-label="انتخاب شهر"><button type="button" data-city="tehran" class="gym20-city-btn">تهران</button><button type="button" data-city="andisheh" class="gym20-city-btn">اندیشه</button></div><span class="gym20-area-counter"></span></div><div class="gym20-area-layout"><aside class="gym20-area-side"><input class="gym20-area-search" type="search" placeholder="جستجوی منطقه یا محله..." autocomplete="off"><div class="gym20-area-list"></div></aside><div class="gym20-area-map-side"><div class="gym20-area-zones"></div><div class="gym20-area-viewport"><div class="gym20-area-compass"></div><div class="gym20-area-hud"><b></b><span></span></div><svg class="gym20-area-map" viewBox="0 0 920 600" role="img" aria-label="نقشه شماتیک مناطق تهران و فازهای اندیشه"></svg><div class="gym20-area-legend"><span>نقشه شماتیک نمایشی</span><span>برای انتخاب روی محدوده بزنید</span></div></div></div></div><div id="gym20AreaPricingStatus" class="gym20-area-status">ابتدا شهر و محدوده مورد نظر را انتخاب کنید.</div>';
+ root.innerHTML='<div class="gym20-area-head"><div class="gym20-city-switch" role="group" aria-label="انتخاب شهر"><button type="button" data-city="tehran" class="gym20-city-btn">تهران</button><button type="button" data-city="andisheh" class="gym20-city-btn">اندیشه</button></div><span class="gym20-area-counter"></span></div><div class="gym20-area-map-side"><div class="gym20-area-viewport"><div class="gym20-area-compass"></div><div class="gym20-area-hud"><b></b><span></span></div><svg class="gym20-area-map" viewBox="0 0 920 600" role="img" aria-label="نقشه شماتیک مناطق تهران و فازهای اندیشه؛ برای انتخاب، محدوده را لمس کنید"></svg><div class="gym20-area-legend"><span>نقشه شماتیک نمایشی</span><span>انتخاب محدوده فقط از روی نقشه</span></div></div></div><input class="gym20-area-search" type="search" placeholder="جستجوی منطقه یا محله..." autocomplete="off"><div id="gym20AreaPricingStatus" class="gym20-area-status">برای انتخاب محدوده، روی نقشه بزنید.</div>';
  host.appendChild(root);
- const syncHost=()=>{host.style.display=menu.classList.contains('open')?'block':'none';};
- if(!host._gym20Observe){new MutationObserver(syncHost).observe(menu,{attributes:true,attributeFilter:['class']});host._gym20Observe=true;}
- syncHost();
+ /* The map picker is permanently visible outside the legacy dropdown. */
+ host.style.display='block';
  const cityButtons=root.querySelectorAll('[data-city]');
  cityButtons.forEach(b=>{b.classList.toggle('active',b.dataset.city===city);b.addEventListener('click',()=>{
   if(city===b.dataset.city)return;
@@ -246,42 +245,11 @@ function renderAreaPicker(){
   if(typeof updateRegionDependentVisibility==='function')updateRegionDependentVisibility();
   root.querySelector('.gym20-area-search').value='';
   cityButtons.forEach(x=>x.classList.toggle('active',x===b));
-  updateAreaChrome(root);renderZones(root);renderMap(root);renderAreaList(root);paintSelection();
+  updateAreaChrome(root);renderMap(root);paintSelection();
  });});
  const search=root.querySelector('.gym20-area-search');
  search.value=mapSearch;
- search.addEventListener('input',()=>{mapSearch=search.value;renderAreaList(root);applyMapEmphasis(root);});
- root.querySelector('.gym20-area-zones').addEventListener('click',e=>{
-  const b=e.target.closest('[data-zone]');if(!b)return;activeZone=b.dataset.zone;
-  root.querySelectorAll('.gym20-area-zone').forEach(x=>x.classList.toggle('active',x===b));
-  renderAreaList(root);applyMapEmphasis(root);
- });
- const list=root.querySelector('.gym20-area-list');
- // Select the item nearest the list viewport center while scrolling; paintSelection
- // keeps the corresponding map region and list row highlighted together.
- if(list){
-  const syncCenteredArea=()=>{
-   if(scrollFrame)return;
-   scrollFrame=requestAnimationFrame(()=>{
-    scrollFrame=0;
-    const items=[...list.querySelectorAll('.gym20-area-item')];
-    if(!items.length)return;
-    const box=list.getBoundingClientRect(),center=box.top+box.height/2;
-    let nearest=null,minDistance=Infinity;
-    items.forEach(item=>{
-     const r=item.getBoundingClientRect(),d=Math.abs((r.top+r.height/2)-center);
-     if(d<minDistance){minDistance=d;nearest=item;}
-    });
-    if(nearest){
-     const area=allAreas().find(a=>a.id===nearest.dataset.areaId);
-     // Scrolling the list is preview-only: highlight the centered row/map area,
-     // but do not commit a region or reveal the adult section until an explicit tap.
-     if(area&&area.id!==activeAreaId){activeAreaId=area.id;paintSelection();}
-    }
-   });
-  };
-  list.addEventListener('scroll',syncCenteredArea,{passive:true});
- }
+ search.addEventListener('input',()=>{mapSearch=search.value;applyMapEmphasis(root);});
  updateAreaChrome(root);renderZones(root);renderMap(root);renderAreaList(root);paintSelection();
 }
 function updateAreaChrome(root){
