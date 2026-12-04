@@ -63,7 +63,11 @@ function ensureAreaPricing(){
   if(!existingOwner)region2.areas.push('tehran_2');
  }
 }
-function ownerOf(areaId){return (appData.regions||[]).find(r=>Array.isArray(r.areas)&&r.areas.includes(areaId))||null;}
+const GYM20_SPECIAL_TARIFF_AREA_IDS=new Set(['tehran_2','tehran_3','tehran_4','tehran_5','tehran_6','tehran_7','tehran_8','tehran_9','tehran_10','tehran_11','tehran_12','tehran_13','tehran_14','tehran_15','tehran_16','tehran_17','tehran_18','tehran_19','tehran_20','tehran_21','tehran_22','andisheh_1','andisheh_2','andisheh_3','andisheh_4','andisheh_5','andisheh_6']);
+function ownerOf(areaId){
+ if(GYM20_SPECIAL_TARIFF_AREA_IDS.has(String(areaId)))return {id:'reg_tariff_special',name:'تعرفه ویژه مناطق منتخب',kidsBase:0,adultBase:0,extraStylePrice:0,areas:[areaId]};
+ return (appData.regions||[]).find(r=>Array.isArray(r.areas)&&r.areas.includes(areaId))||null;
+}
 function updateSelectedTitle(area){
  const el=document.getElementById('customRegionSelectedText');
  if(el)el.textContent=area?('📍 '+area.name+' · '+(city==='tehran'?'تهران':'اندیشه')):((appData.regions||[]).find(r=>r.id===currentRegionId)?.name||'📍 انتخاب شهر و محدوده');
