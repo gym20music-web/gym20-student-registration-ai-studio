@@ -280,9 +280,18 @@
         formGuideStage=1;focusStep('regPhone',true,'بنویس');
       }else if(field.id==='regPhone'&&field.value.trim()&&formGuideStage<2){
         formGuideStage=2;focusStep('regBirthDateShamsi',true,'بنویس');
-      }else if(field.id==='regBirthDateShamsi'&&field.value.trim()&&formGuideStage<3){
-        formGuideStage=3;focusStep('acceptRules',true,'انتخاب کن');
       }
+    });
+    // The birthday field is advanced only by its completed calendar selection.
+    // Year/month dropdown clicks must never move the guide to the rules section.
+    registrationForm.addEventListener('change',function(e){
+      const field=e.target;
+      if(!(field instanceof HTMLInputElement)||field.id!=='regBirthDateShamsi')return;
+      const match=field.value.trim().match(/^(\\d{4})\\/(\\d{2})\\/(\\d{2})$/);
+      if(!match)return;
+      const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]);
+      if(year<1200||year>9999||month<1||month>12||day<1||day>31)return;
+      if(formGuideStage<3){formGuideStage=3;focusStep('acceptRules',true,'انتخاب کن');}
     });
   }
   document.addEventListener('change',function(e){
