@@ -120,9 +120,24 @@ function syncInPersonAreaClassButtons(policy){
         const blocked=!!(policy&& !policy.allowed.includes(button.getAttribute('data-val')));
         button.disabled=blocked;
         button.setAttribute('aria-disabled',String(blocked));
-        button.style.opacity=blocked?'0.38':'';
-        button.style.cursor=blocked?'not-allowed':'';
-        button.style.pointerEvents=blocked?'none':'';
+        button.style.display=blocked?'none':'';
+        button.style.opacity='';
+        button.style.cursor='';
+        button.style.pointerEvents='';
+    });
+}
+function renderAreaClassAvailabilityNotice(policy){
+    if(!classStatusNoticeBoxEl)return;
+    if(!policy||!policy.notice){
+        classStatusNoticeBoxEl.style.display='none';
+        classStatusNoticeBoxEl.textContent='';
+        return;
+    }
+    const names={normal:'عمومی',semi:'نیمه‌خصوصی',private:'خصوصی',vip:'VIP 👑'};
+    const activeNames=policy.allowed.map(type=>names[type]).filter(Boolean);
+    classStatusNoticeBoxEl.innerHTML=policy.notice.replace(/(?:فقط کلاس VIP ارائه می‌شود|فقط کلاس‌های خصوصی و VIP فعال است|شرایط و تعرفه این محدوده مطابق منطقه ۱ است؛ فقط کلاس خصوصی و VIP فعال است)/g,match=>{
+        const labels=activeNames.map(name=>'<span style="color:#36c879;font-weight:800;">'+name+'</span>');
+        return labels.join(' و ')+' فعال است';
     });
 }
 function updateClassStatusAndStylesFlow(){
@@ -147,10 +162,7 @@ function updateClassStatusAndStylesFlow(){
         if(container)container.querySelectorAll('.pill-btn').forEach(button=>button.classList.toggle('active',button.getAttribute('data-val')===currentClassType));
     }
     if(!classTypeWasChosen){
-        if(classStatusNoticeBoxEl){
-            classStatusNoticeBoxEl.style.display=areaPolicy&&areaPolicy.notice?'block':'none';
-            if(areaPolicy&&areaPolicy.notice)classStatusNoticeBoxEl.textContent=areaPolicy.notice;
-        }
+        renderAreaClassAvailabilityNotice(areaPolicy);
         if(classNormalFlowContainerEl)classNormalFlowContainerEl.style.display='none';
         if(classRegistrationFlowEl)classRegistrationFlowEl.style.display='none';
         return;
@@ -168,10 +180,7 @@ function updateClassStatusAndStylesFlow(){
         if(classNormalFlowContainerEl)classNormalFlowContainerEl.style.display='none';
         if(classRegistrationFlowEl)classRegistrationFlowEl.style.display='none';
     }else{
-        if(classStatusNoticeBoxEl){
-            classStatusNoticeBoxEl.style.display=areaPolicy&&areaPolicy.notice?'block':'none';
-            if(areaPolicy&&areaPolicy.notice)classStatusNoticeBoxEl.textContent=areaPolicy.notice;
-        }
+        if(classStatusNoticeBoxEl){classStatusNoticeBoxEl.style.display='none';classStatusNoticeBoxEl.textContent='';}
         if(classNormalFlowContainerEl)classNormalFlowContainerEl.style.display='block';
         if(classRegistrationFlowEl)classRegistrationFlowEl.style.display='block';
         renderStyles();calculatePrice();
