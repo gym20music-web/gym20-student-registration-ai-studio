@@ -38,7 +38,7 @@
 .gym20-birth-picker{position:relative;width:100%;display:flex;align-items:center}
 .gym20-birth-picker #regBirthDateShamsi{width:100%;padding-left:42px;cursor:pointer}
 .gym20-birth-open{position:absolute;left:5px;top:50%;transform:translateY(-50%);width:30px;height:28px;border:1px solid rgba(202,174,120,.35);border-radius:8px;background:rgba(35,38,42,.95);color:#d8bd8b;font-size:17px;cursor:pointer}
-.gym20-birth-popover{position:absolute;z-index:10050;top:calc(100% + 7px);right:0;width:min(310px,calc(100vw - 42px));padding:10px;border:1px solid rgba(202,174,120,.35);border-radius:14px;background:linear-gradient(145deg,#24272b,#151719);box-shadow:0 12px 35px rgba(0,0,0,.48);color:#eee}
+.gym20-birth-popover{position:fixed;z-index:10050;top:0;left:0;right:auto;width:min(310px,calc(100vw - 24px));max-width:calc(100vw - 24px);box-sizing:border-box;padding:10px;border:1px solid rgba(202,174,120,.35);border-radius:14px;background:linear-gradient(145deg,#24272b,#151719);box-shadow:0 12px 35px rgba(0,0,0,.48);color:#eee}
 .gym20-birth-popover[hidden]{display:none}
 .gym20-birth-head{display:grid;grid-template-columns:30px 1fr 1fr 30px;gap:5px;align-items:center;margin-bottom:10px}
 .gym20-birth-head button,.gym20-birth-foot button{height:30px;border:1px solid rgba(202,174,120,.3);border-radius:8px;background:#303338;color:#e3c995;font-size:18px}
@@ -688,7 +688,7 @@
 <script defer src="/assets/gym20-guided-flow.js?v=20261204-class-mode-v36"></script>
 <script defer src="/assets/gym20-admin-tab-sort.js?v=20261119-3"></script>
 <script defer src="/supabase-auth.js?v=gym20-fast-js-20261120-v1"></script>
-<script defer src="/assets/gym20-script-01.js?v=20261204-jalali-birth-calendar-v58"></script>
+<script defer src="/assets/gym20-script-01.js?v=20261204-jalali-birth-calendar-v59"></script>
 <script defer src="/assets/gym20-region-pricing-map.js?v=20261204-area-tariffs-v4"></script>
 <script defer src="/assets/gym20-script-02.js?v=gym20-fast-js-20261120-v1"></script>
 <script defer src="/assets/gym20-script-03.js?v=gym20-fast-js-20261120-v1"></script>
