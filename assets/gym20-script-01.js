@@ -19,14 +19,14 @@ function setAnimatedTuitionPrice(value){
  const digits=(amount.match(/[۰-۹]/g)||[]);
  const previous=el.dataset.g20AmountDigits||'';
  const previousDigits=previous.match(/[۰-۹]/g)||[];
- const fastStep=48;
- const slowStep=112;
- const gap=58;
+ const fastStep=30;
+ const slowStep=85;
+ const gap=32;
  const plans=digits.map((digit,index)=>{
   const target='۰۱۲۳۴۵۶۷۸۹'.indexOf(digit);
   const isLeading=index===0;
   const changed=previousDigits.length>0&&previousDigits[index]!==digit;
-  const animate=target===0||changed||(!previousDigits.length&&!isLeading&&target>0);
+  const animate=!isLeading&&(target===0||changed||(!previousDigits.length&&target>0));
   if(!animate)return {animate:false,target,steps:0,duration:0};
   const steps=target===0?10:target;
   const stepDuration=target===0?fastStep:slowStep;
