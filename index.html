@@ -69,6 +69,56 @@
 #gym20BirthMonth option,#gym20BirthYear option{
   font-size:10px!important;
 }
+
+/* GYM20 birth date picker — compact, aligned and responsive */
+#txt_birthDateLabel{
+  display:flex!important;align-items:center!important;gap:5px!important;
+  min-height:18px;line-height:1.5!important;white-space:nowrap;
+}
+.gym20-birth-label-icon{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:15px;height:15px;border-radius:4px;
+  color:#d8bd8b;background:rgba(202,174,120,.12);
+  border:1px solid rgba(202,174,120,.24);font-size:11px;line-height:1;
+}
+.gym20-birth-picker{
+  position:relative;width:100%;min-width:0;display:block;
+}
+.gym20-birth-picker #regBirthDateShamsi{
+  display:block;box-sizing:border-box;width:100%;min-width:0;height:34px;
+  padding:0 38px 0 8px!important;border-radius:8px;
+  direction:rtl!important;text-align:right!important;
+  font-family:Vazirmatn,Tahoma,sans-serif!important;font-size:11px!important;
+  line-height:1.4!important;letter-spacing:normal!important;
+  text-overflow:clip;white-space:nowrap;overflow:hidden;
+}
+.gym20-birth-open{
+  left:auto!important;right:5px!important;top:50%!important;
+  transform:translateY(-50%)!important;width:26px!important;height:25px!important;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:6px!important;font-size:14px!important;line-height:1!important;
+}
+.gym20-birth-popover{
+  width:min(280px,calc(100vw - 20px))!important;
+  max-width:calc(100vw - 20px)!important;
+  max-height:calc(100dvh - 24px)!important;
+  overflow-y:auto!important;overscroll-behavior:contain;
+  padding:8px!important;border-radius:12px!important;
+  box-sizing:border-box!important;
+}
+.gym20-birth-head{grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) 26px!important;gap:4px!important;margin-bottom:7px!important}
+.gym20-birth-head button,.gym20-birth-foot button{height:26px!important}
+.gym20-birth-select-trigger{height:25px!important;min-height:25px!important;font-size:9px!important}
+.gym20-birth-weekdays,.gym20-birth-days{gap:3px!important}
+.gym20-birth-weekdays{font-size:9px!important;margin-bottom:4px!important}
+.gym20-birth-days button{height:27px!important;min-width:0;padding:0!important;border-radius:6px!important;font-size:10px!important}
+.gym20-birth-foot{margin-top:7px!important}
+.gym20-birth-foot button{font-size:9px!important;padding:0 9px!important}
+@media(max-width:720px){
+  #txt_birthDateLabel{font-size:10px!important}
+  .gym20-birth-picker #regBirthDateShamsi{height:33px;font-size:10px!important}
+  .gym20-birth-popover{width:min(270px,calc(100vw - 16px))!important;max-width:calc(100vw - 16px)!important}
+}
 </style>
 </head>
 <body data-color-theme="stealth">
@@ -143,9 +193,9 @@
                             <input id="regPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="۰۹..." dir="ltr" required>
                         </div>
                         <div class="reg-field">
-                            <label for="regBirthDateShamsi" id="txt_birthDateLabel">تولد شمسی (اختیاری)</label>
+                            <label for="regBirthDateShamsi" id="txt_birthDateLabel"><span class="gym20-birth-label-icon" aria-hidden="true">▦</span><span>تولد شمسی (اختیاری)</span></label>
                             <div class="gym20-birth-picker" id="gym20BirthPicker">
-                                <input id="regBirthDateShamsi" name="birth_date_shamsi" type="text" inputmode="none" placeholder="انتخاب تاریخ تولد از تقویم" maxlength="10" dir="ltr" readonly aria-haspopup="dialog" aria-expanded="false">
+                                <input id="regBirthDateShamsi" name="birth_date_shamsi" type="text" inputmode="none" placeholder="انتخاب تاریخ تولد" maxlength="10" dir="ltr" readonly aria-haspopup="dialog" aria-expanded="false">
                                 <button type="button" class="gym20-birth-open" id="gym20BirthOpen" aria-label="باز کردن تقویم تولد">▦</button>
                                 <div class="gym20-birth-popover" id="gym20BirthPopover" role="dialog" aria-label="انتخاب تاریخ تولد" hidden>
                                     <div class="gym20-birth-head">
@@ -710,10 +760,10 @@
 
 
 
-<script defer src="/assets/gym20-guided-flow.js?v=20261204-class-mode-v36"></script>
+<script defer src="/assets/gym20-guided-flow.js?v=20261204-birth-date-complete-v37"></script>
 <script defer src="/assets/gym20-admin-tab-sort.js?v=20261119-3"></script>
 <script defer src="/supabase-auth.js?v=gym20-fast-js-20261120-v1"></script>
-<script defer src="/assets/gym20-script-01.js?v=20261204-jalali-birth-calendar-v63"></script>
+<script defer src="/assets/gym20-script-01.js?v=20261204-jalali-birth-calendar-v64"></script>
 <script defer src="/assets/gym20-region-pricing-map.js?v=20261204-area-map-fixed-v2"></script>
 <script defer src="/assets/gym20-script-02.js?v=gym20-fast-js-20261120-v1"></script>
 <script defer src="/assets/gym20-script-03.js?v=gym20-fast-js-20261120-v1"></script>
