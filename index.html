@@ -128,6 +128,20 @@
   .gym20-birth-popover{width:min(270px,calc(100vw - 16px))!important;max-width:calc(100vw - 16px)!important}
 }
 </style>
+<style id="gym20-birth-final-fix">
+/* Final birth-field label and frameless calendar icon overrides. */
+#gym20BirthOpen.gym20-birth-open,
+#gym20BirthOpen.gym20-birth-open:focus,
+#gym20BirthOpen.gym20-birth-open:focus-visible,
+#gym20BirthOpen.gym20-birth-open:active{
+  appearance:none!important;-webkit-appearance:none!important;
+  border:0!important;outline:0!important;box-shadow:none!important;
+  background:none!important;border-radius:0!important;padding:0!important;
+}
+#gym20BirthOpen.gym20-birth-open::before,
+#gym20BirthOpen.gym20-birth-open::after{content:none!important;display:none!important}
+#gym20BirthOpen.gym20-birth-open svg{display:block;width:17px;height:17px;border:0!important;outline:0!important;box-shadow:none!important;background:none!important}
+</style>
 </head>
 <body data-color-theme="stealth">
 <div class="container">
@@ -204,7 +218,7 @@
                             <label for="regBirthDateShamsi" id="txt_birthDateLabel">تولد شمسی</label>
                             <div class="gym20-birth-picker" id="gym20BirthPicker">
                                 <input id="regBirthDateShamsi" name="birth_date_shamsi" type="text" inputmode="none" placeholder="تاریخ تولد" maxlength="10" dir="ltr" readonly aria-haspopup="dialog" aria-expanded="false">
-                                <button type="button" class="gym20-birth-open" id="gym20BirthOpen" aria-label="باز کردن تقویم تولد">▦</button>
+                                <button type="button" class="gym20-birth-open" id="gym20BirthOpen" aria-label="باز کردن تقویم تولد"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 3v3M17 3v3M4.5 8.5h15M5.5 5.5h13A1.5 1.5 0 0 1 20 7v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19V7a1.5 1.5 0 0 1 1.5-1.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
                                 <div class="gym20-birth-popover" id="gym20BirthPopover" role="dialog" aria-label="انتخاب تاریخ تولد" hidden>
                                     <div class="gym20-birth-head">
                                         <button type="button" id="gym20BirthPrev" aria-label="ماه قبل">‹</button>
@@ -791,6 +805,22 @@ document.addEventListener('change',event=>{
   const studentId=String(document.getElementById('stStudentSelected')?.dataset.studentId||'');
   window.dispatchEvent(new CustomEvent('gym20:student-term-selected',{detail:{studentId,termId:String(event.target.value||'')}}));
 });
+</script>
+
+<script>
+/* Keep the public birth label exact even if legacy translations re-render it. */
+(function(){
+  function fixBirthLabel(){
+    var label=document.getElementById('txt_birthDateLabel');
+    if(label && label.textContent.trim()!=='تولد شمسی') label.textContent='تولد شمسی';
+    var field=document.getElementById('regBirthDateShamsi');
+    if(field && field.getAttribute('placeholder')!=='تاریخ تولد') field.setAttribute('placeholder','تاریخ تولد');
+  }
+  fixBirthLabel();
+  var observer=new MutationObserver(fixBirthLabel);
+  observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder']});
+  document.addEventListener('DOMContentLoaded',fixBirthLabel);
+})();
 </script>
 </body>
 </html>
