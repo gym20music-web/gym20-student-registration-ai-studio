@@ -250,7 +250,7 @@ function renderAreaPicker(){
  const search=root.querySelector('.gym20-area-search');
  search.value=mapSearch;
  search.addEventListener('input',()=>{mapSearch=search.value;applyMapEmphasis(root);});
- updateAreaChrome(root);renderZones(root);renderMap(root);renderAreaList(root);paintSelection();
+ updateAreaChrome(root);renderMap(root);paintSelection();
 }
 function updateAreaChrome(root){
  const count=root.querySelector('.gym20-area-counter');if(count)count.textContent=city==='tehran'?'۲۲ منطقه':'۶ فاز';
