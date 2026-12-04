@@ -100,8 +100,14 @@ document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.cl
 function updateRegionDependentVisibility(){regionDependentContentEl.style.display=currentRegionId?'block':'none';}
 
 function getInPersonAreaClassPolicy(){
-    if(currentClassMode!=='in_person')return null;
-    const areaId=String(window.gym20SelectedAreaInfo&&window.gym20SelectedAreaInfo.id||'');
+    // Read the active UI controls as a fallback as well as the app state.
+    // The area picker and the registration script initialize independently.
+    const activeModeButton=document.querySelector('#classMode .pill-btn.active');
+    const activeMode=String(activeModeButton&&activeModeButton.getAttribute('data-val')||currentClassMode||'');
+    if(activeMode!=='in_person')return null;
+    const selectedArea=window.gym20SelectedAreaInfo;
+    const activeAreaButton=document.querySelector('#gym20AreaPickerHost .gym20-area-item.active, #gym20AreaPickerHost .gym20-map-node.active');
+    const areaId=String(selectedArea&&selectedArea.id||activeAreaButton&&activeAreaButton.getAttribute('data-area-id')||'');
     const groupA=new Set(['tehran_2','tehran_5','tehran_9','tehran_10','tehran_21','tehran_22','andisheh_1','andisheh_2','andisheh_3','andisheh_4','andisheh_5','andisheh_6']);
     const vipOnly=new Set(['tehran_4','tehran_8','tehran_13','tehran_14','tehran_15','tehran_16','tehran_17','tehran_18','tehran_19','tehran_20']);
     const region1Tariff=new Set(['tehran_3']);
@@ -1601,6 +1607,13 @@ document.getElementById('viewMySessionsBtn')?.addEventListener('click',async()=>
 
 registrationForm.addEventListener('submit',async e=>{
     e.preventDefault();
+    const submitAreaPolicy=getInPersonAreaClassPolicy();
+    if(submitAreaPolicy&&!submitAreaPolicy.allowed.includes(currentClassType)){
+        updateClassStatusAndStylesFlow();
+        setRegistrationStatus(submitAreaPolicy.notice||'این نوع کلاس در محدوده انتخابی ارائه نمی‌شود.','error');
+        classStatusNoticeBoxEl?.scrollIntoView({behavior:'smooth',block:'center'});
+        return;
+    }
     if(!currentRegionId){setRegistrationStatus('لطفاً منطقه را انتخاب کنید.','error');return;}
     if(!acceptRulesEl.checked){setRegistrationStatus('قوانین را بپذیرید.','error');return;}
     if(!paymentConfirmedEl.checked){setRegistrationStatus('تیک پرداخت را بزنید.','error');return;}
