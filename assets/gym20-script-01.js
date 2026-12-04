@@ -1670,7 +1670,7 @@ function resumeGym20AdminSession(){
   },700);
 }
 const registrationForm = document.getElementById('publicRegistrationForm'), registrationStatus = document.getElementById('regStatus'), registrationSubmit = document.getElementById('regSubmitBtn'), paymentConfirmedEl = document.getElementById('regPaymentConfirmed');
-function setRegistrationStatus(m,t=''){registrationStatus.textContent=m;registrationStatus.className='registration-status'+(t?' '+t:'');}
+function setRegistrationStatus(m,t=''){registrationStatus.textContent=m;registrationStatus.className='registration-status'+(t?' '+t:'');if(t==='success'){registrationStatus.setAttribute('aria-label','ثبت‌نام با موفقیت انجام شد');registrationStatus.scrollIntoView({behavior:'smooth',block:'center'});}}
 function updateRegistrationSubmitState(){registrationSubmit.disabled=!(acceptRulesEl.checked&&paymentConfirmedEl.checked&&currentRegionId);}
 paymentConfirmedEl.addEventListener('change',updateRegistrationSubmitState);
 let gym20StudentScheduleRealtimeClient=null;
@@ -1857,7 +1857,7 @@ registrationForm.addEventListener('submit',async e=>{
             const serverMessage = typeof resData === 'string' ? resData : (resData?.message || resData?.hint || '');
             throw new Error(serverMessage || 'ثبت درخواست در پایگاه داده ناموفق بود.');
         }
-        registrationForm.reset();acceptRulesEl.checked=false;paymentConfirmedEl.checked=false;paymentSectionEl.style.display='none';updatePolicyConfirmation();updateRegistrationSubmitState();setRegistrationStatus('ثبت‌نام با موفقیت انجام شد.','success');
+        registrationForm.reset();acceptRulesEl.checked=false;paymentConfirmedEl.checked=false;paymentSectionEl.style.display='none';updatePolicyConfirmation();updateRegistrationSubmitState();setRegistrationStatus('ثبت‌نام شما با موفقیت در GYM20 ثبت شد 🎉\nدرخواست شما برای بررسی مربی ارسال شد.\nلطفاً فرم را دوباره ارسال نکنید؛ نتیجه پس از بررسی از طریق راه ارتباطی ثبت‌شده اطلاع‌رسانی می‌شود.','success');
         
         // ارسال گزارش ثبت‌نام به تلگرام (کانال، مدیر و همکاران)
         const cNMap = { normal: 'عمومی', semi: 'نیمه‌خصوصی', private: 'خصوصی', vip: 'VIP 👑', online: 'آنلاین 🌐' };
@@ -1874,7 +1874,7 @@ registrationForm.addEventListener('submit',async e=>{
             price: priceText,
             notes: notes
         };
-        dispatchTelegramNotification({ request_id: resData }).catch(err => { console.warn('Telegram notification error:', err); setRegistrationStatus('ثبت‌نام انجام شد؛ اما پیام تلگرام ارسال نشد: ' + (err.message || 'خطای نامشخص'), 'error'); });
+        dispatchTelegramNotification({ request_id: resData }).catch(err => { console.warn('Telegram notification error (registration already saved):', err); });
     }catch(err){
         const errorText=String(err?.message||'');
         setRegistrationStatus(errorText||'خطا در ارسال.','error');
