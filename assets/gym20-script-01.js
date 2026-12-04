@@ -5,7 +5,14 @@ let classTypeWasChosen = false;
 const regionDependentContentEl = document.getElementById('regionDependentContent'), stylesListEl = document.getElementById('stylesList'), finalPriceEl = document.getElementById('finalPrice'), priceBreakdownEl = document.getElementById('priceBreakdown'), acceptRulesEl = document.getElementById('acceptRules'), paymentSectionEl = document.getElementById('paymentSection'), toastEl = document.getElementById('toast'), classStatusNoticeBoxEl = document.getElementById('classStatusNoticeBox'), classNormalFlowContainerEl = document.getElementById('classNormalFlowContainer'), classRegistrationFlowEl = document.getElementById('classRegistrationFlow');
 const customRegionDropdownEl = document.getElementById('customRegionDropdown'), customRegionTriggerEl = document.getElementById('customRegionTrigger'), customRegionMenuEl = document.getElementById('customRegionMenu'), customRegionSelectedTextEl = document.getElementById('customRegionSelectedText');
 
-function safeSetText(id, val){const el=document.getElementById(id);if(el&&val!==undefined&&val!==null)el.innerText=val;}
+function safeSetText(id, val){
+ const el=document.getElementById(id);if(!el||val===undefined||val===null)return;
+ if(id==='txt_birthDateLabel'){
+  let icon=el.querySelector('.gym20-birth-label-icon');
+  if(!icon){icon=document.createElement('span');icon.className='gym20-birth-label-icon';icon.setAttribute('aria-hidden','true');icon.textContent='📅';}
+  el.replaceChildren(icon,document.createTextNode(String(val)));
+ }else el.innerText=val;
+}
 function safeSetValue(id, val){const el=document.getElementById(id);if(el&&val!==undefined&&val!==null)el.value=val;}
 
 function toEnglishDigits(s){return (s||'').toString().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));}
