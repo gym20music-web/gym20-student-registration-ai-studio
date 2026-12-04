@@ -116,11 +116,11 @@ function getInPersonAreaClassPolicy(){
 function syncInPersonAreaClassButtons(policy){
     const container=document.getElementById('classType');
     if(!container)return;
+    // Every class type remains visible and clickable. Availability is validated
+    // after the visitor selects a type, not by disabling or hiding its button.
     container.querySelectorAll('.pill-btn').forEach(button=>{
-        const blocked=!!(policy&& !policy.allowed.includes(button.getAttribute('data-val')));
-        button.disabled=blocked;
-        button.setAttribute('aria-disabled',String(blocked));
-        button.style.display=blocked?'none':'';
+        button.disabled=false;
+        button.setAttribute('aria-disabled','false');
         button.style.opacity='';
         button.style.cursor='';
         button.style.pointerEvents='';
@@ -156,19 +156,15 @@ function updateClassStatusAndStylesFlow(){
     }
     const areaPolicy=getInPersonAreaClassPolicy();
     syncInPersonAreaClassButtons(areaPolicy);
-    if(areaPolicy&&!areaPolicy.allowed.includes(currentClassType)){
-        currentClassType=areaPolicy.allowed[0];
-        const container=document.getElementById('classType');
-        if(container)container.querySelectorAll('.pill-btn').forEach(button=>button.classList.toggle('active',button.getAttribute('data-val')===currentClassType));
-    }
     if(!classTypeWasChosen){
-        renderAreaClassAvailabilityNotice(areaPolicy);
+        if(classStatusNoticeBoxEl){classStatusNoticeBoxEl.style.display='none';classStatusNoticeBoxEl.textContent='';}
         if(classNormalFlowContainerEl)classNormalFlowContainerEl.style.display='none';
         if(classRegistrationFlowEl)classRegistrationFlowEl.style.display='none';
         return;
     }
     if(areaPolicy&&!areaPolicy.allowed.includes(currentClassType)){
-        if(classStatusNoticeBoxEl){classStatusNoticeBoxEl.style.display='block';classStatusNoticeBoxEl.textContent=areaPolicy.notice||'این نوع کلاس در محدوده انتخابی ارائه نمی‌شود.';}
+        renderAreaClassAvailabilityNotice(areaPolicy);
+        if(classStatusNoticeBoxEl)classStatusNoticeBoxEl.style.display='block';
         if(classNormalFlowContainerEl)classNormalFlowContainerEl.style.display='none';
         if(classRegistrationFlowEl)classRegistrationFlowEl.style.display='none';
         return;
