@@ -58,6 +58,16 @@
 .gym20-birth-days button:disabled{opacity:.2}
 .gym20-birth-foot{display:flex;justify-content:space-between;margin-top:9px}
 .gym20-birth-foot button{padding:0 12px;font:11px Vazirmatn,sans-serif}
+
+/* Compact fallback for native month/year selects if an older calendar markup is served. */
+#gym20BirthMonth,#gym20BirthYear{
+  font-size:10px!important;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+#gym20BirthMonth option,#gym20BirthYear option{
+  font-size:10px!important;
+}
 </style>
 </head>
 <body data-color-theme="stealth">
