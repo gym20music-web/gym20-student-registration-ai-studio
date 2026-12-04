@@ -17,6 +17,17 @@ function setAnimatedTuitionPrice(value){
  const amount=hasCurrency?text.slice(0,-'تومان'.length).trimEnd():text;
  const currency=hasCurrency?'تومان':'';
  const digits=(amount.match(/[۰-۹]/g)||[]);
+ const stepDuration=72;
+ const stepsByDigit=digits.map(d=>{
+  const n='۰۱۲۳۴۵۶۷۸۹'.indexOf(d);
+  return n===0?10:n;
+ });
+ const delayByDigit=[];
+ let accumulatedDelay=0;
+ for(let i=digits.length-1;i>=0;i--){
+  delayByDigit[i]=accumulatedDelay;
+  accumulatedDelay+=stepsByDigit[i]*stepDuration+65;
+ }
  const fragment=document.createDocumentFragment();
  const amountEl=document.createElement('span');
  amountEl.className='g20-speed-counter-amount';
@@ -27,28 +38,24 @@ function setAnimatedTuitionPrice(value){
    const windowEl=document.createElement('span');
    windowEl.className='g20-speed-counter-window';
    const target='۰۱۲۳۴۵۶۷۸۹'.indexOf(char);
-   if(target>0){
-    const roller=document.createElement('span');
-    roller.className='g20-speed-counter-roller';
-    for(let n=0;n<=9;n++){
-     const cell=document.createElement('span');
-     cell.className='g20-speed-counter-digit';
-     cell.textContent='۰۱۲۳۴۵۶۷۸۹'[n];
-     roller.appendChild(cell);
-    }
-    const nonZeroToRight=digits.slice(digitIndex+1).filter(d=>d!=='۰').reduce((sum,d)=>sum+'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)*78+90,0);
-    const duration=target*78;
-    roller.style.setProperty('--g20-roll-steps',String(target));
-    roller.style.setProperty('--g20-roll-duration',duration+'ms');
-    roller.style.setProperty('--g20-roll-delay',nonZeroToRight+'ms');
-    roller.style.setProperty('--g20-roll-distance',(-target*1.16)+'em');
-    windowEl.appendChild(roller);
-   }else{
-    const digit=document.createElement('span');
-    digit.className='g20-speed-counter-digit';
-    digit.textContent=char;
-    windowEl.appendChild(digit);
+   const steps=stepsByDigit[digitIndex];
+   const roller=document.createElement('span');
+   roller.className='g20-speed-counter-roller';
+   for(let n=0;n<=9;n++){
+    const cell=document.createElement('span');
+    cell.className='g20-speed-counter-digit';
+    cell.textContent='۰۱۲۳۴۵۶۷۸۹'[n];
+    roller.appendChild(cell);
    }
+   const zeroLoop=document.createElement('span');
+   zeroLoop.className='g20-speed-counter-digit';
+   zeroLoop.textContent='۰';
+   roller.appendChild(zeroLoop);
+   roller.style.setProperty('--g20-roll-steps',String(steps));
+   roller.style.setProperty('--g20-roll-duration',(steps*stepDuration)+'ms');
+   roller.style.setProperty('--g20-roll-delay',delayByDigit[digitIndex]+'ms');
+   roller.style.setProperty('--g20-roll-distance',(-steps*1.16)+'em');
+   windowEl.appendChild(roller);
    amountEl.appendChild(windowEl);
    digitIndex++;
   }else{
