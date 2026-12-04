@@ -114,7 +114,7 @@ function getInPersonAreaClassPolicy(){
     const privateVip=new Set(['tehran_6','tehran_7','tehran_11','tehran_12']);
     if(groupA.has(areaId))return {allowed:['normal','semi','private','vip'],notice:''};
     if(vipOnly.has(areaId))return {allowed:['vip'],notice:'در این محدوده فقط کلاس VIP ارائه می‌شود.'};
-    if(region1Tariff.has(areaId))return {allowed:['private','vip'],notice:'شرایط و تعرفه این محدوده مطابق منطقه ۱ است؛ فقط کلاس خصوصی و VIP فعال است.'};
+    if(region1Tariff.has(areaId))return {allowed:['private','vip'],notice:'در این محدوده کلاس‌های عمومی و نیمه‌خصوصی ارائه نمی‌شوند؛ فقط کلاس خصوصی و VIP فعال است.'};
     if(privateVip.has(areaId))return {allowed:['private','vip'],notice:'در این محدوده کلاس‌های عمومی و نیمه‌خصوصی ارائه نمی‌شوند؛ فقط کلاس خصوصی و VIP فعال است.'};
     if(currentRegionId==='reg_north')return {allowed:['private','vip'],notice:'در این محدوده کلاس‌های عمومی و نیمه‌خصوصی ارائه نمی‌شوند؛ فقط کلاس خصوصی و VIP فعال است.'};
     return null;
