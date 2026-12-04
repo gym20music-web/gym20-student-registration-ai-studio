@@ -187,61 +187,16 @@
 </style>
 
 <style id="gym20-speed-counter-style">
-#finalPrice{
- direction:ltr;
- unicode-bidi:isolate;
-}
-#finalPrice .g20-speed-counter-amount{
- display:inline-block;
- direction:ltr;
- unicode-bidi:isolate;
- white-space:nowrap;
- font-variant-numeric:tabular-nums;
-}
-#finalPrice .g20-speed-counter-window{
- display:inline-block;
- position:relative;
- overflow:hidden;
- height:1.16em;
- min-width:.61em;
- vertical-align:-.13em;
- line-height:1.16;
-}
-#finalPrice .g20-speed-counter-digit{
- display:inline-block;
- will-change:transform,filter,opacity;
- animation-name:g20-speed-counter-race;
- animation-timing-function:cubic-bezier(.12,.72,.18,1);
- animation-fill-mode:both;
-}
-#finalPrice .g20-speed-counter-currency{
- direction:rtl;
- unicode-bidi:isolate;
- display:inline-block;
-}
-@keyframes g20-speed-counter-race{
- 0%{
-  opacity:.22;
-  transform:translateX(calc(var(--g20-speed-distance,16px)*var(--g20-speed-direction,1)));
-  filter:blur(8px);
- }
- 22%{
-  opacity:1;
-  filter:blur(4px);
- }
- 68%{
-  transform:translateX(calc(var(--g20-speed-distance,16px)*-.14*var(--g20-speed-direction,1)));
-  filter:blur(1.2px);
- }
- 100%{
-  opacity:1;
-  transform:translateX(0);
-  filter:blur(0);
- }
-}
-@media(prefers-reduced-motion:reduce){
- #finalPrice .g20-speed-counter-digit{animation:none!important;will-change:auto}
-}
+#finalPrice{direction:ltr;unicode-bidi:isolate}
+#finalPrice .g20-speed-counter-amount{display:inline-flex;align-items:baseline;direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}
+#finalPrice .g20-speed-counter-window{display:inline-block;position:relative;overflow:hidden;height:1.16em;min-width:.61em;vertical-align:-.13em;line-height:1.16;text-align:center}
+#finalPrice .g20-speed-counter-digit{position:absolute;inset:0;display:block;line-height:1.16;will-change:transform,opacity}
+#finalPrice .g20-speed-counter-digit.is-old{animation:g20-odometer-out var(--g20-odometer-duration,620ms) cubic-bezier(.35,.02,.2,1) both}
+#finalPrice .g20-speed-counter-digit.is-new{transform:translateY(105%);animation:g20-odometer-in var(--g20-odometer-duration,620ms) cubic-bezier(.18,.78,.22,1) both}
+#finalPrice .g20-speed-counter-currency{direction:rtl;unicode-bidi:isolate;display:inline-block}
+@keyframes g20-odometer-out{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-105%);opacity:.2}}
+@keyframes g20-odometer-in{0%{transform:translateY(105%);opacity:.2;filter:blur(2px)}72%{opacity:1;filter:blur(0)}100%{transform:translateY(0);opacity:1;filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){#finalPrice .g20-speed-counter-digit{animation:none!important;transform:none!important;will-change:auto}#finalPrice .g20-speed-counter-digit.is-old{display:none}}
 </style>
 </head>
 <body data-color-theme="stealth">
@@ -898,7 +853,7 @@
 <script defer src="/assets/gym20-guided-flow.js?v=20261204-sports-rules-confirm-v38"></script>
 <script defer src="/assets/gym20-admin-tab-sort.js?v=20261119-3"></script>
 <script defer src="/supabase-auth.js?v=gym20-fast-js-20261120-v1"></script>
-<script defer src="/assets/gym20-script-01.js?v=20261204-speed-counter-v72"></script>
+<script defer src="/assets/gym20-script-01.js?v=20261205-odometer-countup-v73"></script>
 <script defer src="/assets/gym20-region-pricing-map.js?v=20261204-area-map-selected-region-v5"></script>
 <script defer src="/assets/gym20-script-02.js?v=gym20-fast-js-20261120-v1"></script>
 <script defer src="/assets/gym20-script-03.js?v=gym20-fast-js-20261120-v1"></script>
