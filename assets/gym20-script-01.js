@@ -58,7 +58,50 @@ function switchStylesSubTab(id){document.querySelectorAll('#stylesTab .sub-text-
 function jalaliToGregorian(jy,jm,jd){jy=Number(jy);jm=Number(jm);jd=Number(jd);if(!jy||!jm||!jd||jm<1||jm>12||jd<1||jd>31)return null;var gy=(jy<=979)?621:1600;jy-=(jy<=979)?0:979;var days=(365*jy)+(Math.floor(jy/33)*8)+(Math.floor(((jy%33)+3)/4))+78+jd+((jm<7)?(jm-1)*31:((jm-7)*30)+186);gy+=400*Math.floor(days/146097);days%=146097;if(days>36524){gy+=100*Math.floor(--days/36524);days%=36524;if(days>=365)days++;}gy+=4*Math.floor(days/1461);days%=1461;gy+=Math.floor((days-1)/365);if(days>365)days=(days-1)%365;var gd=days+1;var sal_a=[0,31,((gy%4===0&&gy%100!==0)||(gy%400===0))?29:28,31,30,31,30,31,31,30,31,30,31];var gm;for(gm=0;gm<13;gm++){var v=sal_a[gm];if(gd<=v)break;gd -= v;}return gy+'-'+String(gm).padStart(2,'0')+'-'+String(gd).padStart(2,'0');}
 
 const birthInput = document.getElementById('regBirthDateShamsi');
-if(birthInput){birthInput.addEventListener('input',e=>{let v=toEnglishDigits(e.target.value).replace(/[^\d]/g,'');if(v.length>4&&v.length<=6)v=v.slice(0,4)+'/'+v.slice(4);else if(v.length>6)v=v.slice(0,4)+'/'+v.slice(4,6)+'/'+v.slice(6,8);e.target.value=v;});}
+(function initJalaliBirthCalendar(){
+    const input=birthInput, pop=document.getElementById('gym20BirthPopover'), open=document.getElementById('gym20BirthOpen');
+    const daysEl=document.getElementById('gym20BirthDays'), monthEl=document.getElementById('gym20BirthMonth'), yearEl=document.getElementById('gym20BirthYear');
+    if(!input||!pop||!open||!daysEl||!monthEl||!yearEl)return;
+    const monthNames=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+    const nowParts=new Intl.DateTimeFormat('en-u-ca-persian',{year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
+    const part=k=>Number(nowParts.find(p=>p.type===k)?.value||0);
+    const today={y:part('year'),m:part('month'),d:part('day')};
+    let view={y:today.y,m:today.m};
+    const parsed=()=>{const p=toEnglishDigits(input.value||'').split('/').map(Number);return p.length===3&&p.every(Boolean)?{y:p[0],m:p[1],d:p[2]}:null;};
+    const selected=parsed();
+    if(selected)view={y:selected.y,m:selected.m};
+    const minYear=Math.max(1200,today.y-100), maxYear=today.y;
+    yearEl.innerHTML=Array.from({length:maxYear-minYear+1},(_,i)=>{const y=maxYear-i;return '<option value="'+y+'">'+y+'</option>';}).join('');
+    monthEl.innerHTML=monthNames.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('');
+    const daysInMonth=(y,m)=>{if(m<=6)return 31;if(m<=11)return 30;const next=jalaliToGregorian(y+1,1,1),start=jalaliToGregorian(y,12,1);return Math.round((new Date(next+'T00:00:00Z')-new Date(start+'T00:00:00Z'))/86400000);};
+    const toFa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+    function render(){
+        monthEl.value=String(view.m);yearEl.value=String(view.y);daysEl.innerHTML='';
+        const first=jalaliToGregorian(view.y,view.m,1), offset=(new Date(first+'T00:00:00Z').getUTCDay()+1)%7;
+        for(let i=0;i<offset;i++){const blank=document.createElement('span');daysEl.appendChild(blank);}
+        const count=daysInMonth(view.y,view.m),sel=parsed();
+        for(let d=1;d<=count;d++){
+            const b=document.createElement('button');b.type='button';b.textContent=toFa(d);
+            const future=view.y>today.y||(view.y===today.y&&(view.m>today.m||(view.m===today.m&&d>today.d)));
+            b.disabled=future;
+            if(sel&&sel.y===view.y&&sel.m===view.m&&sel.d===d)b.classList.add('selected');
+            b.addEventListener('click',()=>{input.value=String(view.y).padStart(4,'0')+'/'+String(view.m).padStart(2,'0')+'/'+String(d).padStart(2,'0');close();input.dispatchEvent(new Event('change',{bubbles:true}));});
+            daysEl.appendChild(b);
+        }
+    }
+    function show(){pop.hidden=false;input.setAttribute('aria-expanded','true');render();}
+    function close(){pop.hidden=true;input.setAttribute('aria-expanded','false');}
+    function shift(delta){let m=view.m+delta;if(m<1){m=12;view.y--;}if(m>12){m=1;view.y++;}if(view.y>=minYear&&view.y<=maxYear){view.m=m;render();}}
+    open.addEventListener('click',()=>pop.hidden?show():close());input.addEventListener('click',show);
+    document.getElementById('gym20BirthPrev')?.addEventListener('click',()=>shift(-1));
+    document.getElementById('gym20BirthNext')?.addEventListener('click',()=>shift(1));
+    monthEl.addEventListener('change',()=>{view.m=Number(monthEl.value);render();});
+    yearEl.addEventListener('change',()=>{view.y=Number(yearEl.value);render();});
+    document.getElementById('gym20BirthClear')?.addEventListener('click',()=>{input.value='';close();});
+    document.getElementById('gym20BirthToday')?.addEventListener('click',()=>{view={...today};input.value=String(today.y).padStart(4,'0')+'/'+String(today.m).padStart(2,'0')+'/'+String(today.d).padStart(2,'0');close();});
+    document.addEventListener('click',e=>{if(!e.target.closest('#gym20BirthPicker'))close();});
+    render();
+})();
 
 function renderCustomRegionDropdown(){
     if(!customRegionMenuEl||!customRegionSelectedTextEl)return;
