@@ -73,17 +73,20 @@
 /* GYM20 birth date picker — compact, aligned and responsive */
 #txt_birthDateLabel{
   display:block!important;
-  min-height:18px;line-height:1.5!important;white-space:nowrap;
+  min-height:0!important;line-height:normal!important;margin-bottom:1px!important;
+  font-size:.62rem!important;font-weight:600;white-space:nowrap;
 }
 .gym20-birth-picker{
   position:relative;width:100%;min-width:0;display:block;
 }
 .gym20-birth-picker #regBirthDateShamsi{
-  display:block;box-sizing:border-box;width:100%;min-width:0;height:auto;min-height:0;
-  padding:5px 34px 5px 4px!important;border-radius:var(--radius-sm);
+  display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;
+  height:calc(1em + 12px)!important;min-height:0!important;
+  padding:5px 32px 5px 4px!important;border-radius:var(--radius-sm)!important;
+  background:var(--surface-card)!important;border:1px solid var(--border)!important;color:var(--text-primary)!important;
   direction:ltr!important;text-align:center!important;
-  font-family:Vazirmatn,Tahoma,sans-serif!important;font-size:.7rem!important;
-  line-height:normal!important;letter-spacing:normal!important;
+  font:inherit!important;font-family:Vazirmatn,Tahoma,sans-serif!important;font-size:.7rem!important;
+  line-height:normal!important;letter-spacing:normal!important;outline:none!important;
   text-overflow:clip;white-space:nowrap;overflow:hidden;
 }
 .gym20-birth-open{
@@ -110,7 +113,8 @@
 .gym20-birth-foot button{font-size:9px!important;padding:0 9px!important}
 @media(max-width:720px){
   #txt_birthDateLabel{font-size:10px!important}
-  .gym20-birth-picker #regBirthDateShamsi{font-size:.7rem!important}
+  #txt_birthDateLabel{font-size:.62rem!important}
+  .gym20-birth-picker #regBirthDateShamsi{height:calc(1em + 12px)!important;font-size:.7rem!important}
   .gym20-birth-popover{width:min(270px,calc(100vw - 16px))!important;max-width:calc(100vw - 16px)!important}
 }
 </style>
