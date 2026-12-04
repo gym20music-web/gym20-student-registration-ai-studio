@@ -216,6 +216,25 @@
   text-shadow:0 1px 8px rgba(217,185,110,.18);
 }
 </style>
+
+<style id="gym20-registration-success-visibility">
+#regStatus.registration-status.success{
+  display:block!important;visibility:visible!important;opacity:1!important;
+  box-sizing:border-box;width:100%;margin:12px 0 4px;padding:15px 14px;
+  border:1px solid rgba(112,190,139,.62);border-radius:13px;
+  background:linear-gradient(145deg,rgba(34,112,72,.25),rgba(22,39,32,.96));
+  color:#d9fbe5!important;text-align:center;font-family:Vazirmatn,sans-serif;
+  font-size:.82rem;font-weight:700;line-height:2.15;white-space:pre-line;
+  box-shadow:0 8px 24px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.06);
+}
+#regStatus.registration-status.success::before{
+  content:"✓";display:flex;align-items:center;justify-content:center;
+  width:34px;height:34px;margin:0 auto 8px;border-radius:50%;
+  border:1px solid rgba(134,239,172,.55);background:rgba(34,197,94,.16);
+  color:#86efac;font:800 21px/1 Montserrat,sans-serif;
+}
+@media(max-width:600px){#regStatus.registration-status.success{font-size:.76rem;padding:13px 10px}}
+</style>
 </head>
 <body data-color-theme="stealth">
 <div class="container">
