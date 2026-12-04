@@ -287,7 +287,7 @@
     registrationForm.addEventListener('change',function(e){
       const field=e.target;
       if(!(field instanceof HTMLInputElement)||field.id!=='regBirthDateShamsi')return;
-      const match=field.value.trim().match(/^(\\d{4})\\/(\\d{2})\\/(\\d{2})$/);
+      const match=field.value.trim().match(/^(\d{4})\/(\d{2})\/(\d{2})$/);
       if(!match)return;
       const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]);
       if(year<1200||year>9999||month<1||month>12||day<1||day>31)return;
