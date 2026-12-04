@@ -307,6 +307,6 @@ const renderInitialAreaPicker=()=>{
  if(typeof renderCustomRegionDropdown==='function')renderCustomRegionDropdown();
  renderAreaPicker();
 };
-if(document.readyState==='complete')renderInitialAreaPicker();
-else window.addEventListener('load',renderInitialAreaPicker,{once:true});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',renderInitialAreaPicker,{once:true});
+else renderInitialAreaPicker();
 })();
