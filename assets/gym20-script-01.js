@@ -1465,7 +1465,7 @@ document.getElementById('autoCommitBtn').onclick=async()=>{
 
 function applyDataToUI(){
     const aT=appData.theme||'stealth';selectedThemeKey=aT;document.body.setAttribute('data-color-theme',aT);
-    safeSetText('brandTag',appData.brandTag||'آکادمی تخصصی ورزش GYM20🤸');safeSetText('bannerTitle',appData.bannerTitle||'سلام، وقتتون بخیر 🌱');safeSetText('bannerSubtitle',appData.bannerSubtitle||'شرایط برگزاری کلاس‌های ورزشی تخصصی | انتخاب سبک‌ها و محاسبه هوشمند شهریه');
+    safeSetText('brandTag',appData.brandTag||'آکادمی تخصصی ورزش GYM20🤸');safeSetText('bannerTitle','به دنیای قدرت، تمرکز و انرژی.');safeSetText('bannerSubtitle','خوش آمدید\n🌱🤸🏻‍♂️');
     const hero=document.getElementById('heroBanner');if(hero&&appData.bannerBg)hero.style.backgroundImage=`linear-gradient(135deg,rgba(0,0,0,0.65),rgba(0,0,0,0.65)),url('${appData.bannerBg}')`;
     const bO=appData.buttons||{};
     safeSetText('btn_onlinePay',bO.onlinePay||'💳 پرداخت آنلاین');safeSetText('btn_copyCard',bO.copyCard||'📋 کپی کارت');safeSetText('btn_sendReceipt',bO.sendReceipt||'📩 ارسال فیش');safeSetText('btn_submitReg',bO.submitReg||'ارسال درخواست ثبت‌نام');safeSetText('btn_musicJoin',bO.musicJoin||'عضویت 🎵');safeSetText('instaLink',bO.instaBtn||'📸 اینستاگرام');safeSetText('teleLink',bO.teleBtn||'✈️ تلگرام / ایتا');safeSetText('phoneLink',bO.phoneBtn||'📞 تماس تلفنی');
