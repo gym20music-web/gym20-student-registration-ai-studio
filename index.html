@@ -150,8 +150,35 @@
 #sportsRulesCard .sports-rules-group{padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.025)}
 #sportsRulesCard .sports-rules-group h3{margin:0 0 7px;color:var(--gold,#d6bd8b);font-size:.76rem;font-weight:800}
 #sportsRulesCard .sports-rules-group p{margin:5px 0;color:var(--text-primary);font-size:.68rem;line-height:1.9}
-#sportsRulesCard .sports-rule-check{display:flex;align-items:flex-start;gap:8px;margin:6px 0;padding:7px;border-radius:8px;background:rgba(255,255,255,.025);color:var(--text-primary);font-size:.68rem;line-height:1.9;cursor:pointer}
-#sportsRulesCard .sports-rule-check input{flex:0 0 15px;width:15px;height:15px;margin:4px 0 0;accent-color:#c8aa73;cursor:pointer}
+#sportsRulesCard .sports-rule-check{
+  position:relative;display:flex;align-items:center;gap:11px;
+  min-height:48px;margin:8px 0;padding:10px 12px;
+  border:1px solid rgba(200,170,115,.32);border-radius:11px;
+  background:linear-gradient(145deg,rgba(200,170,115,.075),rgba(255,255,255,.025));
+  color:var(--text-primary);font-size:.7rem;line-height:1.9;cursor:pointer;
+  transition:border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+#sportsRulesCard .sports-rule-check input{
+  appearance:none;-webkit-appearance:none;position:relative;flex:0 0 24px;
+  width:24px;height:24px;margin:0;border:2px solid #c8aa73;border-radius:7px;
+  background:linear-gradient(145deg,#292c30,#17191b);cursor:pointer;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.45),0 0 0 2px rgba(200,170,115,.08);
+  transition:all .18s ease;
+}
+#sportsRulesCard .sports-rule-check input::after{
+  content:"";position:absolute;left:6px;top:2px;width:7px;height:13px;
+  border:solid #17191b;border-width:0 3px 3px 0;transform:rotate(45deg) scale(0);
+  transition:transform .16s ease;
+}
+#sportsRulesCard .sports-rule-check input:checked{
+  border-color:#d9bd83;background:linear-gradient(145deg,#e4cb98,#b68d4d);
+  box-shadow:0 0 0 3px rgba(200,170,115,.15),0 3px 10px rgba(0,0,0,.22);
+}
+#sportsRulesCard .sports-rule-check input:checked::after{transform:rotate(45deg) scale(1)}
+#sportsRulesCard .sports-rule-check:has(input:checked){
+  border-color:rgba(200,170,115,.75);background:linear-gradient(145deg,rgba(200,170,115,.16),rgba(255,255,255,.035));
+}
+#sportsRulesCard .sports-rule-check input:focus-visible{outline:2px solid #e6d0a6;outline-offset:3px}
 #rulesConfirmBtn{width:100%;margin-top:10px}
 #rulesConfirmBtn:disabled{opacity:.42;filter:grayscale(.45);cursor:not-allowed}
 #rulesConfirmBtn:not(:disabled){opacity:1;cursor:pointer}
