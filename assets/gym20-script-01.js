@@ -467,7 +467,19 @@ function calculatePrice(){
     const regionClassPricing=appData.regionClassPricing&&appData.regionClassPricing[currentRegionId];
     const areaId=String(window.gym20SelectedAreaInfo&&window.gym20SelectedAreaInfo.id||'');
     const specialAreas=['tehran_2','tehran_3','tehran_4','tehran_5','tehran_6','tehran_7','tehran_8','tehran_9','tehran_10','tehran_11','tehran_12','tehran_13','tehran_14','tehran_15','tehran_16','tehran_17','tehran_18','tehran_19','tehran_20','tehran_21','tehran_22','andisheh_1','andisheh_2','andisheh_3','andisheh_4','andisheh_5','andisheh_6'];
-    if(currentClassMode==='in_person'&&areaId==='tehran_3'){
+    if(currentClassMode==='online'){
+        const onlineBaseByType={
+            normal:{"8":2000000,"10":2500000,"12":2800000},
+            semi:{"8":2500000,"10":3000000,"12":3200000},
+            private:{"8":3000000,"10":3800000,"12":4000000}
+        };
+        const onlineBase=onlineBaseByType[currentClassType]&&onlineBaseByType[currentClassType][currentSessions];
+        if(onlineBase){
+            const styleCount=Math.max(1,selectedStyles.length);
+            const styleAddon=styleCount>=2?500000+(styleCount-2)*100000:0;
+            sub=onlineBase+styleAddon;
+        }
+    }else if(currentClassMode==='in_person'&&areaId==='tehran_3'){
         const region1Pricing=appData.regionClassPricing&&appData.regionClassPricing.reg_north;
         const region1TypePricing=region1Pricing||{};
         const typePricing=region1TypePricing[currentClassType]||{};
