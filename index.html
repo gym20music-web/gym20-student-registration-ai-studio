@@ -42,7 +42,15 @@
 .gym20-birth-popover[hidden]{display:none}
 .gym20-birth-head{display:grid;grid-template-columns:30px 1fr 1fr 30px;gap:5px;align-items:center;margin-bottom:10px}
 .gym20-birth-head button,.gym20-birth-foot button{height:30px;border:1px solid rgba(202,174,120,.3);border-radius:8px;background:#303338;color:#e3c995;font-size:18px}
-.gym20-birth-head select{min-width:0;width:100%;height:30px;border:1px solid #49433a;border-radius:8px;background:#202226;color:#f1e7d4;padding:0 5px;font:12px Vazirmatn,sans-serif}
+.gym20-birth-select-wrap{position:relative;min-width:0;width:100%}
+.gym20-birth-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;width:100%;height:30px;border:1px solid #49433a;border-radius:8px;background:linear-gradient(145deg,#292c30,#1b1d20);color:#f1e7d4;padding:0 7px;font:12px Vazirmatn,sans-serif;cursor:pointer}
+.gym20-birth-select-trigger:focus-visible{outline:1px solid #c8aa73;outline-offset:2px}
+.gym20-birth-select-arrow{color:#c8aa73;font-size:10px;flex:none}
+.gym20-birth-select-menu{position:absolute;z-index:10060;top:calc(100% + 5px);right:0;left:0;max-height:210px;overflow-y:auto;overscroll-behavior:contain;padding:4px;border:1px solid rgba(202,174,120,.38);border-radius:10px;background:linear-gradient(155deg,#292c30,#17191b);box-shadow:0 10px 24px rgba(0,0,0,.55);scrollbar-width:thin;scrollbar-color:#806b49 #202226}
+.gym20-birth-select-menu[hidden]{display:none}
+.gym20-birth-select-option{display:block;width:100%;min-height:29px;padding:4px 8px;border:1px solid transparent;border-radius:7px;background:transparent;color:#e8e0d2;text-align:right;font:11px Vazirmatn,sans-serif;cursor:pointer}
+.gym20-birth-select-option:hover,.gym20-birth-select-option[aria-selected="true"]{border-color:rgba(200,170,115,.48);background:rgba(200,170,115,.17);color:#f2d9a8}
+.gym20-birth-select-option:focus-visible{outline:1px solid #c8aa73;outline-offset:-1px}
 .gym20-birth-weekdays,.gym20-birth-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
 .gym20-birth-weekdays{margin-bottom:5px;color:#c9b181;font-size:11px;font-weight:700}
 .gym20-birth-days button{height:32px;border:1px solid transparent;border-radius:8px;background:rgba(255,255,255,.045);color:#eee;font:12px Vazirmatn,sans-serif}
@@ -131,8 +139,14 @@
                                 <div class="gym20-birth-popover" id="gym20BirthPopover" role="dialog" aria-label="انتخاب تاریخ تولد" hidden>
                                     <div class="gym20-birth-head">
                                         <button type="button" id="gym20BirthPrev" aria-label="ماه قبل">‹</button>
-                                        <select id="gym20BirthMonth" aria-label="ماه تولد"></select>
-                                        <select id="gym20BirthYear" aria-label="سال تولد"></select>
+                                        <div class="gym20-birth-select-wrap" id="gym20BirthMonthWrap">
+                                            <button type="button" class="gym20-birth-select-trigger" id="gym20BirthMonth" aria-label="ماه تولد" aria-haspopup="listbox" aria-expanded="false"><span>فروردین</span><span class="gym20-birth-select-arrow">▾</span></button>
+                                            <div class="gym20-birth-select-menu" id="gym20BirthMonthMenu" role="listbox" aria-label="ماه تولد" hidden></div>
+                                        </div>
+                                        <div class="gym20-birth-select-wrap" id="gym20BirthYearWrap">
+                                            <button type="button" class="gym20-birth-select-trigger" id="gym20BirthYear" aria-label="سال تولد" aria-haspopup="listbox" aria-expanded="false"><span>سال</span><span class="gym20-birth-select-arrow">▾</span></button>
+                                            <div class="gym20-birth-select-menu" id="gym20BirthYearMenu" role="listbox" aria-label="سال تولد" hidden></div>
+                                        </div>
                                         <button type="button" id="gym20BirthNext" aria-label="ماه بعد">›</button>
                                     </div>
                                     <div class="gym20-birth-weekdays"><span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span></div>
@@ -688,7 +702,7 @@
 <script defer src="/assets/gym20-guided-flow.js?v=20261204-class-mode-v36"></script>
 <script defer src="/assets/gym20-admin-tab-sort.js?v=20261119-3"></script>
 <script defer src="/supabase-auth.js?v=gym20-fast-js-20261120-v1"></script>
-<script defer src="/assets/gym20-script-01.js?v=20261204-jalali-birth-calendar-v59"></script>
+<script defer src="/assets/gym20-script-01.js?v=20261204-jalali-birth-calendar-v60"></script>
 <script defer src="/assets/gym20-region-pricing-map.js?v=20261204-area-tariffs-v4"></script>
 <script defer src="/assets/gym20-script-02.js?v=gym20-fast-js-20261120-v1"></script>
 <script defer src="/assets/gym20-script-03.js?v=gym20-fast-js-20261120-v1"></script>
