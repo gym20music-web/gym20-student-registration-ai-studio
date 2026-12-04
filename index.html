@@ -196,6 +196,17 @@
 @keyframes g20-odometer-roll{from{transform:translateY(0)}to{transform:translateY(var(--g20-roll-distance))}}
 @media(prefers-reduced-motion:reduce){#finalPrice .g20-speed-counter-roller{animation:none!important;transform:translateY(var(--g20-roll-distance))!important;will-change:auto}}
 </style>
+<style id="gym20-welcome-center-fix">
+#heroBanner { text-align:center !important; }
+#heroBanner .hero-title,
+#heroBanner .hero-subtitle {
+  display:block;
+  width:100%;
+  text-align:center !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+}
+</style>
 </head>
 <body data-color-theme="stealth">
 <div class="container">
