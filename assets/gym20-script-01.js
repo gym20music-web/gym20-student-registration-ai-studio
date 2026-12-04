@@ -56,17 +56,16 @@ function setAnimatedTuitionPrice(value){
     windowEl.className='g20-speed-counter-window';
     const roller=document.createElement('span');
     roller.className='g20-speed-counter-roller';
-    for(let n=0;n<20;n++){
+    for(let n=0;n<=plan.steps;n++){
      const cell=document.createElement('span');
      cell.className='g20-speed-counter-digit';
-     cell.textContent='۰۱۲۳۴۵۶۷۸۹'[n%10];
+     cell.textContent='۰۱۲۳۴۵۶۷۸۹'[(plan.start+n)%10];
      roller.appendChild(cell);
     }
     roller.style.setProperty('--g20-roll-steps',String(plan.steps));
-    roller.style.setProperty('--g20-roll-start',String(plan.start));
     roller.style.setProperty('--g20-roll-duration',plan.duration+'ms');
     roller.style.setProperty('--g20-roll-delay',delays[digitIndex]+'ms');
-    roller.style.setProperty('--g20-roll-distance',(-(plan.start+plan.steps)*1.16)+'em');
+    roller.style.setProperty('--g20-roll-distance',(-plan.steps*1.16)+'em');
     windowEl.appendChild(roller);
     amountEl.appendChild(windowEl);
    }
