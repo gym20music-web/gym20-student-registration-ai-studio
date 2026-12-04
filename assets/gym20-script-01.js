@@ -603,7 +603,7 @@ function calculatePrice(){
         sub=Math.round(sub*cf*modeFactor*sf);
     }
     let tot=Math.round(sub);safeSetText('finalPrice',formatTomanPersian(tot));
-    const cN={normal:'عمومی',semi:'نیمه‌خصوصی',private:'خصوصی',vip:'VIP 👑'}, aN={adult:'بزرگسال',kids:'کودک'}, modeName=currentClassMode==='online'?'آنلاین':'حضوری', rp=act?(act.name.split('(')[0].trim()+' | '):(window.gym20SelectedAreaInfo&&window.gym20SelectedAreaInfo.name?window.gym20SelectedAreaInfo.name+' | ':'');
+    const cN={normal:'عمومی',semi:'نیمه‌خصوصی',private:'خصوصی',vip:'VIP 👑'}, aN={adult:'بزرگسال',kids:'کودک'}, modeName=currentClassMode==='online'?'آنلاین':'حضوری', rp=(window.gym20SelectedAreaInfo&&window.gym20SelectedAreaInfo.name)?(window.gym20SelectedAreaInfo.name+' | '):(act?(act.name.split('(')[0].trim()+' | '):'');
     safeSetText('priceBreakdown',`${rp}${selectedStyles.length} سبک (${modeName}${currentClassMode==='online'?'':' - '+aN[currentAge]} - ${cN[currentClassType]||currentClassType} - ${currentSessions} جلسه)`);
     updateDynamicRules();
 }
