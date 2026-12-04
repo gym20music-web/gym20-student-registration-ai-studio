@@ -17,16 +17,26 @@ function setAnimatedTuitionPrice(value){
  const amount=hasCurrency?text.slice(0,-'تومان'.length).trimEnd():text;
  const currency=hasCurrency?'تومان':'';
  const digits=(amount.match(/[۰-۹]/g)||[]);
- const stepDuration=72;
- const stepsByDigit=digits.map(d=>{
-  const n='۰۱۲۳۴۵۶۷۸۹'.indexOf(d);
-  return n===0?10:n;
+ const previous=el.dataset.g20AmountDigits||'';
+ const previousDigits=previous.match(/[۰-۹]/g)||[];
+ const fastStep=48;
+ const slowStep=112;
+ const gap=58;
+ const plans=digits.map((digit,index)=>{
+  const target='۰۱۲۳۴۵۶۷۸۹'.indexOf(digit);
+  const isLeading=index===0;
+  const changed=previousDigits.length>0&&previousDigits[index]!==digit;
+  const animate=target===0||changed||(!previousDigits.length&&!isLeading&&target>0);
+  if(!animate)return {animate:false,target,steps:0,duration:0};
+  const steps=target===0?10:target;
+  const stepDuration=target===0?fastStep:slowStep;
+  return {animate:true,target,steps,duration:steps*stepDuration,stepDuration};
  });
- const delayByDigit=[];
- let accumulatedDelay=0;
+ const delays=new Array(digits.length).fill(0);
+ let elapsed=0;
  for(let i=digits.length-1;i>=0;i--){
-  delayByDigit[i]=accumulatedDelay;
-  accumulatedDelay+=stepsByDigit[i]*stepDuration+65;
+  delays[i]=elapsed;
+  if(plans[i].animate)elapsed+=plans[i].duration+gap;
  }
  const fragment=document.createDocumentFragment();
  const amountEl=document.createElement('span');
@@ -35,28 +45,33 @@ function setAnimatedTuitionPrice(value){
  let digitIndex=0;
  for(const char of amount){
   if(/[۰-۹]/.test(char)){
-   const windowEl=document.createElement('span');
-   windowEl.className='g20-speed-counter-window';
-   const target='۰۱۲۳۴۵۶۷۸۹'.indexOf(char);
-   const steps=stepsByDigit[digitIndex];
-   const roller=document.createElement('span');
-   roller.className='g20-speed-counter-roller';
-   for(let n=0;n<=9;n++){
-    const cell=document.createElement('span');
-    cell.className='g20-speed-counter-digit';
-    cell.textContent='۰۱۲۳۴۵۶۷۸۹'[n];
-    roller.appendChild(cell);
+   const plan=plans[digitIndex];
+   if(!plan.animate){
+    amountEl.appendChild(document.createTextNode(char));
+   }else{
+    const windowEl=document.createElement('span');
+    windowEl.className='g20-speed-counter-window';
+    const roller=document.createElement('span');
+    roller.className='g20-speed-counter-roller';
+    for(let n=0;n<=9;n++){
+     const cell=document.createElement('span');
+     cell.className='g20-speed-counter-digit';
+     cell.textContent='۰۱۲۳۴۵۶۷۸۹'[n];
+     roller.appendChild(cell);
+    }
+    if(plan.target===0){
+     const zeroLoop=document.createElement('span');
+     zeroLoop.className='g20-speed-counter-digit';
+     zeroLoop.textContent='۰';
+     roller.appendChild(zeroLoop);
+    }
+    roller.style.setProperty('--g20-roll-steps',String(plan.steps));
+    roller.style.setProperty('--g20-roll-duration',plan.duration+'ms');
+    roller.style.setProperty('--g20-roll-delay',delays[digitIndex]+'ms');
+    roller.style.setProperty('--g20-roll-distance',(-plan.steps*1.16)+'em');
+    windowEl.appendChild(roller);
+    amountEl.appendChild(windowEl);
    }
-   const zeroLoop=document.createElement('span');
-   zeroLoop.className='g20-speed-counter-digit';
-   zeroLoop.textContent='۰';
-   roller.appendChild(zeroLoop);
-   roller.style.setProperty('--g20-roll-steps',String(steps));
-   roller.style.setProperty('--g20-roll-duration',(steps*stepDuration)+'ms');
-   roller.style.setProperty('--g20-roll-delay',delayByDigit[digitIndex]+'ms');
-   roller.style.setProperty('--g20-roll-distance',(-steps*1.16)+'em');
-   windowEl.appendChild(roller);
-   amountEl.appendChild(windowEl);
    digitIndex++;
   }else{
    amountEl.appendChild(document.createTextNode(char));
@@ -73,6 +88,7 @@ function setAnimatedTuitionPrice(value){
  }
  el.replaceChildren(fragment);
  el.dataset.g20Amount=amount;
+ el.dataset.g20AmountDigits=digits.join('');
 }
 function safeSetValue(id, val){const el=document.getElementById(id);if(el&&val!==undefined&&val!==null)el.value=val;}
 
