@@ -303,5 +303,10 @@ if(typeof onActiveRegionFieldInput==='function'){
  const oldOnActiveRegionFieldInput=onActiveRegionFieldInput;
  onActiveRegionFieldInput=function(){oldOnActiveRegionFieldInput();renderAdminAreaAssignments();};
 }
-if(typeof renderCustomRegionDropdown==='function')renderCustomRegionDropdown();
+const renderInitialAreaPicker=()=>{
+ if(typeof renderCustomRegionDropdown==='function')renderCustomRegionDropdown();
+ renderAreaPicker();
+};
+if(document.readyState==='complete')renderInitialAreaPicker();
+else window.addEventListener('load',renderInitialAreaPicker,{once:true});
 })();
