@@ -2804,3 +2804,78 @@ html:not([data-theme="light"]) #adminModal .admin-workspace .sub-tab-btn.active{
   background-color:#191c23!important;border-color:rgba(148,163,184,.20)!important;color:#f8fafc!important;
 }
 /* Semantic states intentionally remain green/red/yellow/blue. */
+
+
+/* GYM20 REGION PICKER — fixed map-only selection outside the legacy drawer. */
+#regionSelectionCard{display:none!important}
+#gym20AreaPickerHost{
+  display:block!important;
+  width:100%!important;
+  margin:0 0 12px!important;
+  padding:0!important;
+  overflow:visible!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#gym20AreaPickerHost .gym20-area-picker{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:8px!important;
+  width:100%!important;
+  padding:0!important;
+  margin:0!important;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#gym20AreaPickerHost .gym20-area-head{order:0;margin:0!important}
+#gym20AreaPickerHost .gym20-area-map-side{
+  order:1;
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+}
+#gym20AreaPickerHost .gym20-area-viewport{
+  width:100%!important;
+  min-height:0!important;
+  height:auto!important;
+  aspect-ratio:920 / 600!important;
+  padding:6px!important;
+  overflow:hidden!important;
+  box-sizing:border-box!important;
+}
+#gym20AreaPickerHost .gym20-area-map{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  max-height:100%!important;
+  height:auto!important;
+}
+#gym20AreaPickerHost .gym20-area-search{
+  order:2;
+  display:block!important;
+  width:100%!important;
+  height:36px!important;
+  min-height:36px!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+}
+#gym20AreaPickerHost .gym20-area-status{order:3;margin:0!important}
+#gym20AreaPickerHost .gym20-area-layout,
+#gym20AreaPickerHost .gym20-area-side,
+#gym20AreaPickerHost .gym20-area-list,
+#gym20AreaPickerHost .gym20-area-zones{display:none!important}
+#customRegionMenu,#customRegionMenu.open{
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+@media(max-width:720px){
+  #gym20AreaPickerHost{margin:0 0 10px!important}
+  #gym20AreaPickerHost .gym20-area-viewport{
+    aspect-ratio:920 / 600!important;
+    min-height:0!important;
+    padding:4px!important;
+  }
+}
