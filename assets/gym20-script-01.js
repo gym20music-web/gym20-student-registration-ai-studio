@@ -24,14 +24,16 @@ function setAnimatedTuitionPrice(value){
  const slowStep=85;
  const plans=digits.map((digit,index)=>{
   const target='۰۱۲۳۴۵۶۷۸۹'.indexOf(digit);
+  const previousValue=previousDigits[index]?'۰۱۲۳۴۵۶۷۸۹'.indexOf(previousDigits[index]):0;
   const changed=previousDigits.length>0&&previousDigits[index]!==digit;
-  // Initial display: every digit starts at zero and participates.
-  // Later updates: unchanged digits (especially the settled leading 3) stay still.
-  const animate=isInitial||target===0||changed;
-  if(!animate)return {animate:false,target,steps:0,duration:0,stepDuration:0};
-  const steps=target===0?10:target;
+  // First amount: all digits roll up from zero. Later, only the changed
+  // digit advances by its actual increment; zeroes to its right make a full loop.
+  const animate=isInitial||changed||(!changed&&target===0&&index>0);
+  if(!animate)return {animate:false,target,start:target,steps:0,duration:0,stepDuration:0};
+  const start=isInitial?0:previousValue;
+  const steps=isInitial?(target===0?10:target):(changed?(target-previousValue+10)%10:10);
   const stepDuration=target===0?fastStep:slowStep;
-  return {animate:true,target,steps,duration:steps*stepDuration,stepDuration};
+  return {animate:true,target,start,steps,duration:steps*stepDuration,stepDuration};
  });
  // Cascade right-to-left: the next digit starts when its right neighbor reaches 5.
  const delays=new Array(digits.length).fill(0);
@@ -54,22 +56,17 @@ function setAnimatedTuitionPrice(value){
     windowEl.className='g20-speed-counter-window';
     const roller=document.createElement('span');
     roller.className='g20-speed-counter-roller';
-    for(let n=0;n<=9;n++){
+    for(let n=0;n<20;n++){
      const cell=document.createElement('span');
      cell.className='g20-speed-counter-digit';
-     cell.textContent='۰۱۲۳۴۵۶۷۸۹'[n];
+     cell.textContent='۰۱۲۳۴۵۶۷۸۹'[n%10];
      roller.appendChild(cell);
     }
-    if(plan.target===0){
-     const zeroLoop=document.createElement('span');
-     zeroLoop.className='g20-speed-counter-digit';
-     zeroLoop.textContent='۰';
-     roller.appendChild(zeroLoop);
-    }
     roller.style.setProperty('--g20-roll-steps',String(plan.steps));
+    roller.style.setProperty('--g20-roll-start',String(plan.start));
     roller.style.setProperty('--g20-roll-duration',plan.duration+'ms');
     roller.style.setProperty('--g20-roll-delay',delays[digitIndex]+'ms');
-    roller.style.setProperty('--g20-roll-distance',(-plan.steps*1.16)+'em');
+    roller.style.setProperty('--g20-roll-distance',(-(plan.start+plan.steps)*1.16)+'em');
     windowEl.appendChild(roller);
     amountEl.appendChild(windowEl);
    }
