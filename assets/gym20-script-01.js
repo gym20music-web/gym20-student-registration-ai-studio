@@ -9,6 +9,30 @@ function safeSetText(id, val){
  const el=document.getElementById(id);if(!el||val===undefined||val===null)return;
  el.innerText=val;
 }
+function setAnimatedTuitionPrice(value){
+ const el=document.getElementById('finalPrice');
+ if(!el)return;
+ const text=String(value??'');
+ const fragment=document.createDocumentFragment();
+ let digitIndex=0;
+ for(const char of text){
+  if(/[۰-۹]/.test(char)){
+   const digit=document.createElement('span');
+   digit.className='g20-speed-counter-digit';
+   digit.textContent=char;
+   const duration=360+((digitIndex*73+char.charCodeAt(0))%260);
+   const delay=digitIndex*18;
+   digit.style.animationDuration=duration+'ms';
+   digit.style.animationDelay=delay+'ms';
+   digit.style.setProperty('--g20-speed-shift',(digitIndex%2===0?'':'-')+(7+(digitIndex%4)*2)+'px');
+   fragment.appendChild(digit);
+   digitIndex++;
+  }else{
+   fragment.appendChild(document.createTextNode(char));
+  }
+ }
+ el.replaceChildren(fragment);
+}
 function safeSetValue(id, val){const el=document.getElementById(id);if(el&&val!==undefined&&val!==null)el.value=val;}
 
 function toEnglishDigits(s){return (s||'').toString().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));}
@@ -602,7 +626,7 @@ function calculatePrice(){
         let sf=(appData.sessionRates&&appData.sessionRates[currentSessions])||1.0;
         sub=Math.round(sub*cf*modeFactor*sf);
     }
-    let tot=Math.round(sub);safeSetText('finalPrice',formatTomanPersian(tot));
+    let tot=Math.round(sub);setAnimatedTuitionPrice(formatTomanPersian(tot));
     const cN={normal:'عمومی',semi:'نیمه‌خصوصی',private:'خصوصی',vip:'VIP 👑'}, aN={adult:'بزرگسال',kids:'کودک'}, modeName=currentClassMode==='online'?'آنلاین':'حضوری', rp=(window.gym20SelectedAreaInfo&&window.gym20SelectedAreaInfo.name)?(window.gym20SelectedAreaInfo.name+' | '):(act?(act.name.split('(')[0].trim()+' | '):'');
     safeSetText('priceBreakdown',`${rp}${selectedStyles.length} سبک (${modeName}${currentClassMode==='online'?'':' - '+aN[currentAge]} - ${cN[currentClassType]||currentClassType} - ${currentSessions} جلسه)`);
     updateDynamicRules();
