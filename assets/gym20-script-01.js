@@ -633,9 +633,10 @@ setupPills('sessionsCount',v=>{currentSessions=v;calculatePrice();});
 document.querySelectorAll('.accordion-header').forEach(h=>{h.onclick=()=>h.parentElement.classList.toggle('open');});
 const policyChecks=Array.from(document.querySelectorAll('#sportsRulesCard .policy-check'));
 const rulesConfirmBtn=document.getElementById('rulesConfirmBtn');
+const rulesConfirmError=document.getElementById('rulesConfirmError');
 function updatePolicyConfirmation(){
     const allChecked=policyChecks.length>0&&policyChecks.every(input=>input.checked);
-    if(rulesConfirmBtn)rulesConfirmBtn.disabled=!allChecked;
+    if(allChecked&&rulesConfirmError){rulesConfirmError.hidden=true;rulesConfirmError.textContent='';}
     if(!allChecked&&acceptRulesEl.checked){
         acceptRulesEl.checked=false;
         acceptRulesEl.dispatchEvent(new Event('change',{bubbles:true}));
@@ -643,7 +644,17 @@ function updatePolicyConfirmation(){
 }
 policyChecks.forEach(input=>input.addEventListener('change',updatePolicyConfirmation));
 rulesConfirmBtn?.addEventListener('click',()=>{
-    if(rulesConfirmBtn.disabled)return;
+    const allChecked=policyChecks.length>0&&policyChecks.every(input=>input.checked);
+    if(!allChecked){
+        if(rulesConfirmError){
+            rulesConfirmError.textContent='لطفاً ابتدا تمام موارد بالا را تیک بزنید.';
+            rulesConfirmError.hidden=false;
+        }
+        const firstUnchecked=policyChecks.find(input=>!input.checked);
+        firstUnchecked?.focus();
+        return;
+    }
+    if(rulesConfirmError){rulesConfirmError.hidden=true;rulesConfirmError.textContent='';}
     acceptRulesEl.checked=true;
     acceptRulesEl.dispatchEvent(new Event('change',{bubbles:true}));
 });
