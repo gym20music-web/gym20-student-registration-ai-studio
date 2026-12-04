@@ -631,7 +631,30 @@ setupPills('classType',v=>{currentClassType=v;classTypeWasChosen=true;updateClas
 setupPills('sessionsCount',v=>{currentSessions=v;calculatePrice();});
 
 document.querySelectorAll('.accordion-header').forEach(h=>{h.onclick=()=>h.parentElement.classList.toggle('open');});
-acceptRulesEl.onchange=e=>{paymentSectionEl.style.display=e.target.checked?'block':'none';if(!e.target.checked)document.getElementById('regPaymentConfirmed').checked=false;updateRegistrationSubmitState();if(e.target.checked)paymentSectionEl.scrollIntoView({behavior:'smooth'});};
+const policyChecks=Array.from(document.querySelectorAll('#sportsRulesCard .policy-check'));
+const rulesConfirmBtn=document.getElementById('rulesConfirmBtn');
+function updatePolicyConfirmation(){
+    const allChecked=policyChecks.length>0&&policyChecks.every(input=>input.checked);
+    if(rulesConfirmBtn)rulesConfirmBtn.disabled=!allChecked;
+    if(!allChecked&&acceptRulesEl.checked){
+        acceptRulesEl.checked=false;
+        acceptRulesEl.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+}
+policyChecks.forEach(input=>input.addEventListener('change',updatePolicyConfirmation));
+rulesConfirmBtn?.addEventListener('click',()=>{
+    if(rulesConfirmBtn.disabled)return;
+    acceptRulesEl.checked=true;
+    acceptRulesEl.dispatchEvent(new Event('change',{bubbles:true}));
+});
+document.getElementById('publicRegistrationForm')?.addEventListener('reset',()=>setTimeout(updatePolicyConfirmation,0));
+acceptRulesEl.onchange=e=>{
+    paymentSectionEl.style.display=e.target.checked?'block':'none';
+    if(!e.target.checked)document.getElementById('regPaymentConfirmed').checked=false;
+    updateRegistrationSubmitState();
+    if(e.target.checked)paymentSectionEl.scrollIntoView({behavior:'smooth'});
+};
+updatePolicyConfirmation();
 
 if(toastEl){
     const hideCardCopyToast=()=>{
@@ -1362,7 +1385,7 @@ function applyDataToUI(){
     safeSetText('txt_regionSection',cleanLegacy(tO.regionSection)||'📍 انتخاب منطقه در تهران');safeSetText('txt_regionIntro',cleanLegacy(tO.regionIntro)||'لطفاً ابتدا منطقه مورد نظر خود را در تهران انتخاب کنید:');
     safeSetText('txt_stylesSection',tO.stylesSection||'🥋 ۱. نوع کلاس، سبک‌ها و جلسات');safeSetText('txt_classTypeLabel',tO.classTypeLabel||'نوع برگزاری کلاس:');safeSetText('txt_sessionCountLabel',tO.sessionCountLabel||'تعداد جلسات هر ترم:');safeSetText('txt_stylesChoiceLabel',tO.stylesChoiceLabel||'سبک‌های مجاز این کلاس:');safeSetText('txt_tuitionLabel',tO.tuitionLabel||'شهریه نهایی ترم:');
     safeSetText('txt_regTitle',tO.regTitle||'📝 فرم ثبت‌نام هنرجو');safeSetText('txt_fullNameLabel',tO.fullNameLabel||'نام و نام خانوادگی *');safeSetText('txt_phoneLabel',tO.phoneLabel||'شماره موبایل *');safeSetText('txt_birthDateLabel','تولد شمسی');safeSetText('txt_notesLabel',tO.notesLabel||'توضیحات (اختیاری)');
-    safeSetText('txt_rulesSection',tO.rulesSection||'📌 ۲. شرایط برگزاری و قوانین دوره');safeSetText('txt_classRulesLabel',tO.classRulesLabel||'شرایط نوع کلاس:');safeSetText('txt_sessionRulesLabel',tO.sessionRulesLabel||'شرایط تعداد جلسات ترم:');safeSetText('txt_generalRulesTitle',tO.generalRulesTitle||'قوانین عمومی و انضباطی آکادمی');safeSetText('txt_rulesAgreement',tO.rulesAgreement||'قوانین و شرایط کلاس را با دقت مطالعه کردم و می‌پذیرم.');
+    safeSetText('txt_rulesSection','قوانین و مقررات کلاس‌های ورزشی');safeSetText('txt_classRulesLabel',tO.classRulesLabel||'شرایط نوع کلاس:');safeSetText('txt_sessionRulesLabel',tO.sessionRulesLabel||'شرایط تعداد جلسات ترم:');safeSetText('txt_generalRulesTitle',tO.generalRulesTitle||'قوانین عمومی و انضباطی آکادمی');safeSetText('txt_rulesAgreement',tO.rulesAgreement||'قوانین و شرایط کلاس را با دقت مطالعه کردم و می‌پذیرم.');
     safeSetText('txt_bankInfoTitle',tO.bankInfoTitle||'اطلاعات واریز شهریه');safeSetText('txt_paymentConfirmed',tO.paymentConfirmed||'پرداخت شهریه را انجام داده‌ام و تأیید می‌کنم.');safeSetText('txt_contactsSection',tO.contactsSection||'💬 ۳. راه‌های ارتباطی با مربی');
     const cO=appData.card||{};safeSetText('cardNumberText',cO.number||'');safeSetText('cardOwnerText',cO.owner||'');
     const gw=document.getElementById('onlineGatewayBtn');if(gw){if(cO.gatewayLink&&cO.gatewayLink.length>5){gw.href=cO.gatewayLink;gw.style.display='flex';}else gw.style.display='none';}
@@ -1745,7 +1768,7 @@ registrationForm.addEventListener('submit',async e=>{
             const serverMessage = typeof resData === 'string' ? resData : (resData?.message || resData?.hint || '');
             throw new Error(serverMessage || 'ثبت درخواست در پایگاه داده ناموفق بود.');
         }
-        registrationForm.reset();acceptRulesEl.checked=false;paymentConfirmedEl.checked=false;paymentSectionEl.style.display='none';updateRegistrationSubmitState();setRegistrationStatus('ثبت‌نام با موفقیت انجام شد.','success');
+        registrationForm.reset();acceptRulesEl.checked=false;paymentConfirmedEl.checked=false;paymentSectionEl.style.display='none';updatePolicyConfirmation();updateRegistrationSubmitState();setRegistrationStatus('ثبت‌نام با موفقیت انجام شد.','success');
         
         // ارسال گزارش ثبت‌نام به تلگرام (کانال، مدیر و همکاران)
         const cNMap = { normal: 'عمومی', semi: 'نیمه‌خصوصی', private: 'خصوصی', vip: 'VIP 👑', online: 'آنلاین 🌐' };
