@@ -151,32 +151,32 @@
 #sportsRulesCard .sports-rules-group h3{margin:0 0 7px;color:var(--gold,#d6bd8b);font-size:.76rem;font-weight:800}
 #sportsRulesCard .sports-rules-group p{margin:5px 0;color:var(--text-primary);font-size:.68rem;line-height:1.9}
 #sportsRulesCard .sports-rule-check{
-  position:relative;display:flex;align-items:center;gap:11px;
-  min-height:48px;margin:8px 0;padding:10px 12px;
-  border:1px solid rgba(200,170,115,.32);border-radius:11px;
-  background:linear-gradient(145deg,rgba(200,170,115,.075),rgba(255,255,255,.025));
-  color:var(--text-primary);font-size:.7rem;line-height:1.9;cursor:pointer;
+  position:relative;display:flex;align-items:center;gap:8px;
+  min-height:36px;margin:5px 0;padding:6px 8px;
+  border:1px solid rgba(200,170,115,.22);border-radius:8px;
+  background:linear-gradient(145deg,rgba(200,170,115,.045),rgba(255,255,255,.018));
+  color:var(--text-primary);font-size:.7rem;line-height:1.8;cursor:pointer;
   transition:border-color .18s ease,background .18s ease,box-shadow .18s ease;
 }
 #sportsRulesCard .sports-rule-check input{
-  appearance:none;-webkit-appearance:none;position:relative;flex:0 0 24px;
-  width:24px;height:24px;margin:0;border:2px solid #c8aa73;border-radius:7px;
+  appearance:none;-webkit-appearance:none;position:relative;flex:0 0 18px;
+  width:18px;height:18px;margin:0;border:1.5px solid #b99b68;border-radius:5px;
   background:linear-gradient(145deg,#292c30,#17191b);cursor:pointer;
-  box-shadow:inset 0 1px 3px rgba(0,0,0,.45),0 0 0 2px rgba(200,170,115,.08);
+  box-shadow:0 1px 4px rgba(0,0,0,.28),inset 0 1px 2px rgba(0,0,0,.35);
   transition:all .18s ease;
 }
 #sportsRulesCard .sports-rule-check input::after{
-  content:"";position:absolute;left:6px;top:2px;width:7px;height:13px;
-  border:solid #17191b;border-width:0 3px 3px 0;transform:rotate(45deg) scale(0);
+  content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;
+  border:solid #17191b;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);
   transition:transform .16s ease;
 }
 #sportsRulesCard .sports-rule-check input:checked{
   border-color:#d9bd83;background:linear-gradient(145deg,#e4cb98,#b68d4d);
-  box-shadow:0 0 0 3px rgba(200,170,115,.15),0 3px 10px rgba(0,0,0,.22);
+  box-shadow:0 1px 5px rgba(200,170,115,.2),0 2px 5px rgba(0,0,0,.2);
 }
 #sportsRulesCard .sports-rule-check input:checked::after{transform:rotate(45deg) scale(1)}
 #sportsRulesCard .sports-rule-check:has(input:checked){
-  border-color:rgba(200,170,115,.75);background:linear-gradient(145deg,rgba(200,170,115,.16),rgba(255,255,255,.035));
+  border-color:rgba(200,170,115,.55);background:linear-gradient(145deg,rgba(200,170,115,.10),rgba(255,255,255,.025));box-shadow:0 2px 7px rgba(0,0,0,.16);
 }
 #sportsRulesCard .sports-rule-check input:focus-visible{outline:2px solid #e6d0a6;outline-offset:3px}
 #rulesConfirmBtn{width:100%;margin-top:10px}
