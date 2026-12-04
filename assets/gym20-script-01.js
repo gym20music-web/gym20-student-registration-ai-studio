@@ -24,12 +24,20 @@ function setAnimatedTuitionPrice(value){
  const digitCount=(amount.match(/[۰-۹]/g)||[]).length;
  for(const char of amount){
   if(/[۰-۹]/.test(char)){
+   const windowEl=document.createElement('span');
+   windowEl.className='g20-speed-counter-window';
    const digit=document.createElement('span');
    digit.className='g20-speed-counter-digit';
    digit.textContent=char;
-   digit.style.animationDelay=((digitCount-digitIndex-1)*48)+'ms';
-   digit.style.setProperty('--g20-speed-counter-order',digitIndex);
-   amountEl.appendChild(digit);
+   const seed=(digitIndex*89+char.charCodeAt(0)*17)%420;
+   const duration=470+seed;
+   const distance=10+(digitIndex%4)*5;
+   digit.style.animationDuration=duration+'ms';
+   digit.style.animationDelay=((digitCount-digitIndex-1)*24)+'ms';
+   digit.style.setProperty('--g20-speed-distance',distance+'px');
+   digit.style.setProperty('--g20-speed-direction',digitIndex%2===0?'1':'-1');
+   windowEl.appendChild(digit);
+   amountEl.appendChild(windowEl);
    digitIndex++;
   }else{
    amountEl.appendChild(document.createTextNode(char));
