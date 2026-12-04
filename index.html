@@ -75,9 +75,9 @@
   display:flex!important;align-items:center!important;gap:5px!important;
   min-height:18px;line-height:1.5!important;white-space:nowrap;
 }
-.gym20-birth-label-icon{
-  display:inline-flex;align-items:center;justify-content:center;flex:none;
-  width:15px;height:15px;border-radius:4px;
+#txt_birthDateLabel::before{
+  content:'▦';display:inline-flex;align-items:center;justify-content:center;flex:none;
+  width:15px;height:15px;border-radius:4px;margin-left:5px;
   color:#d8bd8b;background:rgba(202,174,120,.12);
   border:1px solid rgba(202,174,120,.24);font-size:11px;line-height:1;
 }
@@ -193,7 +193,7 @@
                             <input id="regPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="۰۹..." dir="ltr" required>
                         </div>
                         <div class="reg-field">
-                            <label for="regBirthDateShamsi" id="txt_birthDateLabel"><span class="gym20-birth-label-icon" aria-hidden="true">▦</span><span>تولد شمسی (اختیاری)</span></label>
+                            <label for="regBirthDateShamsi" id="txt_birthDateLabel">تولد شمسی (اختیاری)</label>
                             <div class="gym20-birth-picker" id="gym20BirthPicker">
                                 <input id="regBirthDateShamsi" name="birth_date_shamsi" type="text" inputmode="none" placeholder="انتخاب تاریخ تولد" maxlength="10" dir="ltr" readonly aria-haspopup="dialog" aria-expanded="false">
                                 <button type="button" class="gym20-birth-open" id="gym20BirthOpen" aria-label="باز کردن تقویم تولد">▦</button>
