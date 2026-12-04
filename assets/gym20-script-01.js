@@ -13,9 +13,9 @@ function setAnimatedTuitionPrice(value){
  const el=document.getElementById('finalPrice');
  if(!el)return;
  const text=String(value??'');
- const match=text.match(/^(.*?)(\\s*تومان)$/);
- const amount=match?match[1]:text;
- const currency=match?match[2].trim():'';
+ const hasCurrency=text.endsWith('تومان');
+ const amount=hasCurrency?text.slice(0,-'تومان'.length).trimEnd():text;
+ const currency=hasCurrency?'تومان':'';
  const fragment=document.createDocumentFragment();
  const amountEl=document.createElement('span');
  amountEl.className='g20-speed-counter-amount';
