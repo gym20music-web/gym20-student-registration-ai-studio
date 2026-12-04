@@ -126,8 +126,9 @@
       regFullName:'#regFullName',
       regPhone:'#regPhone',
       regBirthDateShamsi:'#regBirthDateShamsi',
-      rulesSection:'.rule-agreement',
-      acceptRules:'.rule-agreement',
+      rulesSection:'#sportsRulesCard',
+      acceptRules:'#rulesConfirmBtn',
+      rulesConfirmBtn:'#rulesConfirmBtn',
       paymentSection:'#regPaymentConfirmed',
       regSubmitBtn:'#regSubmitBtn'
     };
@@ -259,10 +260,10 @@
       if(next!==undefined)setTimeout(()=>focusFrom(next),100);
       return;
     }
-    if(target.closest('#txt_rulesSection')||target.closest('#dynamicRulesBox')){
-      if(!document.getElementById('acceptRules')?.checked)focusStep('acceptRules',true,'انتخاب کن');
+    if(target.closest('#txt_rulesSection')||target.closest('#sportsRulesCard')){
+      if(!document.getElementById('acceptRules')?.checked)focusStep('rulesConfirmBtn',true,'موارد را تیک بزن');
     }
-    if(target.closest('#acceptRules')){
+    if(target.closest('#rulesConfirmBtn')){
       setTimeout(()=>{if(document.getElementById('acceptRules')?.checked)focusStep('paymentSection',true);},100);
     }
     if(target.closest('#regPaymentConfirmed')){
@@ -291,11 +292,11 @@
       if(!match)return;
       const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]);
       if(year<1200||year>9999||month<1||month>12||day<1||day>31)return;
-      if(formGuideStage<3){formGuideStage=3;focusStep('acceptRules',true,'انتخاب کن');}
+      if(formGuideStage<3){formGuideStage=3;focusStep('rulesConfirmBtn',true,'موارد را تیک بزن');}
     });
   }
   document.addEventListener('change',function(e){
-    if((e.target.id==='acceptRules'||e.target.id==='regPaymentConfirmed')&&!e.target.checked)clear();
+    if((e.target.id==='acceptRules'||e.target.id==='regPaymentConfirmed'||e.target.classList?.contains('policy-check'))&&!e.target.checked)clear();
   });
   addEventListener('scroll',place,{passive:true});
   addEventListener('resize',place);
