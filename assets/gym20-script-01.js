@@ -13,23 +13,36 @@ function setAnimatedTuitionPrice(value){
  const el=document.getElementById('finalPrice');
  if(!el)return;
  const text=String(value??'');
+ const match=text.match(/^(.*?)(\\s*تومان)$/);
+ const amount=match?match[1]:text;
+ const currency=match?match[2].trim():'';
  const fragment=document.createDocumentFragment();
+ const amountEl=document.createElement('span');
+ amountEl.className='g20-speed-counter-amount';
+ amountEl.dir='ltr';
  let digitIndex=0;
- for(const char of text){
+ const digitCount=(amount.match(/[۰-۹]/g)||[]).length;
+ for(const char of amount){
   if(/[۰-۹]/.test(char)){
    const digit=document.createElement('span');
    digit.className='g20-speed-counter-digit';
    digit.textContent=char;
-   const duration=360+((digitIndex*73+char.charCodeAt(0))%260);
-   const delay=digitIndex*18;
-   digit.style.animationDuration=duration+'ms';
-   digit.style.animationDelay=delay+'ms';
-   digit.style.setProperty('--g20-speed-shift',(digitIndex%2===0?'':'-')+(7+(digitIndex%4)*2)+'px');
-   fragment.appendChild(digit);
+   digit.style.animationDelay=((digitCount-digitIndex-1)*48)+'ms';
+   digit.style.setProperty('--g20-speed-counter-order',digitIndex);
+   amountEl.appendChild(digit);
    digitIndex++;
   }else{
-   fragment.appendChild(document.createTextNode(char));
+   amountEl.appendChild(document.createTextNode(char));
   }
+ }
+ fragment.appendChild(amountEl);
+ if(currency){
+  fragment.appendChild(document.createTextNode(' '));
+  const currencyEl=document.createElement('span');
+  currencyEl.className='g20-speed-counter-currency';
+  currencyEl.dir='rtl';
+  currencyEl.textContent=currency;
+  fragment.appendChild(currencyEl);
  }
  el.replaceChildren(fragment);
 }
