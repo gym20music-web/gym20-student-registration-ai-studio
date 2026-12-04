@@ -99,8 +99,33 @@ window.gym20SelectRegion=selectRegion;
 document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#gym20AreaPickerHost'))return;if(window.__gym20AreaFlowActive)return;if(customRegionDropdownEl&&!customRegionDropdownEl.contains(e.target)){customRegionMenuEl.classList.remove('open');customRegionTriggerEl.classList.remove('open');}});
 function updateRegionDependentVisibility(){regionDependentContentEl.style.display=currentRegionId?'block':'none';}
 
+function getInPersonAreaClassPolicy(){
+    if(currentClassMode!=='in_person')return null;
+    const areaId=String(window.gym20SelectedAreaInfo&&window.gym20SelectedAreaInfo.id||'');
+    const groupA=new Set(['tehran_2','tehran_5','tehran_9','tehran_10','tehran_21','tehran_22','andisheh_1','andisheh_2','andisheh_3','andisheh_4','andisheh_5','andisheh_6']);
+    const vipOnly=new Set(['tehran_4','tehran_8','tehran_13','tehran_14','tehran_15','tehran_16','tehran_17','tehran_18','tehran_19','tehran_20']);
+    const privateVip=new Set(['tehran_3','tehran_6','tehran_7','tehran_11','tehran_12']);
+    if(groupA.has(areaId))return {allowed:['normal','semi','private','vip'],notice:''};
+    if(vipOnly.has(areaId))return {allowed:['vip'],notice:'در این محدوده فقط کلاس VIP ارائه می‌شود.'};
+    if(privateVip.has(areaId))return {allowed:['private','vip'],notice:'در این محدوده کلاس‌های عمومی و نیمه‌خصوصی ارائه نمی‌شوند؛ فقط کلاس خصوصی و VIP فعال است.'};
+    if(currentRegionId==='reg_north')return {allowed:['private','vip'],notice:'در این محدوده کلاس‌های عمومی و نیمه‌خصوصی ارائه نمی‌شوند؛ فقط کلاس خصوصی و VIP فعال است.'};
+    return null;
+}
+function syncInPersonAreaClassButtons(policy){
+    const container=document.getElementById('classType');
+    if(!container)return;
+    container.querySelectorAll('.pill-btn').forEach(button=>{
+        const blocked=!!(policy&& !policy.allowed.includes(button.getAttribute('data-val')));
+        button.disabled=blocked;
+        button.setAttribute('aria-disabled',String(blocked));
+        button.style.opacity=blocked?'0.38':'';
+        button.style.cursor=blocked?'not-allowed':'';
+        button.style.pointerEvents=blocked?'none':'';
+    });
+}
 function updateClassStatusAndStylesFlow(){
     if(!currentClassMode){
+        syncInPersonAreaClassButtons(null);
         if(classStatusNoticeBoxEl)classStatusNoticeBoxEl.style.display='none';
         if(classNormalFlowContainerEl)classNormalFlowContainerEl.style.display='none';
         if(classRegistrationFlowEl)classRegistrationFlowEl.style.display='none';
@@ -112,22 +137,43 @@ function updateClassStatusAndStylesFlow(){
         if(classTypeLabel)classTypeLabel.style.display='none';
         return;
     }
+    const areaPolicy=getInPersonAreaClassPolicy();
+    syncInPersonAreaClassButtons(areaPolicy);
+    if(areaPolicy&&!areaPolicy.allowed.includes(currentClassType)){
+        currentClassType=areaPolicy.allowed[0];
+        const container=document.getElementById('classType');
+        if(container)container.querySelectorAll('.pill-btn').forEach(button=>button.classList.toggle('active',button.getAttribute('data-val')===currentClassType));
+    }
     if(!classTypeWasChosen){
-        if(classStatusNoticeBoxEl)classStatusNoticeBoxEl.style.display='none';
+        if(classStatusNoticeBoxEl){
+            classStatusNoticeBoxEl.style.display=areaPolicy&&areaPolicy.notice?'block':'none';
+            if(areaPolicy&&areaPolicy.notice)classStatusNoticeBoxEl.textContent=areaPolicy.notice;
+        }
         if(classNormalFlowContainerEl)classNormalFlowContainerEl.style.display='none';
         if(classRegistrationFlowEl)classRegistrationFlowEl.style.display='none';
         return;
     }
-    if(currentClassMode==='in_person'&&currentRegionId==='reg_north'&&(currentClassType==='normal'||currentClassType==='semi')){
-        classStatusNoticeBoxEl.style.display='block';
-        classStatusNoticeBoxEl.innerHTML='در این محدوده، فعلاً کلاس‌های عمومی و نیمه‌خصوصی ارائه نمی‌شوند؛ ثبت‌نام فقط در کلاس‌های <span style="color:#34d399;">خصوصی</span> و <span style="color:#34d399;">VIP</span> امکان‌پذیر است.';
-        classNormalFlowContainerEl.style.display='none';
-        classRegistrationFlowEl.style.display='none';
+    if(areaPolicy&&!areaPolicy.allowed.includes(currentClassType)){
+        if(classStatusNoticeBoxEl){classStatusNoticeBoxEl.style.display='block';classStatusNoticeBoxEl.textContent=areaPolicy.notice||'این نوع کلاس در محدوده انتخابی ارائه نمی‌شود.';}
+        if(classNormalFlowContainerEl)classNormalFlowContainerEl.style.display='none';
+        if(classRegistrationFlowEl)classRegistrationFlowEl.style.display='none';
         return;
     }
-    if(!appData.classTypesConfig)appData.classTypesConfig={};const cfg=appData.classTypesConfig[currentClassType]||{enabled:true,statusText:"",allowedStyles:[]};
-    if(cfg.enabled===false){classStatusNoticeBoxEl.style.display='block';classStatusNoticeBoxEl.textContent=cfg.statusText||'ظرفیت ثبت‌نام تکمیل شده است.';classNormalFlowContainerEl.style.display='none';classRegistrationFlowEl.style.display='none';}
-    else{classStatusNoticeBoxEl.style.display='none';classNormalFlowContainerEl.style.display='block';classRegistrationFlowEl.style.display='block';renderStyles();calculatePrice();}
+    if(!appData.classTypesConfig)appData.classTypesConfig={};
+    const cfg=appData.classTypesConfig[currentClassType]||{enabled:true,statusText:"",allowedStyles:[]};
+    if(cfg.enabled===false){
+        if(classStatusNoticeBoxEl){classStatusNoticeBoxEl.style.display='block';classStatusNoticeBoxEl.textContent=cfg.statusText||'ظرفیت ثبت‌نام تکمیل شده است.';}
+        if(classNormalFlowContainerEl)classNormalFlowContainerEl.style.display='none';
+        if(classRegistrationFlowEl)classRegistrationFlowEl.style.display='none';
+    }else{
+        if(classStatusNoticeBoxEl){
+            classStatusNoticeBoxEl.style.display=areaPolicy&&areaPolicy.notice?'block':'none';
+            if(areaPolicy&&areaPolicy.notice)classStatusNoticeBoxEl.textContent=areaPolicy.notice;
+        }
+        if(classNormalFlowContainerEl)classNormalFlowContainerEl.style.display='block';
+        if(classRegistrationFlowEl)classRegistrationFlowEl.style.display='block';
+        renderStyles();calculatePrice();
+    }
 }
 
 function renderStyles(){
@@ -407,7 +453,19 @@ function calculatePrice(){
     let kb=act?act.kidsBase:1500000, ab=act?act.adultBase:2000000, ep=act?act.extraStylePrice:500000;
     let base=(currentAge==="adult")?ab:kb, addon=(selectedStyles.length-1)*ep, sub=base+addon;
     const regionClassPricing=appData.regionClassPricing&&appData.regionClassPricing[currentRegionId];
-    if(currentClassMode!=='online'&&currentRegionId==='reg_north'&&(currentClassType==='private'||currentClassType==='vip')){
+    const areaId=String(window.gym20SelectedAreaInfo&&window.gym20SelectedAreaInfo.id||'');
+    const specialAreas=['tehran_2','tehran_3','tehran_4','tehran_5','tehran_6','tehran_7','tehran_8','tehran_9','tehran_10','tehran_11','tehran_12','tehran_13','tehran_14','tehran_15','tehran_16','tehran_17','tehran_18','tehran_19','tehran_20','tehran_21','tehran_22','andisheh_1','andisheh_2','andisheh_3','andisheh_4','andisheh_5','andisheh_6'];
+    if(currentClassMode==='in_person'&&specialAreas.includes(areaId)){
+        const baseByType={
+            normal:{"8":4500000,"10":5500000,"12":6000000},
+            semi:{"8":8000000,"10":10000000,"12":11000000},
+            private:{"8":10000000,"10":12500000,"12":13000000},
+            vip:{"8":14000000,"10":14500000,"12":15000000}
+        };
+        const styleCount=Math.max(1,selectedStyles.length);
+        const styleAddon=styleCount>=2?1000000+(styleCount-2)*250000:0;
+        sub=baseByType[currentClassType]?baseByType[currentClassType][currentSessions]+styleAddon:base;
+    }else if(currentClassMode!=='online'&&currentRegionId==='reg_north'&&(currentClassType==='private'||currentClassType==='vip')){
         const typePricing=(regionClassPricing&&regionClassPricing[currentClassType])||{};
         const defaults=currentClassType==='vip'
             ?{base:{"8":20000000,"10":22000000,"12":24000000},secondStyleAddon:2000000,additionalStyleAddon:1000000}
@@ -423,8 +481,8 @@ function calculatePrice(){
         sub=Math.round(sub*cf*modeFactor*sf);
     }
     let tot=Math.round(sub);safeSetText('finalPrice',formatTomanPersian(tot));
-    const cN={normal:'عمومی',semi:'نیمه‌خصوصی',private:'خصوصی'}, aN={adult:'بزرگسال',kids:'کودک'}, modeName=currentClassMode==='online'?'آنلاین':'حضوری', rp=act?(act.name.split('(')[0].trim()+' | '):'';
-    safeSetText('priceBreakdown',`${rp}${selectedStyles.length} سبک (${modeName}${currentClassMode==='online'?'':' - '+aN[currentAge]} - ${cN[currentClassType]} - ${currentSessions} جلسه)`);
+    const cN={normal:'عمومی',semi:'نیمه‌خصوصی',private:'خصوصی',vip:'VIP 👑'}, aN={adult:'بزرگسال',kids:'کودک'}, modeName=currentClassMode==='online'?'آنلاین':'حضوری', rp=act?(act.name.split('(')[0].trim()+' | '):(window.gym20SelectedAreaInfo&&window.gym20SelectedAreaInfo.name?window.gym20SelectedAreaInfo.name+' | ':'');
+    safeSetText('priceBreakdown',`${rp}${selectedStyles.length} سبک (${modeName}${currentClassMode==='online'?'':' - '+aN[currentAge]} - ${cN[currentClassType]||currentClassType} - ${currentSessions} جلسه)`);
     updateDynamicRules();
 }
 
