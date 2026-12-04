@@ -65,8 +65,10 @@ function ensureAreaPricing(){
 }
 const GYM20_SPECIAL_TARIFF_AREA_IDS=new Set(['tehran_2','tehran_3','tehran_4','tehran_5','tehran_6','tehran_7','tehran_8','tehran_9','tehran_10','tehran_11','tehran_12','tehran_13','tehran_14','tehran_15','tehran_16','tehran_17','tehran_18','tehran_19','tehran_20','tehran_21','tehran_22','andisheh_1','andisheh_2','andisheh_3','andisheh_4','andisheh_5','andisheh_6']);
 function ownerOf(areaId){
+ const assigned=(appData.regions||[]).find(r=>Array.isArray(r.areas)&&r.areas.includes(areaId));
+ if(assigned)return assigned;
  if(GYM20_SPECIAL_TARIFF_AREA_IDS.has(String(areaId)))return {id:'reg_tariff_special',name:'تعرفه ویژه مناطق منتخب',kidsBase:0,adultBase:0,extraStylePrice:0,areas:[areaId]};
- return (appData.regions||[]).find(r=>Array.isArray(r.areas)&&r.areas.includes(areaId))||null;
+ return null;
 }
 function updateSelectedTitle(area){
  const el=document.getElementById('customRegionSelectedText');
