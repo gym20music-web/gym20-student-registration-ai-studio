@@ -72,14 +72,8 @@
 
 /* GYM20 birth date picker — compact, aligned and responsive */
 #txt_birthDateLabel{
-  display:flex!important;align-items:center!important;gap:5px!important;
+  display:block!important;
   min-height:18px;line-height:1.5!important;white-space:nowrap;
-}
-.gym20-birth-label-icon{
-  display:inline-flex;align-items:center;justify-content:center;flex:none;
-  width:16px;height:16px;border-radius:4px;margin-left:5px;
-  color:#d8bd8b;background:rgba(202,174,120,.12);
-  border:1px solid rgba(202,174,120,.24);font-size:11px;line-height:1;
 }
 .gym20-birth-picker{
   position:relative;width:100%;min-width:0;display:block;
@@ -193,7 +187,7 @@
                             <input id="regPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="۰۹..." dir="ltr" required>
                         </div>
                         <div class="reg-field">
-                            <label for="regBirthDateShamsi" id="txt_birthDateLabel"><span class="gym20-birth-label-icon" aria-hidden="true">📅</span>تولد شمسی (اختیاری)</label>
+                            <label for="regBirthDateShamsi" id="txt_birthDateLabel">تاریخ تولد</label>
                             <div class="gym20-birth-picker" id="gym20BirthPicker">
                                 <input id="regBirthDateShamsi" name="birth_date_shamsi" type="text" inputmode="none" placeholder="انتخاب تاریخ تولد" maxlength="10" dir="ltr" readonly aria-haspopup="dialog" aria-expanded="false">
                                 <button type="button" class="gym20-birth-open" id="gym20BirthOpen" aria-label="باز کردن تقویم تولد">▦</button>
@@ -763,7 +757,7 @@
 <script defer src="/assets/gym20-guided-flow.js?v=20261204-birth-date-complete-v37"></script>
 <script defer src="/assets/gym20-admin-tab-sort.js?v=20261119-3"></script>
 <script defer src="/supabase-auth.js?v=gym20-fast-js-20261120-v1"></script>
-<script defer src="/assets/gym20-script-01.js?v=20261204-jalali-birth-calendar-v65"></script>
+<script defer src="/assets/gym20-script-01.js?v=20261204-jalali-birth-calendar-v66"></script>
 <script defer src="/assets/gym20-region-pricing-map.js?v=20261204-area-map-fixed-v2"></script>
 <script defer src="/assets/gym20-script-02.js?v=gym20-fast-js-20261120-v1"></script>
 <script defer src="/assets/gym20-script-03.js?v=gym20-fast-js-20261120-v1"></script>
