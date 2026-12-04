@@ -104,9 +104,11 @@ function getInPersonAreaClassPolicy(){
     const areaId=String(window.gym20SelectedAreaInfo&&window.gym20SelectedAreaInfo.id||'');
     const groupA=new Set(['tehran_2','tehran_5','tehran_9','tehran_10','tehran_21','tehran_22','andisheh_1','andisheh_2','andisheh_3','andisheh_4','andisheh_5','andisheh_6']);
     const vipOnly=new Set(['tehran_4','tehran_8','tehran_13','tehran_14','tehran_15','tehran_16','tehran_17','tehran_18','tehran_19','tehran_20']);
-    const privateVip=new Set(['tehran_3','tehran_6','tehran_7','tehran_11','tehran_12']);
+    const region1Tariff=new Set(['tehran_3']);
+    const privateVip=new Set(['tehran_6','tehran_7','tehran_11','tehran_12']);
     if(groupA.has(areaId))return {allowed:['normal','semi','private','vip'],notice:''};
     if(vipOnly.has(areaId))return {allowed:['vip'],notice:'در این محدوده فقط کلاس VIP ارائه می‌شود.'};
+    if(region1Tariff.has(areaId))return {allowed:['private','vip'],notice:'شرایط و تعرفه این محدوده مطابق منطقه ۱ است؛ فقط کلاس خصوصی و VIP فعال است.'};
     if(privateVip.has(areaId))return {allowed:['private','vip'],notice:'در این محدوده کلاس‌های عمومی و نیمه‌خصوصی ارائه نمی‌شوند؛ فقط کلاس خصوصی و VIP فعال است.'};
     if(currentRegionId==='reg_north')return {allowed:['private','vip'],notice:'در این محدوده کلاس‌های عمومی و نیمه‌خصوصی ارائه نمی‌شوند؛ فقط کلاس خصوصی و VIP فعال است.'};
     return null;
@@ -455,7 +457,18 @@ function calculatePrice(){
     const regionClassPricing=appData.regionClassPricing&&appData.regionClassPricing[currentRegionId];
     const areaId=String(window.gym20SelectedAreaInfo&&window.gym20SelectedAreaInfo.id||'');
     const specialAreas=['tehran_2','tehran_3','tehran_4','tehran_5','tehran_6','tehran_7','tehran_8','tehran_9','tehran_10','tehran_11','tehran_12','tehran_13','tehran_14','tehran_15','tehran_16','tehran_17','tehran_18','tehran_19','tehran_20','tehran_21','tehran_22','andisheh_1','andisheh_2','andisheh_3','andisheh_4','andisheh_5','andisheh_6'];
-    if(currentClassMode==='in_person'&&specialAreas.includes(areaId)){
+    if(currentClassMode==='in_person'&&areaId==='tehran_3'){
+        const region1Pricing=appData.regionClassPricing&&appData.regionClassPricing.reg_north;
+        const region1TypePricing=region1Pricing||{};
+        const typePricing=region1TypePricing[currentClassType]||{};
+        const defaults=currentClassType==='vip'
+            ?{base:{"8":20000000,"10":22000000,"12":24000000},secondStyleAddon:2000000,additionalStyleAddon:1000000}
+            :{base:{"8":18000000,"10":20000000,"12":22000000},secondStyleAddon:2000000,additionalStyleAddon:500000};
+        const basePrice=Number(typePricing.base&&typePricing.base[currentSessions])||defaults.base[currentSessions];
+        const styleCount=Math.max(1,selectedStyles.length);
+        const styleAddon=styleCount>=2?Number(typePricing.secondStyleAddon??defaults.secondStyleAddon)+(styleCount-2)*Number(typePricing.additionalStyleAddon??defaults.additionalStyleAddon):0;
+        sub=basePrice+styleAddon;
+    }else if(currentClassMode==='in_person'&&specialAreas.includes(areaId)){
         const baseByType={
             normal:{"8":4500000,"10":5500000,"12":6000000},
             semi:{"8":8000000,"10":10000000,"12":11000000},
