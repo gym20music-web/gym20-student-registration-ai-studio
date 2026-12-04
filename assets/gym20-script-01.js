@@ -73,7 +73,7 @@ const birthInput = document.getElementById('regBirthDateShamsi');
     if(selected)view={y:selected.y,m:selected.m};
     const minYear=Math.max(1200,today.y-100), maxYear=today.y;
     function fillMenu(menu,items,selectedValue){
-        menu.innerHTML=items.map(item=>'<button type="button" class="gym20-birth-select-option" role="option" data-value="'+item.value+'" aria-selected="'+(Number(item.value)===Number(selectedValue))+'">'+item.label+'</button>').join('');
+        menu.innerHTML=items.map(item=>'<button type="button" class="gym20-birth-select-option" role="option" style="font-family:Vazirmatn,sans-serif!important;font-size:6px!important;line-height:1!important" data-value="'+item.value+'" aria-selected="'+(Number(item.value)===Number(selectedValue))+'">'+item.label+'</button>').join('');
     }
     function closeSelectMenus(except){
         [[monthEl,monthMenu],[yearEl,yearMenu]].forEach(([trigger,menu])=>{if(menu!==except){menu.hidden=true;trigger.setAttribute('aria-expanded','false');}});
