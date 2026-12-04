@@ -19,24 +19,25 @@ function setAnimatedTuitionPrice(value){
  const digits=(amount.match(/[۰-۹]/g)||[]);
  const previous=el.dataset.g20AmountDigits||'';
  const previousDigits=previous.match(/[۰-۹]/g)||[];
+ const isInitial=!previousDigits.length;
  const fastStep=30;
  const slowStep=85;
- const gap=32;
  const plans=digits.map((digit,index)=>{
   const target='۰۱۲۳۴۵۶۷۸۹'.indexOf(digit);
-  const isLeading=index===0;
   const changed=previousDigits.length>0&&previousDigits[index]!==digit;
-  const animate=!isLeading&&(target===0||changed||(!previousDigits.length&&target>0));
-  if(!animate)return {animate:false,target,steps:0,duration:0};
+  // Initial display: every digit starts at zero and participates.
+  // Later updates: unchanged digits (especially the settled leading 3) stay still.
+  const animate=isInitial||target===0||changed;
+  if(!animate)return {animate:false,target,steps:0,duration:0,stepDuration:0};
   const steps=target===0?10:target;
   const stepDuration=target===0?fastStep:slowStep;
   return {animate:true,target,steps,duration:steps*stepDuration,stepDuration};
  });
+ // Cascade right-to-left: the next digit starts when its right neighbor reaches 5.
  const delays=new Array(digits.length).fill(0);
- let elapsed=0;
- for(let i=digits.length-1;i>=0;i--){
-  delays[i]=elapsed;
-  if(plans[i].animate)elapsed+=plans[i].duration+gap;
+ for(let i=digits.length-2;i>=0;i--){
+  const right=plans[i+1];
+  delays[i]=delays[i+1]+(right.animate?Math.min(5,right.steps)*right.stepDuration:0);
  }
  const fragment=document.createDocumentFragment();
  const amountEl=document.createElement('span');
