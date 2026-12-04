@@ -260,7 +260,7 @@
       if(next!==undefined)setTimeout(()=>focusFrom(next),100);
       return;
     }
-    if(target.closest('#txt_rulesSection')||target.closest('#sportsRulesCard')){
+    if(target.closest('#txt_rulesSection')){
       if(!document.getElementById('acceptRules')?.checked)focusStep('rulesConfirmBtn',true,'موارد را تیک بزن');
     }
     if(target.closest('#rulesConfirmBtn')){
