@@ -186,6 +186,23 @@
 #rulesConfirmError[hidden]{display:none}
 </style>
 
+<style id="gym20-speed-counter-style">
+#finalPrice .g20-speed-counter-digit{
+ display:inline-block;
+ will-change:transform,filter,opacity;
+ animation-name:g20-speed-counter-race;
+ animation-timing-function:cubic-bezier(.16,.78,.22,1);
+ animation-fill-mode:both;
+}
+@keyframes g20-speed-counter-race{
+ 0%{opacity:.18;transform:translateX(var(--g20-speed-shift,8px)) skewX(-17deg);filter:blur(3px)}
+ 58%{opacity:1;transform:translateX(calc(var(--g20-speed-shift,8px)*-.16)) skewX(3deg);filter:blur(.5px)}
+ 100%{opacity:1;transform:translateX(0) skewX(0);filter:blur(0)}
+}
+@media(prefers-reduced-motion:reduce){
+ #finalPrice .g20-speed-counter-digit{animation:none!important;will-change:auto}
+}
+</style>
 </head>
 <body data-color-theme="stealth">
 <div class="container">
@@ -841,7 +858,7 @@
 <script defer src="/assets/gym20-guided-flow.js?v=20261204-sports-rules-confirm-v38"></script>
 <script defer src="/assets/gym20-admin-tab-sort.js?v=20261119-3"></script>
 <script defer src="/supabase-auth.js?v=gym20-fast-js-20261120-v1"></script>
-<script defer src="/assets/gym20-script-01.js?v=20261204-selected-area-price-v69"></script>
+<script defer src="/assets/gym20-script-01.js?v=20261204-speed-counter-v70"></script>
 <script defer src="/assets/gym20-region-pricing-map.js?v=20261204-area-map-selected-region-v5"></script>
 <script defer src="/assets/gym20-script-02.js?v=gym20-fast-js-20261120-v1"></script>
 <script defer src="/assets/gym20-script-03.js?v=gym20-fast-js-20261120-v1"></script>
