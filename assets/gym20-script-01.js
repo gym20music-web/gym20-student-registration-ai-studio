@@ -16,10 +16,7 @@ function setAnimatedTuitionPrice(value){
  const hasCurrency=text.endsWith('تومان');
  const amount=hasCurrency?text.slice(0,-'تومان'.length).trimEnd():text;
  const currency=hasCurrency?'تومان':'';
- const previous=el.dataset.g20Amount||'';
- const oldDigits=previous.replace(/[^۰-۹]/g,'');
- const newDigits=amount.replace(/[^۰-۹]/g,'');
- const oldByPosition=oldDigits.padStart(newDigits.length,' ').slice(-newDigits.length);
+ const digits=(amount.match(/[۰-۹]/g)||[]);
  const fragment=document.createDocumentFragment();
  const amountEl=document.createElement('span');
  amountEl.className='g20-speed-counter-amount';
@@ -29,25 +26,27 @@ function setAnimatedTuitionPrice(value){
   if(/[۰-۹]/.test(char)){
    const windowEl=document.createElement('span');
    windowEl.className='g20-speed-counter-window';
-   const oldChar=oldByPosition[digitIndex]||' ';
-   const changed=previous&&oldChar!==' '&&oldChar!==char;
-   const duration=520+((digitIndex*73+char.charCodeAt(0))%260);
-   if(changed){
-    const oldDigit=document.createElement('span');
-    oldDigit.className='g20-speed-counter-digit is-old';
-    oldDigit.textContent=oldChar;
-    oldDigit.style.setProperty('--g20-odometer-duration',duration+'ms');
-    const newDigit=document.createElement('span');
-    newDigit.className='g20-speed-counter-digit is-new';
-    newDigit.textContent=char;
-    newDigit.style.setProperty('--g20-odometer-duration',duration+'ms');
-    newDigit.style.animationDelay=(Math.max(0,newDigits.length-digitIndex-1)*32)+'ms';
-    windowEl.append(oldDigit,newDigit);
+   const target='۰۱۲۳۴۵۶۷۸۹'.indexOf(char);
+   if(target>0){
+    const roller=document.createElement('span');
+    roller.className='g20-speed-counter-roller';
+    for(let n=0;n<=9;n++){
+     const cell=document.createElement('span');
+     cell.className='g20-speed-counter-digit';
+     cell.textContent='۰۱۲۳۴۵۶۷۸۹'[n];
+     roller.appendChild(cell);
+    }
+    const nonZeroToRight=digits.slice(digitIndex+1).filter(d=>d!=='۰').reduce((sum,d)=>sum+'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)*78+90,0);
+    const duration=target*78;
+    roller.style.setProperty('--g20-roll-steps',String(target));
+    roller.style.setProperty('--g20-roll-duration',duration+'ms');
+    roller.style.setProperty('--g20-roll-delay',nonZeroToRight+'ms');
+    roller.style.setProperty('--g20-roll-distance',(-target*1.16)+'em');
+    windowEl.appendChild(roller);
    }else{
     const digit=document.createElement('span');
     digit.className='g20-speed-counter-digit';
     digit.textContent=char;
-    digit.style.position='relative';
     windowEl.appendChild(digit);
    }
    amountEl.appendChild(windowEl);
