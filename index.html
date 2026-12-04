@@ -142,6 +142,19 @@
 #gym20BirthOpen.gym20-birth-open::after{content:none!important;display:none!important}
 #gym20BirthOpen.gym20-birth-open svg{display:block;width:17px;height:17px;border:0!important;outline:0!important;box-shadow:none!important;background:none!important}
 </style>
+
+<style id="gym20-sports-rules-style">
+#sportsRulesCard .sports-rules-content{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+#sportsRulesCard .sports-rules-group{padding:9px 10px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.025)}
+#sportsRulesCard .sports-rules-group h3{margin:0 0 7px;color:var(--gold,#d6bd8b);font-size:.76rem;font-weight:800}
+#sportsRulesCard .sports-rules-group p{margin:5px 0;color:var(--text-primary);font-size:.68rem;line-height:1.9}
+#sportsRulesCard .sports-rule-check{display:flex;align-items:flex-start;gap:8px;margin:6px 0;padding:7px;border-radius:8px;background:rgba(255,255,255,.025);color:var(--text-primary);font-size:.68rem;line-height:1.9;cursor:pointer}
+#sportsRulesCard .sports-rule-check input{flex:0 0 15px;width:15px;height:15px;margin:4px 0 0;accent-color:#c8aa73;cursor:pointer}
+#rulesConfirmBtn{width:100%;margin-top:10px}
+#rulesConfirmBtn:disabled{opacity:.42;filter:grayscale(.45);cursor:not-allowed}
+#rulesConfirmBtn:not(:disabled){opacity:1;cursor:pointer}
+</style>
+
 </head>
 <body data-color-theme="stealth">
 <div class="container">
@@ -246,23 +259,34 @@
                     <div id="regStatus" class="registration-status" role="status" aria-live="polite"></div>
                 </form>
             </div>
-            <div class="section-card">
-                <div class="section-header" id="txt_rulesSection">📌 ۲. شرایط برگزاری و قوانین دوره</div>
-                <div class="dynamic-rules-box" id="dynamicRulesBox">
-                    <span class="dynamic-rule-badge" id="activeRuleBadge">شرایط کلاس عمومی - ترم ۸ جلسه</span>
-                    <div id="txt_classRulesLabel" style="font-weight:700;font-size:.68rem;color:var(--neon-purple);margin-bottom:2px;">شرایط نوع کلاس:</div>
-                    <div class="dynamic-rule-text" id="classTypeRuleText"></div>
-                    <div id="txt_sessionRulesLabel" style="font-weight:700;font-size:.68rem;color:var(--neon-blue);margin:4px 0 2px;">شرایط تعداد جلسات ترم:</div>
-                    <div class="dynamic-rule-text" id="sessionRuleText"></div>
+            <div class="section-card" id="sportsRulesCard">
+                <div class="section-header" id="txt_rulesSection">قوانین و مقررات کلاس‌های ورزشی</div>
+                <div class="sports-rules-content">
+                    <section class="sports-rules-group">
+                        <h3>💳 ۱. شرایط شهریه</h3>
+                        <label class="sports-rule-check"><input class="policy-check" type="checkbox" id="policyTuition"><span>پرداخت شهریه هر ترم پیش از شروع اولین جلسه الزامی است.</span></label>
+                    </section>
+                    <section class="sports-rules-group">
+                        <h3>🔄 ۲. لغو و جابه‌جایی جلسات</h3>
+                        <label class="sports-rule-check"><input class="policy-check" type="checkbox" id="policyMakeup"><span>هنرجو در هر ترم، یک نوبت امکان استفاده از جلسه جبرانی را دارد که باید حداکثر تا پایان همان ترم برگزار شود (ترم ۳۰روزه می‌باشد).</span></label>
+                        <label class="sports-rule-check"><input class="policy-check" type="checkbox" id="policyNotice"><span>اطلاع‌رسانی حداقل ۲۴ ساعت قبل الزامی است.</span></label>
+                        <label class="sports-rule-check"><input class="policy-check" type="checkbox" id="policyEmergency"><span>شرایط اضطراری: اطلاع‌رسانی حداقل ۶ ساعت قبل؛ هماهنگی جلسه جبرانی در صورت وجود زمان خالی.</span></label>
+                        <label class="sports-rule-check"><input class="policy-check" type="checkbox" id="policyLate"><span>اطلاع‌رسانی دیرهنگام موجب کسر جلسه می‌شود.</span></label>
+                        <label class="sports-rule-check"><input class="policy-check" type="checkbox" id="policyCoachCancel"><span>لغو از طرف مربی، با هماهنگی جبران می‌شود.</span></label>
+                    </section>
+                    <section class="sports-rules-group">
+                        <h3>🛡️ ۳. سلامت و ایمنی</h3>
+                        <p>• اعلام بیماری یا آسیب‌دیدگی الزامی است.</p>
+                        <p>• حرکات خارج از برنامه و بدون اجازه مربی ممنوع است.</p>
+                    </section>
+                    <section class="sports-rules-group">
+                        <h3>👥 ۴. شرایط برگزاری کلاس‌ها</h3>
+                        <p>• کلاس خصوصی متناسب با سطح هنرجو برگزار می‌شود.</p>
+                        <p>• در کلاس‌های نیمه‌خصوصی و گروهی، رعایت نظم و همکاری با سایر هنرجویان الزامی است.</p>
+                    </section>
                 </div>
-                <div class="accordion-item">
-                    <div class="accordion-header"><span id="txt_generalRulesTitle">قوانین عمومی و انضباطی آکادمی</span><span>▾</span></div>
-                    <div class="accordion-content" id="generalRuleText"></div>
-                </div>
-                <label class="rule-agreement">
-                    <input type="checkbox" id="acceptRules">
-                    <span id="txt_rulesAgreement">قوانین و شرایط کلاس را با دقت مطالعه کردم و می‌پذیرم.</span>
-                </label>
+                <input type="checkbox" id="acceptRules" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+                <button type="button" class="registration-submit sports-rules-confirm" id="rulesConfirmBtn" disabled>موارد بالا را مطالعه و تأیید می‌کنم</button>
                 <div class="payment-reveal" id="paymentSection">
                     <div class="bank-card">
                         <div class="bank-name"><span id="bankNameText">بانک سامان</span><span id="txt_bankInfoTitle">اطلاعات واریز شهریه</span></div>
@@ -283,6 +307,7 @@
                         </button>
                     </div>
                 </div>
+            </div>
             </div>
         </div>
     </div>
