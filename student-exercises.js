@@ -983,7 +983,7 @@
         border-radius:4px!important;
         background:#29323b!important;
         background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3.8 8.2 2.6 2.6 5.8-5.8' fill='none' stroke='%23d8c39c' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
-        background-position:center!important;background-repeat:no-repeat!important;background-size:contain!important;
+        background-position:center!important;background-repeat:no-repeat!important;background-size:62% 62%!important;
         box-shadow:inset 1.5px 1.5px 3px rgba(0,0,0,.38),inset -1px -1px 2px rgba(255,255,255,.035)!important
       }
       #gym20ExerciseCatalog .gym20-ex-catalog-row>input[type="checkbox"]:hover{border-color:#d2bb91!important}
