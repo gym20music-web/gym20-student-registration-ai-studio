@@ -106,7 +106,12 @@
   }
   function getIntegratedStudentContext() {
     const context=window.gym20SelectedStudentContext||{};
-    return {...context,studentId:String(context.studentId||$('stStudentSelected')?.dataset.studentId||'')};
+    const selectedNode=$('stStudentSelected');
+    if(!selectedNode)return {...context,studentId:String(context.studentId||''),pending:false};
+    const domStudentId=String(selectedNode.dataset.studentId||'');
+    const contextStudentId=String(context.studentId||'');
+    const pending=!!domStudentId&&domStudentId!==contextStudentId;
+    return {...context,studentId:domStudentId,pending,termId:pending?'':String(context.termId||''),terms:pending?null:context.terms};
   }
   function ensureExerciseStudentOption(select,studentId,studentName='') {
     if(!select||!studentId)return;
@@ -245,6 +250,7 @@
     const select = $('gym20ExerciseStudentSelect'), list = $('gym20ExerciseList');
     if (!select || !list) return;
     const context=getIntegratedStudentContext();
+    if(context.pending){say('پرونده هنرجو هنوز در حال بارگذاری است…');return;}
     const requestedStudentId=String(context.studentId||select.value||currentStudentId||'');
     if(requestedStudentId)ensureExerciseStudentOption(select,requestedStudentId,context.studentName);
     const contextTermId=String(context.termId||'');
@@ -341,6 +347,7 @@
     const context=getIntegratedStudentContext();
     const selectedStudentId=String(context.studentId||$('gym20ExerciseStudentSelect')?.value||currentStudentId||'');
     if(!selectedStudentId){say('ابتدا هنرجو را از بخش هنرجویان و ترم‌ها انتخاب کنید.',true);$('gym20ExerciseStudentSelect')?.focus();return;}
+    if(context.pending){say('پرونده هنرجو هنوز در حال بارگذاری است؛ چند لحظه بعد دوباره تلاش کنید.',true);return;}
     ensureExerciseStudentOption($('gym20ExerciseStudentSelect'),selectedStudentId,context.studentName);
     currentStudentId=selectedStudentId;
     if(!titles.length){say('یک حرکت از فهرست انتخاب کنید یا عنوان تمرین را وارد کنید.',true);input?.focus();return;}
@@ -678,14 +685,13 @@
   }
 
   function syncCurrentStudentContext() {
-    const context = window.gym20SelectedStudentContext || {};
-    const studentId = String(context.studentId || $('stStudentSelected')?.dataset.studentId || '');
-    if (!studentId) return Promise.resolve();
+    const context=getIntegratedStudentContext();
+    if(context.pending||!context.studentId)return Promise.resolve();
     return syncIntegratedStudent({
       ...context,
-      studentId,
-      termId: String(context.termId || $('stTerm')?.value || ''),
-      studentName: String(context.studentName || $('stStudentSelected')?.textContent || '')
+      studentId:context.studentId,
+      termId:String(context.termId||$('stTerm')?.value||''),
+      studentName:String(context.studentName||$('stStudentSelected')?.textContent||'')
     });
   }
 
