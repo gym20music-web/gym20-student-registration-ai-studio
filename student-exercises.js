@@ -147,11 +147,12 @@
       if (!students.length && Array.isArray(window.gym20Students) && window.gym20Students.length) students = window.gym20Students;
       renderExerciseStudentOptions(select);
       if (groupManagerLoaded) renderGroupStudentChecklist(groupMembers.map(x=>x.student_id));
-      if (select.value) {
-        await loadStudentTermsForExercises(select.value);
-        await loadStudentExercisesAdmin();
-      } else {
+      // Student selection is hydrated once by syncCurrentStudentContext() after this
+      // list request resolves. Loading terms here as well caused overlapping requests
+      // with the integrated student-selected event and could leave the list stale.
+      if (!select.value) {
         currentStudentId = '';
+        currentTermId = '';
         $('gym20ExerciseList').innerHTML = '';
         say('');
       }
@@ -176,6 +177,7 @@
     if(revision!==selectionRevision)return;
     currentTermId='';
     if(!studentId){
+      select.value='';
       termSelect.innerHTML='<option value="">ابتدا هنرجو را از بخش بالا انتخاب کنید</option>';
       termSelect.disabled=true;list.innerHTML='';say('');
       const individual=$('gym20ExerciseIndividualPanel'),toggle=$('gym20ExerciseIndividualToggle');
@@ -256,7 +258,7 @@
     const contextTermId=String(context.termId||'');
     const termSelect=$('gym20ExerciseTermSelect');
     if(contextTermId&&Array.from(termSelect?.options||[]).some(option=>String(option.value)===contextTermId))termSelect.value=contextTermId;
-    const requestedTermId=String(termSelect?.value||currentTermId||contextTermId||''),revision=selectionRevision;
+    const requestedTermId=String(termSelect?.value||''),revision=selectionRevision;
     currentStudentId = requestedStudentId;
     if (!currentStudentId) {
       list.innerHTML = '';
@@ -265,7 +267,7 @@
     }
     say('در حال دریافت تمرین‌ها…');
     try {
-      currentTermId = $('gym20ExerciseTermSelect')?.value || currentTermId;
+      currentTermId = requestedTermId;
       if (!currentTermId) {
         list.innerHTML = '<p class="hint">برای این هنرجو ترمی وجود ندارد؛ ابتدا ترم او را ایجاد کنید.</p>';
         say('');
@@ -686,12 +688,23 @@
 
   function syncCurrentStudentContext() {
     const context=getIntegratedStudentContext();
-    if(context.pending||!context.studentId)return Promise.resolve();
+    if(context.pending)return Promise.resolve();
+    const integratedPicker=$('stStudentSelected');
+    // The standalone admin page has no integrated student picker; there the
+    // exercise student select is the authoritative selection.
+    const studentId=String(integratedPicker?context.studentId:($('gym20ExerciseStudentSelect')?.value||''));
+    if(!studentId){
+      currentStudentId='';
+      currentTermId='';
+      const list=$('gym20ExerciseList');
+      if(list)list.innerHTML='';
+      return Promise.resolve();
+    }
     return syncIntegratedStudent({
       ...context,
-      studentId:context.studentId,
+      studentId,
       termId:String(context.termId||$('stTerm')?.value||''),
-      studentName:String(context.studentName||$('stStudentSelected')?.textContent||'')
+      studentName:String(context.studentName||integratedPicker?.textContent||$('gym20ExerciseStudentSelect')?.selectedOptions?.[0]?.textContent||'')
     });
   }
 
@@ -960,6 +973,7 @@
     window.gym20ExerciseTabReady = true;
     const termSelect = $('gym20ExerciseTermSelect');
     select.addEventListener('change', async () => {
+      const revision=++selectionRevision;
       currentStudentId = select.value;
       currentTermId = '';
       if (!currentStudentId) {
@@ -969,9 +983,11 @@
         return;
       }
       await loadStudentTermsForExercises(currentStudentId);
+      if(revision!==selectionRevision)return;
       await loadStudentExercisesAdmin();
     });
     termSelect?.addEventListener('change', () => {
+      selectionRevision++;
       currentTermId = termSelect.value;
       loadStudentExercisesAdmin();
     });
