@@ -1752,6 +1752,7 @@ document.getElementById('viewMySessionsBtn')?.addEventListener('click',async()=>
         });
         if(!response.ok){const detail=await response.text().catch(()=> '');throw new Error('خطا در دریافت اطلاعات ('+response.status+') '+detail.slice(0,180));}
         const freshData=await response.json();
+        if(freshData===null)return null;
         if(!freshData||!Array.isArray(freshData.terms))throw new Error('پاسخ برنامه کلاس‌ها معتبر نیست');
         return freshData;
     };
@@ -1772,7 +1773,7 @@ document.getElementById('viewMySessionsBtn')?.addEventListener('click',async()=>
             const sessions=(Array.isArray(term.sessions)?term.sessions:[]).slice().sort((a,b)=>Date.parse(a.starts_at||'')-Date.parse(b.starts_at||'')||Number(a.session_number||0)-Number(b.session_number||0));
             const styles=Array.isArray(term.styles)?term.styles.join('، '):'';
             return '<section style="margin:12px 0;padding:12px;border:1px solid rgba(232,196,107,.28);border-radius:12px;background:rgba(255,255,255,.025)">'+
-                '<div style="font-weight:800;color:#f0cf7a;font-size:15px">'+esc(term.term_name||'برنامه کلاس‌ها')+'</div>'+
+                '<div style="font-weight:800;color:#f0cf7a;font-size:15px">'+(Number(data.student_count||1)>1?'<div style="font-size:11px;color:#cbd5e1;font-weight:700;margin-bottom:3px">هنرجو: '+esc(term.student_name||'—')+'</div>':'')+esc(term.term_name||'برنامه کلاس‌ها')+'</div>'+
                 '<div style="font-size:11px;color:#aab2c1;margin:5px 0 10px">شروع: '+faDate(term.start_date)+'　 پایان: '+faDate(term.end_date)+'　 جلسات: '+esc(term.total_sessions||sessions.length)+'</div>'+
                 (styles?'<div style="font-size:11px;margin-bottom:9px;color:#cbd5e1">سبک‌ها: '+esc(styles)+'</div>':'')+
                 (sessions.length?'<div style="display:grid;gap:7px">'+sessions.map((s,i)=>{
