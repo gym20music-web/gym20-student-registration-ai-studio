@@ -813,6 +813,24 @@ if(copyCardButton)copyCardButton.onclick=(event)=>{
     });
 };
 
+const bankCopyRows=document.querySelectorAll('.bank-copy-row[data-copy-value]');
+bankCopyRows.forEach(row=>{
+    const copyBankValue=()=>{
+        const value=row.dataset.copyValue||'';
+        if(!value)return;
+        safeCopyToClipboard(value,()=>{
+            if(!toastEl)return;
+            toastEl.textContent=row.id==='shebaCopyRow'?'شماره شبا کپی شد! ✅':'شماره کارت کپی شد! ✅';
+            window.clearTimeout(window.__gym20CardToastTimer);
+            toastEl.hidden=false;toastEl.setAttribute('aria-hidden','false');
+            requestAnimationFrame(()=>toastEl.classList.add('show'));
+            window.__gym20CardToastTimer=window.setTimeout(()=>{toastEl.classList.remove('show');toastEl.hidden=true;toastEl.setAttribute('aria-hidden','true');},2200);
+        });
+    };
+    row.addEventListener('click',copyBankValue);
+    row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();copyBankValue();}});
+});
+
 const themeBtnEl=document.getElementById('themeBtn');if(themeBtnEl){const applyGym20Theme=(light)=>{[document.documentElement,document.body,document.getElementById('adminModal')].filter(Boolean).forEach(el=>{if(light)el.setAttribute('data-theme','light');else el.removeAttribute('data-theme');});themeBtnEl.textContent=light?'☀️':'🌙';};themeBtnEl.addEventListener('click',()=>applyGym20Theme(document.body.getAttribute('data-theme')!=='light'));}
 function switchAdminTab(tId){
   if(tId==='requestsTab'&&!gym20OwnerAuthorized){alert('برای مشاهده درخواست‌ها ابتدا با حساب مدیر وارد شوید.');return;}
@@ -1419,7 +1437,7 @@ function collectFormData(){
     
     // تبدیل ارقام فارسی به انگلیسی برای شماره کارت
     const raw=toEnglishDigits(document.getElementById('editCardNum').value).replace(/\D/g,'');
-    appData.card={bank:"بانک سامان",number:raw.replace(/(\d{4})/g,'$1-').slice(0,19),cleanNumber:raw,owner:getVal('editCardOwner'),gatewayLink:getVal('editGatewayLink')};
+    appData.card={bank:"بانک سامان",number:"6037 9976 5181 4742",cleanNumber:"6037997651814742",sheba:"IR230170000000390193787002",owner:getVal("editCardOwner"),gatewayLink:getVal("editGatewayLink")};
     appData.contact={phone:toEnglishDigits(getVal('editPhone')),instagram:getVal('editInsta'),telegram:getVal('editTele')};
     appData.musicChannel={name:getVal('editMusicName')||'کانال موزیک GYM20MUSIC',id:getVal('editMusicId')||'@GYM20MUSIC',link:getVal('editMusicLink')||'https://t.me/GYM20MUSIC',avatar:"music.webp"};
     appData.promoPopup={enabled:document.getElementById('editPromoEnabled').checked,showChannelDescription:document.getElementById('editPromoShowDescription').checked,title:getVal('editPromoTitle'),text:getVal('editPromoText'),code:getVal('editPromoCode'),link:getVal('editPromoLink'),img:getVal('editPromoImg'),btnText:getVal('editPromoBtn'),channelTitle:getVal('editPromoChannelTitle'),channelDescription:getVal('editPromoChannelDescription')};
@@ -1514,7 +1532,7 @@ function applyDataToUI(){
     safeSetText('txt_regTitle',tO.regTitle||'📝 فرم ثبت‌نام هنرجو');safeSetText('txt_fullNameLabel',tO.fullNameLabel||'نام و نام خانوادگی *');safeSetText('txt_phoneLabel',tO.phoneLabel||'شماره موبایل *');safeSetText('txt_birthDateLabel','تولد شمسی');safeSetText('txt_notesLabel',tO.notesLabel||'توضیحات (اختیاری)');
     safeSetText('txt_rulesSection','قوانین و مقررات کلاس‌های ورزشی');safeSetText('txt_classRulesLabel',tO.classRulesLabel||'شرایط نوع کلاس:');safeSetText('txt_sessionRulesLabel',tO.sessionRulesLabel||'شرایط تعداد جلسات ترم:');safeSetText('txt_generalRulesTitle',tO.generalRulesTitle||'قوانین عمومی و انضباطی آکادمی');safeSetText('txt_rulesAgreement',tO.rulesAgreement||'قوانین و شرایط کلاس را با دقت مطالعه کردم و می‌پذیرم.');
     safeSetText('txt_bankInfoTitle',tO.bankInfoTitle||'اطلاعات واریز شهریه');safeSetText('txt_paymentConfirmed',tO.paymentConfirmed||'پرداخت شهریه را انجام داده‌ام و تأیید می‌کنم.');safeSetText('txt_contactsSection',tO.contactsSection||'💬 ۳. راه‌های ارتباطی با مربی');
-    const cO=appData.card||{};safeSetText('cardNumberText',cO.number||'');safeSetText('cardOwnerText',cO.owner||'');
+    const cO=appData.card||{};const cardDigits='6037997651814742';const shebaDigits='IR230170000000390193787002';safeSetText('cardNumberText','6037 9976 5181 4742');safeSetText('shebaNumberText','IR23 0170 0000 0039 0193 7870 02');const cardCopyRow=document.getElementById('cardCopyRow');if(cardCopyRow)cardCopyRow.dataset.copyValue=cardDigits;const shebaCopyRow=document.getElementById('shebaCopyRow');if(shebaCopyRow)shebaCopyRow.dataset.copyValue=shebaDigits;safeSetText('cardOwnerText',cO.owner||'');
     const gw=document.getElementById('onlineGatewayBtn');if(gw){if(cO.gatewayLink&&cO.gatewayLink.length>5){gw.href=cO.gatewayLink;gw.style.display='flex';}else gw.style.display='none';}
     const ctO=appData.contact||{};const inL=document.getElementById('instaLink');if(inL)inL.href=ctO.instagram||'#';const teL=document.getElementById('teleLink');if(teL)teL.href=ctO.telegram||'#';const phL=document.getElementById('phoneLink');if(phL)phL.href='tel:'+(ctO.phone||'');const sR=document.getElementById('sendReceiptBtn');if(sR){const receiptPhone=toEnglishDigits(ctO.phone||'').replace(/[^0-9+]/g,'').replace(/(?!^)\+/g,'');const receiptIsIOS=/iPhone|iPad|iPod/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const receiptBody=encodeURIComponent('سلام استاد، فیش واریزی ارسال شد.');sR.href=receiptPhone?'sms:'+receiptPhone+(receiptIsIOS?'&':'?')+'body='+receiptBody:'sms:';sR.onclick=event=>{if(!receiptPhone){event.preventDefault();setRegistrationStatus('شماره تماس مربی در تنظیمات ثبت نشده است.','error');}};}
     const mO=appData.musicChannel||{};const musicTitle=String(mO.name||'کانال موزیک GYM20MUSIC').replace(/✈️?|🎧/gu,'').replace(/\s{2,}/g,' ').trim();safeSetText('musicTitleText',musicTitle||'کانال موزیک GYM20MUSIC');const mcL=document.getElementById('musicCardLink');if(mcL)mcL.href=mO.link||'#';const mAv=document.getElementById('musicAvatarImg');const desiredMusicAvatar='https://raw.githubusercontent.com/gym20music-web/gym20-student-registration-ai-studio/main/music.webp';if(mAv&&mAv.dataset.source!==desiredMusicAvatar){mAv.dataset.source=desiredMusicAvatar;mAv.src=desiredMusicAvatar;}
