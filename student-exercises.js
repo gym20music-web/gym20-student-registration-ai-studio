@@ -877,8 +877,6 @@
       .gym20-ex-edit-save span{margin-right:4px!important}
       @media(max-width:480px){.gym20-ex-edit-overlay{align-items:center!important;padding-left:14px!important;padding-right:14px!important}.gym20-ex-edit-dialog{width:100%!important;padding:16px!important;border-radius:16px!important}.gym20-ex-edit-input{font-size:16px!important;min-height:44px!important}.gym20-ex-edit-actions button{min-height:42px!important}}
       @media(prefers-reduced-motion:no-preference){.gym20-ex-edit-dialog{animation:gym20ExerciseEditIn .18s ease-out both}@keyframes gym20ExerciseEditIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}}
-`;
-
       /* Compact frameless exercise action icons */
       #gym20ExerciseList .gym20-ex-actions{gap:7px!important}
       #gym20ExerciseList .gym20-ex-actions button,
@@ -893,6 +891,9 @@
       }
       #gym20ExerciseList .gym20-ex-actions button svg{width:13px!important;height:13px!important}
       #gym20ExerciseList .gym20-ex-actions button:focus-visible{outline:1px solid currentColor!important;outline-offset:2px!important}
+
+`;
+
 
     document.head.appendChild(style);
     const catalogStyle=document.createElement('style');catalogStyle.id='gym20ExerciseCatalogStyle';
