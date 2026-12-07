@@ -972,7 +972,7 @@
         box-sizing:border-box!important;display:block!important;position:relative!important;
         width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;
         margin:0!important;padding:0!important;border:1px solid rgba(177,190,204,.42)!important;
-        border-radius:7px!important;background:linear-gradient(145deg,#303944 0%,#202730 100%)!important;
+        border-radius:4px!important;background:linear-gradient(145deg,#303944 0%,#202730 100%)!important;
         background-image:none!important;accent-color:transparent!important;cursor:pointer!important;
         box-shadow:3px 3px 6px rgba(0,0,0,.34),-2px -2px 5px rgba(255,255,255,.035),inset 1px 1px 2px rgba(255,255,255,.045)!important;
         transition:transform .16s cubic-bezier(.2,.8,.2,1),background .16s ease,border-color .16s ease,box-shadow .16s ease!important;
