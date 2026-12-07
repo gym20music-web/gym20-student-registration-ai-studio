@@ -4,53 +4,43 @@
   window.gym20ExerciseModuleError = '';
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function highlightExerciseTitle(rawTitle){
-    const source=String(rawTitle??'');
-    const numeric='[0-9۰-۹٠-٩]+(?:[.,٫][0-9۰-۹٠-٩]+)?';
-    const patterns=[
-      new RegExp(numeric+'(?=\\s*(?:تکرار|بار|ثانیه‌ای|ثانیه|دقیقه)(?![\\p{L}]))','giu'),
-      /\b(?:reps?|repetitions?|secs?|seconds?)\b/gi
-    ];
-    const matches=[];
-    patterns.forEach(pattern=>{let match;while((match=pattern.exec(source)))matches.push({start:match.index,end:match.index+match[0].length,value:match[0]});});
-    matches.sort((a,b)=>a.start-b.start||b.end-a.end);
-    let html='',last=0;
-    matches.forEach(match=>{
-      if(match.start<last)return;
-      html+=esc(source.slice(last,match.start))+'<span class="gym20-ex-admin-highlight">'+esc(match.value)+'</span>';
-      last=match.end;
-    });
-    return html+esc(source.slice(last));
-  }
-  function parseExerciseTitle(rawTitle){
+  function formatExerciseTitle(rawTitle){
     const normalizeDigits=value=>String(value??'').replace(/[۰-۹٠-٩]/g,ch=>{const fa='۰۱۲۳۴۵۶۷۸۹',ar='٠١٢٣٤٥٦٧٨٩';return String(fa.indexOf(ch)>=0?fa.indexOf(ch):ar.indexOf(ch));});
     let text=normalizeDigits(rawTitle).replace(/[–—]/g,' ').replace(/\s+/g,' ').trim();
     let reps='',seconds='';
-    const setReps=value=>{if(!reps&&Number(value)>0)reps=String(Math.round(Number(value)));};
-    const setSeconds=value=>{if(!seconds&&Number(value)>0)seconds=String(Math.round(Number(value)));};
+    const setReps=value=>{if(!reps&&Number(value)>0)reps=String(Number(value));};
+    const setSeconds=value=>{if(!seconds&&Number(value)>0)seconds=String(Number(value));};
     const take=(pattern,assign)=>{text=text.replace(pattern,(_,value)=>{assign(value);return ' ';});};
-    take(/\b(?:reps?|repetitions?)\s*[:：=-]?\s*(\d+(?:\.\d+)?)\s*(?:secs?|seconds?)(?![a-z])/gi,setSeconds);
-    take(/هر\s*تکرار\s*(\d+(?:\.\d+)?)\s*(?:ثانیه‌ای|ثانیه)/g,setSeconds);
-    take(/\b(?:reps?|repetitions?)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/gi,setReps);
+    take(/\b(?:reps?|repetitions?)\s*[:：= -]?\s*(\d+(?:\.\d+)?)/gi,setReps);
     take(/(\d+(?:\.\d+)?)\s*(?:reps?|repetitions?)(?![a-z])/gi,setReps);
-    take(/(?:تکرار|بار)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/g,setReps);
+    take(/(?:تکرار|بار)\s*[:：= -]?\s*(\d+(?:\.\d+)?)/g,setReps);
     take(/(\d+(?:\.\d+)?)\s*(?:تکرار|بار)/g,setReps);
-    take(/\b(?:hold\s*)?(?:secs?|seconds?)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/gi,setSeconds);
+    take(/\b(?:secs?|seconds?)\s*[:：= -]?\s*(\d+(?:\.\d+)?)/gi,setSeconds);
     take(/(\d+(?:\.\d+)?)\s*(?:secs?|seconds?)(?![a-z])/gi,setSeconds);
-    take(/(?:ثانیه‌ای|ثانیه)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/g,setSeconds);
+    take(/(?:ثانیه‌ای|ثانیه)\s*[:：= -]?\s*(\d+(?:\.\d+)?)/g,setSeconds);
     take(/(\d+(?:\.\d+)?)\s*(?:ثانیه‌ای|ثانیه)/g,setSeconds);
-    take(/\b(?:mins?|minutes?)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/gi,value=>setSeconds(Number(value)*60));
+    take(/\b(?:mins?|minutes?)\s*[:：= -]?\s*(\d+(?:\.\d+)?)/gi,value=>setSeconds(Number(value)*60));
     take(/(\d+(?:\.\d+)?)\s*(?:mins?|minutes?)(?![a-z])/gi,value=>setSeconds(Number(value)*60));
-    take(/دقیقه\s*[:：=-]?\s*(\d+(?:\.\d+)?)/g,value=>setSeconds(Number(value)*60));
+    take(/دقیقه\s*[:：= -]?\s*(\d+(?:\.\d+)?)/g,value=>setSeconds(Number(value)*60));
     take(/(\d+(?:\.\d+)?)\s*دقیقه/g,value=>setSeconds(Number(value)*60));
     text=text.replace(/\b(?:each|every|per|hold|reps?|repetitions?|secs?|seconds?|mins?|minutes?)\b|هر|به\s*مدت|تکرار|بار|ثانیه‌ای|ثانیه|دقیقه/g,' ');
-    if(!reps){
-      let match=text.match(/(?:^|\s)(\d+(?:\.\d+)?)\s*$/);
-      if(match){setReps(match[1]);text=text.slice(0,match.index).trim();}
-      else if(!seconds&&(match=text.match(/^(\d+(?:\.\d+)?)\s+(.+)$/))){setReps(match[1]);text=match[2].trim();}
+    text=text.replace(/\s+/g,' ').trim();
+    if(!reps&&!seconds){
+      const trailing=text.match(/(?:^|\s)(\d+(?:\.\d+)?)\s*$/);
+      if(trailing){setReps(trailing[1]);text=text.slice(0,trailing.index).trim();}
     }
     const movement=text.replace(/[|,:;()[\]{}]+/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g,'').trim()||'تمرین';
-    return {movement,reps,seconds};
+    return (reps?'Reps '+reps+' ':'')+(seconds?(reps?'- ':'')+'Sec '+seconds+' ':'')+movement;
+  }
+  function highlightExerciseTitle(rawTitle){
+    const source=String(rawTitle??'');
+    const pattern=/\b(?:Reps|Sec)\s+\d+(?:\.\d+)?/gi;
+    let html='',last=0,match;
+    while((match=pattern.exec(source))){
+      html+=esc(source.slice(last,match.index))+'<span class="gym20-ex-admin-highlight">'+esc(match[0])+'</span>';
+      last=match.index+match[0].length;
+    }
+    return html+esc(source.slice(last));
   }
   let students = [];
   let currentStudentId = '';
@@ -283,7 +273,7 @@
         const statusClass = completed ? 'is-completed' : overdue ? 'is-overdue' : 'is-pending';
         const statusColor = completed ? '#22c55e' : overdue ? '#ef4444' : '#eab308';
         const statusLabel = completed ? '✓ انجام‌شده' : overdue ? 'انجام‌نشده' : 'در انتظار انجام';
-        const titleMarkup=highlightExerciseTitle(x.title);
+        const titleMarkup=highlightExerciseTitle(formatExerciseTitle(x.title));
         return '<article class="gym20-ex-admin-row"><div class="gym20-ex-info"><strong class="gym20-ex-title">'+titleMarkup+'</strong>' +
           '<span class="gym20-ex-status ' + statusClass + '" style="color:' + statusColor + ' !important;-webkit-text-fill-color:' + statusColor + ' !important">' + statusLabel + '</span>' +
           (stamp ? '<small class="gym20-ex-date">' + esc(stamp.day) + '</small><small class="gym20-ex-time">ساعت ' + esc(stamp.time) + '</small>' : '') +
@@ -325,6 +315,7 @@
       const row=check.closest('.gym20-ex-catalog-row'),reps=String(row?.querySelector('.gym20-ex-reps')?.value||'').trim(),hold=String(row?.querySelector('.gym20-ex-hold')?.value||'').trim();
       return check.value+(reps?' — '+reps+' Reps':'')+(hold?' — '+hold+' Sec':'');
     }):((input?.value||'').trim()?[(input.value||'').trim()]:[]);
+    for(let i=0;i<titles.length;i++)titles[i]=formatExerciseTitle(titles[i]);
     if(!currentStudentId){say('ابتدا هنرجو را انتخاب کنید.',true);$('gym20ExerciseStudentSelect')?.focus();return;}
     if(!titles.length){say('یک حرکت از فهرست انتخاب کنید یا عنوان تمرین را وارد کنید.',true);input?.focus();return;}
     if(titles.some(title=>title.length>120)){say('عنوان هر تمرین حداکثر ۱۲۰ نویسه باشد.',true);return;}
