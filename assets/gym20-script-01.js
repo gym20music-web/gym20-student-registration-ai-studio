@@ -119,56 +119,54 @@ function cleanTelegramUsername(input) {
 // Clipboard helper: keep the legacy copy command synchronous for iOS Safari.
 function safeCopyToClipboard(text, onSuccess) {
     if (!text) return false;
+    const value = String(text);
     const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent || '') ||
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-    if (isIOS) {
-        // iOS may lose the user-gesture permission after an async clipboard rejection.
-        if (fallbackCopy(text, onSuccess)) return true;
-        if (navigator.clipboard && window.isSecureContext) {
-            navigator.clipboard.writeText(String(text)).then(() => {
-                if (onSuccess) onSuccess();
-            }).catch(err => console.error('Clipboard write failed', err));
-        }
-        return false;
-    }
-
+    // Call the modern API directly inside the tap handler (no await or timer).
     if (navigator.clipboard && window.isSecureContext) {
         try {
-            navigator.clipboard.writeText(String(text)).then(() => {
+            const pending = navigator.clipboard.writeText(value);
+            pending.then(() => {
                 if (onSuccess) onSuccess();
-            }).catch(() => fallbackCopy(text, onSuccess));
+            }).catch(err => {
+                console.warn('Clipboard API failed; trying selection fallback', err);
+                fallbackCopy(value, onSuccess);
+            });
             return true;
         } catch (err) {
-            return fallbackCopy(text, onSuccess);
+            // Continue synchronously to the legacy path below.
         }
     }
-    return fallbackCopy(text, onSuccess);
+
+    return fallbackCopy(value, onSuccess);
 }
 
 function fallbackCopy(text, onSuccess) {
-    const textArea = document.createElement('textarea');
-    textArea.value = String(text);
-    textArea.setAttribute('readonly', '');
-    textArea.setAttribute('aria-hidden', 'true');
-    textArea.tabIndex = -1;
-    // iOS Safari can reject copy from an off-screen element with z-index:-1.
-    // Keep the temporary field inside the visible document layer and execute
-    // the legacy copy command synchronously during the user's tap.
-    textArea.style.cssText = 'position:fixed;top:0;left:0;width:2px;height:2px;padding:0;border:0;opacity:0.01;font-size:16px;z-index:2147483647;background:transparent;color:transparent;';
-    document.body.appendChild(textArea);
+    const field = document.createElement('textarea');
+    field.value = String(text);
+    field.setAttribute('aria-hidden', 'true');
+    field.setAttribute('autocomplete', 'off');
+    field.setAttribute('autocorrect', 'off');
+    field.setAttribute('autocapitalize', 'off');
+    field.spellcheck = false;
+    field.tabIndex = -1;
+    // iOS Safari requires a selectable, focusable element in the rendered
+    // viewport. Keep it transparent but not display:none/off-screen.
+    field.style.cssText = 'position:fixed;top:8px;left:8px;width:2px;height:2px;padding:0;border:0;opacity:0.02;font-size:16px;z-index:2147483647;background:transparent;color:transparent;pointer-events:none;';
+    document.body.appendChild(field);
 
     let copied = false;
     try {
-        textArea.focus();
-        textArea.select();
-        textArea.setSelectionRange(0, textArea.value.length);
+        field.focus();
+        field.select();
+        field.setSelectionRange(0, field.value.length);
         copied = document.execCommand('copy') === true;
     } catch (err) {
         console.error('Copy failed', err);
     } finally {
-        textArea.blur();
-        textArea.remove();
+        field.blur();
+        field.remove();
     }
 
     if (copied && onSuccess) onSuccess();
