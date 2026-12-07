@@ -280,6 +280,7 @@
           (stamp ? '<small class="gym20-ex-date">' + esc(stamp.day) + '</small><small class="gym20-ex-time">ساعت ' + esc(stamp.time) + '</small>' : '') +
           '</div><div class="gym20-ex-actions">' +
           (completed ? '<button type="button" class="gym20-ex-restore" data-toggle-exercise="' + esc(x.id) + '" data-completed="true" aria-label="بازگردانی تمرین" title="بازگردانی">↶</button>' : '') +
+          '<button type="button" data-edit-exercise="' + esc(x.id) + '" data-title="' + esc(formatExerciseTitle(x.title)) + '" aria-label="ویرایش تمرین" title="ویرایش تمرین">✎</button>' +
           '<button type="button" data-delete-exercise="' + esc(x.id) + '" aria-label="حذف تمرین" title="حذف تمرین">🗑️</button></div></article>';
       };
       const groups = new Map();
@@ -356,6 +357,20 @@
       await loadStudentExercisesAdmin();
       say(next ? 'تمرین انجام‌شده ثبت شد ✓' : 'تمرین به فهرست در انتظار بازگشت.');
     } catch (e) { say(e.message || 'به‌روزرسانی وضعیت تمرین ناموفق بود.', true); }
+  }
+  async function editExercise(id,currentTitle) {
+    if(!currentStudentId)return;
+    const edited=prompt('عنوان اصلاح‌شده تمرین را وارد کنید:',String(currentTitle||''));
+    if(edited===null)return;
+    if(!edited.trim()){say('عنوان تمرین نمی‌تواند خالی باشد.',true);return;}
+    const title=formatExerciseTitle(edited.trim());
+    if(title.length>120){say('عنوان تمرین حداکثر ۱۲۰ نویسه باشد.',true);return;}
+    try{
+      const {error}=await db().from('student_exercises').update({title}).eq('id',id).eq('student_id',currentStudentId);
+      if(error)throw error;
+      await loadStudentExercisesAdmin();
+      say('عنوان تمرین ویرایش شد ✓');
+    }catch(e){say(e.message||'ویرایش تمرین ناموفق بود.',true);}
   }
   async function deleteExercise(id) {
     if (!currentStudentId || !confirm('این تمرین از برنامه هنرجو حذف شود؟')) return;
@@ -795,6 +810,7 @@
       #gym20ExerciseList .gym20-ex-actions{display:flex;flex:0 0 24px;flex-direction:column;align-items:center;justify-content:center;gap:3px}
       #gym20ExerciseList .gym20-ex-actions button{box-sizing:border-box!important;display:grid!important;place-items:center!important;width:24px!important;min-width:24px!important;max-width:24px!important;height:24px!important;min-height:24px!important;max-height:24px!important;padding:0!important;margin:0!important;border-radius:5px!important;font-size:11px!important;line-height:1!important;white-space:nowrap!important}
       #gym20ExerciseList .gym20-ex-actions button[data-delete-exercise]{width:24px!important;padding:0!important}
+      #gym20ExerciseList .gym20-ex-actions button[data-edit-exercise]{color:#f59e0b!important;border-color:rgba(245,158,11,.35)!important;background:rgba(245,158,11,.08)!important}
       #gym20ExerciseList .gym20-ex-actions button.gym20-ex-restore{width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;padding:0!important;border-radius:5px!important;font:700 14px/1 Arial,sans-serif!important;color:#aeb8c6!important}
       @media(max-width:480px){#gym20ExerciseList .gym20-ex-admin-row{gap:5px;padding:6px!important}#gym20ExerciseList .gym20-ex-title{font-size:9px!important}#gym20ExerciseList .gym20-ex-actions{flex-basis:24px;gap:3px}#gym20ExerciseList .gym20-ex-actions button{width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;padding:0!important;font-size:10px!important}}
       #gym20ExerciseList .gym20-ex-info{width:100%;min-width:0}
@@ -853,6 +869,8 @@
     list.addEventListener('click', event => {
       const toggle = event.target.closest('[data-toggle-exercise]');
       if (toggle) { toggleExercise(toggle.dataset.toggleExercise, toggle.dataset.completed === 'true'); return; }
+      const edit = event.target.closest('[data-edit-exercise]');
+      if (edit) { editExercise(edit.dataset.editExercise, edit.dataset.title); return; }
       const button = event.target.closest('[data-delete-exercise]');
       if (button) deleteExercise(button.dataset.deleteExercise);
     });
