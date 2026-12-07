@@ -12,11 +12,11 @@
     const setSeconds=value=>{if(!seconds&&Number(value)>0)seconds=String(Number(value));};
     const take=(pattern,assign)=>{text=text.replace(pattern,(_,value)=>{assign(value);return ' ';});};
     take(/هر\s*تکرار\s*(\d+(?:\.\d+)?)\s*(?:ثانیه‌ای|ثانیه|secs?|seconds?)/gi,setSeconds);
-    take(/(?:reps?|repetitions?)\s*[:：= -]?\s*(\d+(?:\.\d+)?)/gi,setReps);
+    take(/(?<![0-9])(?:reps?|repetitions?)\s*[:：= -]?\s*(\d+(?:\.\d+)?)/gi,setReps);
     take(/(\d+(?:\.\d+)?)\s*(?:reps?|repetitions?)(?![a-z])/gi,setReps);
     take(/(?:تکرار|بار)\s*[:：= -]?\s*(\d+(?:\.\d+)?)/g,setReps);
     take(/(\d+(?:\.\d+)?)\s*(?:تکرار|بار)/g,setReps);
-    take(/(?:secs?|seconds?)\s*[:：= -]?\s*(\d+(?:\.\d+)?)/gi,setSeconds);
+    take(/(?<![0-9])(?:secs?|seconds?)\s*[:：= -]?\s*(\d+(?:\.\d+)?)/gi,setSeconds);
     take(/(\d+(?:\.\d+)?)\s*(?:secs?|seconds?)(?![a-z])/gi,setSeconds);
     take(/(?:ثانیه‌ای|ثانیه)\s*[:：= -]?\s*(\d+(?:\.\d+)?)/g,setSeconds);
     take(/(\d+(?:\.\d+)?)\s*(?:ثانیه‌ای|ثانیه)/g,setSeconds);
