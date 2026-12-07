@@ -966,6 +966,30 @@
       
       #gym20ExerciseCatalog input.gym20-ex-catalog-value:focus{outline:1px solid #cbd5e1!important;outline-offset:1px!important;border-color:#cbd5e1!important}
       @media(max-width:520px){#gym20ExerciseCatalog .gym20-ex-catalog-row{display:grid!important;grid-template-columns:15px minmax(64px,1fr) 34px 34px!important;grid-template-rows:30px!important;align-items:center!important;column-gap:4px!important;row-gap:0!important;min-height:34px!important;width:100%!important;min-width:0!important;overflow:visible!important}#gym20ExerciseCatalog .gym20-ex-catalog-row>input[type=checkbox]{display:block!important;grid-column:1!important;grid-row:1!important;justify-self:center!important;width:14px!important;height:14px!important;min-width:14px!important;min-height:14px!important}#gym20ExerciseCatalog .gym20-ex-catalog-name{display:block!important;visibility:visible!important;opacity:1!important;grid-column:2!important;grid-row:1!important;min-width:0!important;width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:8px!important;line-height:1.4!important}#gym20ExerciseCatalog input.gym20-ex-reps{display:block!important;visibility:visible!important;opacity:1!important;grid-column:3!important;grid-row:1!important;width:34px!important;min-width:34px!important;max-width:34px!important;height:22px!important;min-height:22px!important;font-size:7px!important}#gym20ExerciseCatalog input.gym20-ex-hold{display:block!important;visibility:visible!important;opacity:1!important;grid-column:4!important;grid-row:1!important;width:34px!important;min-width:34px!important;max-width:34px!important;height:22px!important;min-height:22px!important;font-size:7px!important}}
+      /* Minimal premium checkbox treatment — scoped only to the exercise catalog */
+      #gym20ExerciseCatalog .gym20-ex-catalog-row>input[type="checkbox"]{
+        appearance:none!important;-webkit-appearance:none!important;position:relative!important;
+        box-sizing:border-box!important;display:grid!important;place-items:center!important;
+        width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;
+        margin:0!important;padding:0!important;border:1px solid rgba(203,213,225,.42)!important;
+        border-radius:5px!important;background:linear-gradient(145deg,#202630,#11151b)!important;
+        box-shadow:inset 0 1px 2px rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.16)!important;
+        accent-color:transparent!important;cursor:pointer!important;transition:border-color .16s ease,background .16s ease,box-shadow .16s ease,transform .16s ease!important
+      }
+      #gym20ExerciseCatalog .gym20-ex-catalog-row>input[type="checkbox"]::after{
+        content:"";width:4px;height:8px;border:solid #17191e;border-width:0 2px 2px 0;
+        opacity:0;transform:translateY(-1px) rotate(45deg) scale(.65);transition:opacity .14s ease,transform .14s ease
+      }
+      #gym20ExerciseCatalog .gym20-ex-catalog-row>input[type="checkbox"]:checked{
+        border-color:#d8bd8b!important;background:linear-gradient(145deg,#e4d0a8,#b99a68)!important;
+        box-shadow:0 0 0 2px rgba(216,189,139,.09),inset 0 1px rgba(255,255,255,.3)!important
+      }
+      #gym20ExerciseCatalog .gym20-ex-catalog-row>input[type="checkbox"]:checked::after{opacity:1;transform:translateY(-1px) rotate(45deg) scale(1)}
+      #gym20ExerciseCatalog .gym20-ex-catalog-row>input[type="checkbox"]:hover{border-color:rgba(216,189,139,.82)!important}
+      #gym20ExerciseCatalog .gym20-ex-catalog-row>input[type="checkbox"]:focus-visible{outline:2px solid rgba(216,189,139,.62)!important;outline-offset:3px!important}
+      #gym20ExerciseCatalog .gym20-ex-catalog-row>input[type="checkbox"]:active{transform:scale(.92)!important}
+      @media(max-width:520px){#gym20ExerciseCatalog .gym20-ex-catalog-row>input[type="checkbox"]{width:15px!important;height:15px!important;min-width:15px!important;min-height:15px!important}}
+
     `;
     document.head.appendChild(catalogStyle);
     window.loadExerciseStudents = loadExerciseStudents;
