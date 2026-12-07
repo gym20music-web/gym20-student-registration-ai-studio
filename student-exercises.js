@@ -276,7 +276,7 @@
         const statusLabel = completed ? '✓ انجام‌شده' : overdue ? 'انجام‌نشده' : 'در انتظار انجام';
         const titleMarkup=highlightExerciseTitle(formatExerciseTitle(x.title));
         return '<article class="gym20-ex-admin-row"><div class="gym20-ex-info"><strong class="gym20-ex-title">'+titleMarkup+'</strong>' +
-          '<span class="gym20-ex-status ' + statusClass + '" style="color:' + statusColor + ' !important;-webkit-text-fill-color:' + statusColor + ' !important">' + statusLabel + '</span>' +
+          '<button type="button" class="gym20-ex-check ' + statusClass + '" data-toggle-exercise="' + esc(x.id) + '" data-completed="' + completed + '" aria-label="' + (completed ? 'بازگردانی تمرین' : 'ثبت انجام تمرین') + '" title="' + (completed ? 'بازگردانی' : 'انجام شد') + '"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.2 3.6 3.6 7.4-7.5"/></svg><span>' + statusLabel + '</span></button>' +
           (stamp ? '<small class="gym20-ex-date">' + esc(stamp.day) + '</small><small class="gym20-ex-time">ساعت ' + esc(stamp.time) + '</small>' : '') +
           '</div><div class="gym20-ex-actions">' +
           (completed ? '<button type="button" class="gym20-ex-restore" data-toggle-exercise="' + esc(x.id) + '" data-completed="true" aria-label="بازگردانی تمرین" title="بازگردانی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v5h5"/><path d="M4.5 12a8 8 0 1 0 2.2-5.5L3 12"/></svg></button>' : '') +
@@ -891,6 +891,15 @@
       }
       #gym20ExerciseList .gym20-ex-actions button svg{width:13px!important;height:13px!important}
       #gym20ExerciseList .gym20-ex-actions button:focus-visible{outline:1px solid currentColor!important;outline-offset:2px!important}
+
+      #gym20ExerciseList .gym20-ex-check{display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;width:auto!important;min-width:0!important;min-height:22px!important;padding:0!important;margin:1px 0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#eab308!important;font:700 8px Vazirmatn,sans-serif!important;cursor:pointer!important;text-align:right!important}
+      #gym20ExerciseList .gym20-ex-check svg{box-sizing:border-box!important;flex:0 0 16px!important;width:16px!important;height:16px!important;padding:2px!important;border:1.3px solid rgba(203,213,225,.58)!important;border-radius:5px!important;background:rgba(255,255,255,.025)!important;stroke:transparent!important;fill:none!important;stroke-width:2.2!important;stroke-linecap:round!important;stroke-linejoin:round!important;transition:background .16s ease,border-color .16s ease,transform .16s ease!important}
+      #gym20ExerciseList .gym20-ex-check.is-completed{color:#86c99b!important}
+      #gym20ExerciseList .gym20-ex-check.is-completed svg{border-color:#6fba8a!important;background:linear-gradient(145deg,#347b52,#245b3d)!important;stroke:#f2fff5!important}
+      #gym20ExerciseList .gym20-ex-check.is-overdue svg{border-color:rgba(239,68,68,.65)!important}
+      #gym20ExerciseList .gym20-ex-check:active svg{transform:scale(.9)!important}
+      #gym20ExerciseList .gym20-ex-check:focus-visible{outline:1px solid rgba(203,213,225,.65)!important;outline-offset:3px!important;border-radius:3px!important}
+      @media(hover:hover){#gym20ExerciseList .gym20-ex-check:hover svg{border-color:#cbd5e1!important}}
 
 `;
 
