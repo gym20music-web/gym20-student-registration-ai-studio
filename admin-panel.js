@@ -99,8 +99,8 @@
     if(!client||!window.gym20OwnerAuthorized)return;
     try{
       const {data,error}=await client.schema('gym20').from('site_settings').select('value').eq('key','student_push_config').maybeSingle();if(error)throw error;
-      const v={enabled:true,reminder_1_hours:6,reminder_2_hours:2,reminder_1_template:'{student} عزیز، خوبی؟ 🌱 کلاس ما {relative}، {day} ساعت {time} برگزار می‌شود. منتظرت هستم!',reminder_2_template:'{student} عزیز 💪 آماده‌ای؟ کلاس شما {relative}، {day} ساعت {time} شروع می‌شود. به امید دیدار!',...(data?.value||{})};
-      $('notificationEnabled').checked=v.enabled!==false;$('reminderOne').value=v.reminder_1_hours??6;$('reminderTwo').value=v.reminder_2_hours??2;$('reminderOneText').value=v.reminder_1_template;$('reminderTwoText').value=v.reminder_2_template;
+      const v={reminder_1_hours:6,reminder_2_hours:2,reminder_1_template:'{student} عزیز، خوبی؟ 🌱 کلاس ما {relative}، {day} ساعت {time} برگزار می‌شود. منتظرت هستم!',reminder_2_template:'{student} عزیز 💪 آماده‌ای؟ کلاس شما {relative}، {day} ساعت {time} شروع می‌شود. به امید دیدار!',...(data?.value||{}),enabled:true};
+      $('reminderOne').value=v.reminder_1_hours??6;$('reminderTwo').value=v.reminder_2_hours??2;$('reminderOneText').value=v.reminder_1_template;$('reminderTwoText').value=v.reminder_2_template;
       $('notificationStatus').textContent='تنظیمات فعلی دریافت شد.';
     }catch(e){$('notificationStatus').textContent=e.message||'دریافت تنظیمات اعلان ناموفق بود.';}
   }
@@ -114,7 +114,7 @@
     try{
       const {data,error:readError}=await client.schema('gym20').from('site_settings').select('value').eq('key','student_push_config').maybeSingle();if(readError)throw readError;
       const {data:{user},error:authError}=await client.auth.getUser();if(authError)throw authError;
-      const value={...(data?.value||{}),enabled:$('notificationEnabled').checked,reminder_1_hours:first,reminder_2_hours:second,reminder_1_template:one,reminder_2_template:two,updated_at:new Date().toISOString()};
+      const value={...(data?.value||{}),enabled:true,reminder_1_hours:first,reminder_2_hours:second,reminder_1_template:one,reminder_2_template:two,updated_at:new Date().toISOString()};
       delete value.vapid_private_key;
       const {error}=await client.schema('gym20').from('site_settings').upsert({key:'student_push_config',value,updated_at:new Date().toISOString(),updated_by:user?.id||null},{onConflict:'key'});if(error)throw error;
       $('notificationStatus').textContent='تنظیمات یادآوری ذخیره شد ✓';
