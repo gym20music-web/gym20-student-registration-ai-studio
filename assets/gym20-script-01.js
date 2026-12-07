@@ -1758,10 +1758,11 @@ function openGym20StudentCardLookup(){
       '#gym20StudentCardLookup .g20-lookup-btn.primary{flex:1;background:linear-gradient(135deg,#e7cb91,#b98e4c);border-color:#e7cb91;color:#17130d}',
       '#gym20StudentCardLookup .g20-lookup-btn:disabled{opacity:.55;cursor:wait}',
       '#gym20StudentCardLookup .g20-lookup-error{margin-top:9px;color:#fda4af;font:500 10px/1.8 Vazirmatn,sans-serif;min-height:0}',
-      '#gym20StudentCardLookup .g20-result-list{display:grid;gap:9px;margin-top:13px}',
-      '#gym20StudentCardLookup .g20-result-card{padding:11px;border:1px solid rgba(218,190,133,.22);border-radius:12px;background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.018))}',
+      '#gym20StudentCardLookup .g20-result-list{display:grid;gap:7px;margin-top:10px}',
+      '#gym20StudentCardLookup .g20-result-card{padding:10px;border:1px solid rgba(218,190,133,.19);border-radius:11px;background:linear-gradient(135deg,rgba(255,255,255,.045),rgba(255,255,255,.015))}',
       '#gym20StudentCardLookup .g20-result-name{font:800 12px Vazirmatn,sans-serif;color:#f0d59a}',
       '#gym20StudentCardLookup .g20-result-caption{font:400 9px Vazirmatn,sans-serif;color:#9ca8b8;margin-top:2px}',
+      '#gym20StudentCardLookup .g20-result-actions .copy.copied{background:rgba(74,222,128,.13);border-color:rgba(74,222,128,.38);color:#86efac}',
       '#gym20StudentCardLookup .g20-result-url{margin-top:9px;padding:8px 9px;border-radius:8px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.07);font:500 10px Montserrat,Arial,sans-serif;color:#dbe4ef;overflow-wrap:anywhere;text-align:left}',
       '#gym20StudentCardLookup .g20-result-actions{display:flex;gap:7px;margin-top:9px}',
       '#gym20StudentCardLookup .g20-result-actions .g20-lookup-btn{flex:1;display:flex;align-items:center;justify-content:center;text-decoration:none}',
@@ -1823,15 +1824,23 @@ function openGym20StudentCardLookup(){
         const code=String(student.public_code||'').toLowerCase();
         const valid=/^[0-9a-f]{12}$/.test(code);
         const url=valid?'https://gym20.ir/s/'+encodeURIComponent(code):'';
-        return '<article class="g20-result-card"><div class="g20-result-name">'+esc(student.full_name||'هنرجو')+'</div><div class="g20-result-caption">لینک اختصاصی کارت جلسات</div>'+
-          (valid?'<div class="g20-result-url" dir="ltr">'+esc(url)+'</div><div class="g20-result-actions"><a class="g20-lookup-btn open" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">مشاهده کارت جلسات</a><button class="g20-lookup-btn" type="button" data-copy-student-url="'+esc(url)+'">کپی لینک</button></div><div class="g20-result-status" aria-live="polite"></div>':'<div class="g20-result-caption" style="color:#fbbf8a;margin-top:8px">هنوز لینک اختصاصی این هنرجو در پنل مدیریت ساخته نشده است.</div>')+
+        return '<article class="g20-result-card"><div class="g20-result-name">'+esc(student.full_name||'هنرجو')+'</div>'+
+          (valid?'<div class="g20-result-url" dir="ltr">'+esc(url)+'</div><div class="g20-result-actions"><a class="g20-lookup-btn open" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">مشاهده کارت جلسات</a><button class="g20-lookup-btn copy" type="button" data-copy-student-url="'+esc(url)+'">کپی لینک</button></div>':'<div class="g20-result-caption" style="color:#fbbf8a;margin-top:7px">هنوز لینک اختصاصی این هنرجو در پنل مدیریت ساخته نشده است.</div>')+
           '</article>';
       }).join('');
       panel.innerHTML='<div class="g20-lookup-head"><span class="g20-lookup-mark">'+icon+'</span><div><h3 class="g20-lookup-title" id="g20LookupTitle">کارت اختصاصی هنرجو</h3><div class="g20-result-caption">لینک مستقیم مشابه لینک پنل مدیریت</div></div></div><div class="g20-result-list">'+cards+'</div><div class="g20-lookup-actions"><button class="g20-lookup-btn" id="g20LookupAgain" type="button">جست‌وجوی شماره دیگر</button><button class="g20-lookup-btn primary" id="g20LookupDone" type="button">بستن</button></div>';
       panel.querySelectorAll('[data-copy-student-url]').forEach(button=>{
         button.addEventListener('click',()=>{
-          const status=button.closest('.g20-result-card')?.querySelector('.g20-result-status');
-          safeCopyToClipboard(button.dataset.copyStudentUrl,()=>{if(status)status.textContent='لینک کارت کپی شد.';});
+          const originalText='کپی لینک';
+          const started=safeCopyToClipboard(button.dataset.copyStudentUrl,()=>{
+            button.textContent='کپی شد ✓';
+            button.classList.add('copied');
+            setTimeout(()=>{button.textContent=originalText;button.classList.remove('copied');},2000);
+          });
+          if(!started){
+            button.textContent='کپی نشد';
+            setTimeout(()=>{button.textContent=originalText;},2000);
+          }
         });
       });
       panel.querySelector('#g20LookupAgain').addEventListener('click',()=>renderForm(''));
