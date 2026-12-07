@@ -4,6 +4,31 @@
   window.gym20ExerciseModuleError = '';
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function parseExerciseTitle(rawTitle){
+    const normalizeDigits=value=>String(value??'').replace(/[۰-۹٠-٩]/g,ch=>{const fa='۰۱۲۳۴۵۶۷۸۹',ar='٠١٢٣٤٥٦٧٨٩';return String(fa.indexOf(ch)>=0?fa.indexOf(ch):ar.indexOf(ch));});
+    let text=normalizeDigits(rawTitle).replace(/[–—]/g,' ').replace(/\s+/g,' ').trim();
+    let reps='',seconds='';
+    const setReps=value=>{if(!reps)reps=String(Math.round(Number(value)));};
+    const setSeconds=value=>{if(!seconds)seconds=String(Math.round(Number(value)));};
+    const take=(pattern,assign)=>{text=text.replace(pattern,(_,value)=>{if(Number(value)>0)assign(value);return ' ';});};
+    take(/(\d+(?:\.\d+)?)\s*(?:reps?|repetitions?)(?![a-z])/gi,setReps);
+    take(/(\d+(?:\.\d+)?)\s*(?:تکرار|بار)/g,setReps);
+    take(/\b(?:reps?|repetitions?)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/gi,setReps);
+    take(/(\d+(?:\.\d+)?)\s*(?:secs?|seconds?)(?![a-z])/gi,setSeconds);
+    take(/(\d+(?:\.\d+)?)\s*(?:ثانیه‌ای|ثانیه)/g,setSeconds);
+    take(/\b(?:hold\s*)?(?:secs?|seconds?)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/gi,setSeconds);
+    take(/(?:ثانیه‌ای|ثانیه)\s*(\d+(?:\.\d+)?)/g,setSeconds);
+    take(/(\d+(?:\.\d+)?)\s*(?:mins?|minutes?|دقیقه)(?![a-z])/gi,value=>setSeconds(Number(value)*60));
+    take(/\b(?:mins?|minutes?)\s*(\d+(?:\.\d+)?)/gi,value=>setSeconds(Number(value)*60));
+    text=text.replace(/\b(?:each|every|per|hold|reps?|repetitions?|secs?|seconds?|mins?|minutes?)\b|هر|به\s*مدت|تکرار|بار|ثانیه‌ای|ثانیه|دقیقه/g,' ');
+    if(!reps){
+      let match=text.match(/(?:^|\s)(\d+(?:\.\d+)?)\s*$/);
+      if(match){setReps(match[1]);text=text.slice(0,match.index).trim();}
+      else if(!seconds&&(match=text.match(/^(\d+(?:\.\d+)?)\s+(.+)$/))){setReps(match[1]);text=match[2].trim();}
+    }
+    const movement=text.replace(/[|,:;()[\]{}]+/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g,'').trim()||'تمرین';
+    return {movement,reps,seconds};
+  }
   let students = [];
   let currentStudentId = '';
   let currentTermId = '';
@@ -235,37 +260,7 @@
         const statusClass = completed ? 'is-completed' : overdue ? 'is-overdue' : 'is-pending';
         const statusColor = completed ? '#22c55e' : overdue ? '#ef4444' : '#eab308';
         const statusLabel = completed ? '✓ انجام‌شده' : overdue ? 'انجام‌نشده' : 'در انتظار انجام';
-        const normalizeDigits=value=>String(value).replace(/[۰-۹٠-٩]/g,ch=>{const fa='۰۱۲۳۴۵۶۷۸۹',ar='٠١٢٣٤٥٦٧٨٩';return String(fa.indexOf(ch)>=0?fa.indexOf(ch):ar.indexOf(ch));});
-        const rawTitle=String(x.title||'').trim();
-        const titleParts=rawTitle.split(/\s+—\s+/);
-        let movement=titleParts.shift()||'تمرین',reps='',seconds='';
-        // Support both structured titles and older compact titles such as "Reps60Push-Up".
-        const compact=normalizeDigits(movement).match(/^(Reps|Hold\s*Sec|Sec)\s*(\d+(?:\.\d+)?)\s*(.+)$/i);
-        if(compact){
-          if(/^Reps$/i.test(compact[1]))reps=String(Math.round(Number(compact[2])));
-          else seconds=String(Math.round(Number(compact[2])));
-          movement=compact[3].trim()||'تمرین';
-        }
-        titleParts.forEach(part=>{
-          const value=normalizeDigits(part).trim();
-          let match=value.match(/^(\d+)\s*(Reps|Hold\s+Sec|Sec)$/i);
-          if(match){if(/^Reps$/i.test(match[2]))reps=match[1];else seconds=match[1];return;}
-          match=value.match(/^(?:Reps\s*)?(\d+)\s*(?:Sec|Seconds?)$/i);
-          if(match){seconds=match[1];return;}
-        });
-        if(!reps&&!seconds){
-          const normalized=normalizeDigits(movement).trim();
-          const match=normalized.match(/^(.*?)\s+(\d+(?:\.\d+)?)\s*(min|mins|minute|minutes|sec|secs|second|seconds|s)?$/i);
-          if(match){
-            const amount=Number(match[2]),unit=(match[3]||'').toLowerCase();
-            if(Number.isFinite(amount)&&amount>0){
-              movement=match[1].trim()||movement;
-              if(/^(min|mins|minute|minutes)$/.test(unit))seconds=String(Math.round(amount*60));
-              else if(/^(sec|secs|second|seconds|s)$/.test(unit))seconds=String(Math.round(amount));
-              else reps=String(Math.round(amount));
-            }
-          }
-        }
+        const {movement,reps,seconds}=parseExerciseTitle(x.title);
         const metrics=(reps?'<span class="gym20-ex-admin-metric"><span class="gym20-ex-admin-unit">Reps</span><b class="gym20-ex-admin-number">'+esc(reps)+'</b></span>':'')+(seconds?'<span class="gym20-ex-admin-metric"><span class="gym20-ex-admin-unit">Sec</span><b class="gym20-ex-admin-number">'+esc(seconds)+'</b></span>':'');
         const alignedTitle=metrics+'<span class="gym20-ex-admin-movement">'+esc(movement)+'</span>';
         return '<article class="gym20-ex-admin-row"><div class="gym20-ex-info"><strong class="gym20-ex-title">'+alignedTitle+'</strong>' +
