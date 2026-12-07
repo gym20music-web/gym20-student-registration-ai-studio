@@ -8,7 +8,7 @@
     const source=String(rawTitle??'');
     const numeric='[0-9۰-۹٠-٩]+(?:[.,٫][0-9۰-۹٠-٩]+)?';
     const units='(?:reps?|repetitions?|secs?|seconds?|mins?|minutes?|تکرار|بار|ثانیه‌ای|ثانیه|دقیقه)';
-    const metricPattern=new RegExp('(?:'+numeric+'\\\\s*'+units+')|(?:'+units+'\\\\s*[:：=–—-]?\\\\s*'+numeric+')','gi');
+    const metricPattern=new RegExp('(?:'+numeric+'\\s*'+units+')|(?:'+units+'\\s*[:：=–—-]?\\s*'+numeric+')','gi');
     let html='',last=0,match;
     while((match=metricPattern.exec(source))){
       html+=esc(source.slice(last,match.index))+'<span class="gym20-ex-admin-highlight">'+esc(match[0])+'</span>';
