@@ -1530,10 +1530,9 @@ document.getElementById('autoCommitBtn').onclick=async()=>{
 function openReceiptChannelPicker(phone,telegramLink){
  const digits=toEnglishDigits(String(phone||'')).replace(/\D/g,'');
  const smsHref=digits?'sms:'+digits:'sms:';
- const note='سلام، فیش واریزی را ارسال می‌کنم.';
- const tgHref=String(telegramLink||'').trim()||('https://t.me/share/url?text='+encodeURIComponent(note));
+ const tgHref=String(telegramLink||'').trim()||'https://t.me/';
  const waNumber=digits.startsWith('0')?'98'+digits.slice(1):digits;
- const waHref=waNumber?'https://wa.me/'+waNumber+'?text='+encodeURIComponent(note):'https://wa.me/?text='+encodeURIComponent(note);
+ const waHref=waNumber?'https://wa.me/'+waNumber:'https://wa.me/';
  const modal=document.createElement('div');modal.id='g20ReceiptChannelModal';
  modal.innerHTML='<style>'+
  '#g20ReceiptChannelModal{position:fixed;inset:0;z-index:1000000;display:grid;place-items:center;padding:18px;background:rgba(3,6,11,.82);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);font-family:Vazirmatn,sans-serif}'+
