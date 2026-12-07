@@ -11,6 +11,7 @@
     const setReps=value=>{if(!reps&&Number(value)>0)reps=String(Math.round(Number(value)));};
     const setSeconds=value=>{if(!seconds&&Number(value)>0)seconds=String(Math.round(Number(value)));};
     const take=(pattern,assign)=>{text=text.replace(pattern,(_,value)=>{assign(value);return ' ';});};
+    take(/\b(?:reps?|repetitions?)\s*[:：=-]?\s*(\d+(?:\.\d+)?)\s*(?:secs?|seconds?)(?![a-z])/gi,setSeconds);
     take(/\b(?:reps?|repetitions?)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/gi,setReps);
     take(/(\d+(?:\.\d+)?)\s*(?:reps?|repetitions?)(?![a-z])/gi,setReps);
     take(/(?:تکرار|بار)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/g,setReps);
