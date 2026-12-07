@@ -1192,9 +1192,12 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       $('stDeleteTerm').disabled=!preferredTermId;
       S.termId=preferredTermId;
       window.gym20SelectedStudentContext={studentId:String(id||''),termId:preferredTermId,studentName:String(student?.full_name||''),terms:S.terms};
-      window.dispatchEvent(new CustomEvent('gym20:student-selected',{detail:window.gym20SelectedStudentContext}));
       if(preferredTermId) await loadTerm(preferredTermId);
       else say('پرونده هنرجو دریافت شد؛ هنوز ترمی برای او ثبت نشده است.');
+      // Publish the integrated student context only after the selected term has finished loading.
+      // This gives the individual-exercise module one authoritative, fully hydrated selection.
+      window.gym20SelectedStudentContext={studentId:String(id||''),termId:preferredTermId,studentName:String(student?.full_name||''),terms:S.terms};
+      window.dispatchEvent(new CustomEvent('gym20:student-selected',{detail:window.gym20SelectedStudentContext}));
     }catch(e){say(e.message||'دریافت پرونده ناموفق بود.',true);}
   }
 
