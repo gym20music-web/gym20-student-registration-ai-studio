@@ -6,18 +6,21 @@
     const normalizeDigits=value=>String(value??'').replace(/[۰-۹٠-٩]/g,ch=>{const fa='۰۱۲۳۴۵۶۷۸۹',ar='٠١٢٣٤٥٦٧٨٩';return String(fa.indexOf(ch)>=0?fa.indexOf(ch):ar.indexOf(ch));});
     let text=normalizeDigits(rawTitle).replace(/[–—]/g,' ').replace(/\s+/g,' ').trim();
     let reps='',seconds='';
-    const setReps=value=>{if(!reps)reps=String(Math.round(Number(value)));};
-    const setSeconds=value=>{if(!seconds)seconds=String(Math.round(Number(value)));};
-    const take=(pattern,assign)=>{text=text.replace(pattern,(_,value)=>{if(Number(value)>0)assign(value);return ' ';});};
-    take(/(\d+(?:\.\d+)?)\s*(?:reps?|repetitions?)(?![a-z])/gi,setReps);
-    take(/(\d+(?:\.\d+)?)\s*(?:تکرار|بار)/g,setReps);
+    const setReps=value=>{if(!reps&&Number(value)>0)reps=String(Math.round(Number(value)));};
+    const setSeconds=value=>{if(!seconds&&Number(value)>0)seconds=String(Math.round(Number(value)));};
+    const take=(pattern,assign)=>{text=text.replace(pattern,(_,value)=>{assign(value);return ' ';});};
     take(/\b(?:reps?|repetitions?)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/gi,setReps);
-    take(/(\d+(?:\.\d+)?)\s*(?:secs?|seconds?)(?![a-z])/gi,setSeconds);
-    take(/(\d+(?:\.\d+)?)\s*(?:ثانیه‌ای|ثانیه)/g,setSeconds);
+    take(/(\d+(?:\.\d+)?)\s*(?:reps?|repetitions?)(?![a-z])/gi,setReps);
+    take(/(?:تکرار|بار)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/g,setReps);
+    take(/(\d+(?:\.\d+)?)\s*(?:تکرار|بار)/g,setReps);
     take(/\b(?:hold\s*)?(?:secs?|seconds?)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/gi,setSeconds);
-    take(/(?:ثانیه‌ای|ثانیه)\s*(\d+(?:\.\d+)?)/g,setSeconds);
-    take(/(\d+(?:\.\d+)?)\s*(?:mins?|minutes?|دقیقه)(?![a-z])/gi,value=>setSeconds(Number(value)*60));
-    take(/\b(?:mins?|minutes?)\s*(\d+(?:\.\d+)?)/gi,value=>setSeconds(Number(value)*60));
+    take(/(\d+(?:\.\d+)?)\s*(?:secs?|seconds?)(?![a-z])/gi,setSeconds);
+    take(/(?:ثانیه‌ای|ثانیه)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/g,setSeconds);
+    take(/(\d+(?:\.\d+)?)\s*(?:ثانیه‌ای|ثانیه)/g,setSeconds);
+    take(/\b(?:mins?|minutes?)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/gi,value=>setSeconds(Number(value)*60));
+    take(/(\d+(?:\.\d+)?)\s*(?:mins?|minutes?)(?![a-z])/gi,value=>setSeconds(Number(value)*60));
+    take(/دقیقه\s*[:：=-]?\s*(\d+(?:\.\d+)?)/g,value=>setSeconds(Number(value)*60));
+    take(/(\d+(?:\.\d+)?)\s*دقیقه/g,value=>setSeconds(Number(value)*60));
     text=text.replace(/\b(?:each|every|per|hold|reps?|repetitions?|secs?|seconds?|mins?|minutes?)\b|هر|به\s*مدت|تکرار|بار|ثانیه‌ای|ثانیه|دقیقه/g,' ');
     if(!reps){
       let match=text.match(/(?:^|\s)(\d+(?:\.\d+)?)\s*$/);
@@ -491,7 +494,7 @@
       const done=!!item.is_completed;
       const stamp=Date.parse(item.created_at||'');
       const {movement,reps,seconds}=parseExerciseTitle(item.title);
-      const metrics=(reps?'<span class="exercise-metric"><span class="exercise-unit">Reps</span><b class="exercise-number">'+esc(reps)+'</b></span>':'')+(seconds?'<span class="exercise-metric"><span class="exercise-unit">Sec</span><b class="exercise-number">'+esc(seconds)+'</b></span>':'');
+      const metrics=(reps?'<span class="exercise-metric"><span class="exercise-unit">Reps</span><b class="exercise-number">'+esc(reps)+'</b></span>':'')+(reps&&seconds?'<span class="exercise-metric-separator">-</span>':'')+(seconds?'<span class="exercise-metric"><span class="exercise-unit">Sec</span><b class="exercise-number">'+esc(seconds)+'</b></span>':'');
       return '<label class="exercise-row '+(done?'completed':'')+'" data-exercise-row="'+esc(item.id)+'" data-created-at="'+(Number.isFinite(stamp)?stamp:0)+'"><input type="checkbox" data-exercise-id="'+esc(item.id)+'" '+(done?'checked':'')+'>'+metrics+'<span class="exercise-title">'+esc(movement)+'</span><span class="exercise-checkmark">'+(done?'✓':'')+'</span></label>';
     }).join('');
   }
