@@ -104,14 +104,32 @@
       return {day, time};
     } catch (_) { return {day:date.toLocaleDateString('fa-IR'), time:date.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'})}; }
   }
+  function getIntegratedStudentContext() {
+    const context=window.gym20SelectedStudentContext||{};
+    return {...context,studentId:String(context.studentId||$('stStudentSelected')?.dataset.studentId||'')};
+  }
+  function ensureExerciseStudentOption(select,studentId,studentName='') {
+    if(!select||!studentId)return;
+    if(!Array.from(select.options).some(option=>String(option.value)===String(studentId))){
+      const context=getIntegratedStudentContext();
+      const label=String(studentName||context.studentName||$('stStudentSelected')?.textContent||'هنرجوی انتخاب‌شده').trim();
+      select.add(new Option(label,studentId));
+    }
+    select.value=String(studentId);
+  }
   function renderExerciseStudentOptions(select) {
-    const selected = currentStudentId || select.value;
-    select.innerHTML = '<option value="">انتخاب هنرجو…</option>' + students.map(s =>
+    const context=getIntegratedStudentContext();
+    const selected=context.studentId||currentStudentId||select.value;
+    const options=students.slice();
+    if(selected&&!options.some(s=>String(s.id)===String(selected))){
+      options.unshift({id:selected,full_name:context.studentName||'هنرجوی انتخاب‌شده',is_active:true});
+    }
+    select.innerHTML = '<option value="">انتخاب هنرجو…</option>' + options.map(s =>
       '<option value="' + esc(s.id) + '">' + esc(s.full_name) + (s.is_active ? '' : ' · غیرفعال') + '</option>'
     ).join('');
-    if (selected && students.some(s => String(s.id) === String(selected))) select.value = selected;
-    else if (students.length === 1) { currentStudentId = String(students[0].id); select.value = currentStudentId; }
-    else select.value = '';
+    if(selected){currentStudentId=String(selected);select.value=currentStudentId;}
+    else if (options.length === 1) { currentStudentId = String(options[0].id); select.value = currentStudentId; }
+    else {currentStudentId='';select.value = '';}
   }
   async function loadExerciseStudents() {
     const select = $('gym20ExerciseStudentSelect');
@@ -149,11 +167,7 @@
     const studentId=String(detail.studentId||''),termId=String(detail.termId||'');
     const revision=++selectionRevision;
     currentStudentId=studentId;
-    if(studentId&&!Array.from(select.options).some(option=>String(option.value)===studentId)){
-      const label=String(detail.studentName||$('stStudentSelected')?.textContent||'هنرجوی انتخاب‌شده').trim();
-      select.add(new Option(label,studentId,true,true));
-    }
-    select.value=studentId;
+    ensureExerciseStudentOption(select,studentId,detail.studentName);
     if(revision!==selectionRevision)return;
     currentTermId='';
     if(!studentId){
@@ -230,7 +244,13 @@
   async function loadStudentExercisesAdmin() {
     const select = $('gym20ExerciseStudentSelect'), list = $('gym20ExerciseList');
     if (!select || !list) return;
-    const requestedStudentId=String(select.value||''),requestedTermId=String($('gym20ExerciseTermSelect')?.value||currentTermId||''),revision=selectionRevision;
+    const context=getIntegratedStudentContext();
+    const requestedStudentId=String(context.studentId||select.value||currentStudentId||'');
+    if(requestedStudentId)ensureExerciseStudentOption(select,requestedStudentId,context.studentName);
+    const contextTermId=String(context.termId||'');
+    const termSelect=$('gym20ExerciseTermSelect');
+    if(contextTermId&&Array.from(termSelect?.options||[]).some(option=>String(option.value)===contextTermId))termSelect.value=contextTermId;
+    const requestedTermId=String(termSelect?.value||currentTermId||contextTermId||''),revision=selectionRevision;
     currentStudentId = requestedStudentId;
     if (!currentStudentId) {
       list.innerHTML = '';
@@ -318,13 +338,20 @@
       return check.value+(reps?' — '+reps+' Reps':'')+(hold?' — '+hold+' Sec':'');
     }):((input?.value||'').trim()?[(input.value||'').trim()]:[]);
     for(let i=0;i<titles.length;i++)titles[i]=formatExerciseTitle(titles[i]);
-    if(!currentStudentId){say('ابتدا هنرجو را انتخاب کنید.',true);$('gym20ExerciseStudentSelect')?.focus();return;}
+    const context=getIntegratedStudentContext();
+    const selectedStudentId=String(context.studentId||$('gym20ExerciseStudentSelect')?.value||currentStudentId||'');
+    if(!selectedStudentId){say('ابتدا هنرجو را از بخش هنرجویان و ترم‌ها انتخاب کنید.',true);$('gym20ExerciseStudentSelect')?.focus();return;}
+    ensureExerciseStudentOption($('gym20ExerciseStudentSelect'),selectedStudentId,context.studentName);
+    currentStudentId=selectedStudentId;
     if(!titles.length){say('یک حرکت از فهرست انتخاب کنید یا عنوان تمرین را وارد کنید.',true);input?.focus();return;}
     if(titles.some(title=>title.length>120)){say('عنوان هر تمرین حداکثر ۱۲۰ نویسه باشد.',true);return;}
     button.disabled=true;
     try{
-      currentTermId=$('gym20ExerciseTermSelect')?.value||currentTermId;
-      if(!currentTermId){say('ابتدا ترم تمرین را انتخاب کنید.',true);return;}
+      const termSelect=$('gym20ExerciseTermSelect');
+      if(!String(termSelect?.value||currentTermId||''))await loadStudentTermsForExercises(selectedStudentId,Array.isArray(context.terms)?context.terms:null);
+      if(context.termId&&Array.from(termSelect?.options||[]).some(option=>String(option.value)===String(context.termId)))termSelect.value=String(context.termId);
+      currentTermId=String(termSelect?.value||currentTermId||'');
+      if(!currentTermId){say('برای این هنرجو ترم تمرین پیدا نشد؛ ابتدا ترم او را بررسی کنید.',true);return;}
       const rows=titles.map(title=>({student_id:currentStudentId,term_id:currentTermId,title}));
       const {error}=await db().from('student_exercises').insert(rows);
       if(error)throw error;
