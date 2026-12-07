@@ -660,9 +660,15 @@ function updateDynamicRules(){
     const typeRules=(appData.rules&&appData.rules[currentClassType])||'';
     const onlineRules=currentClassMode==='online'?(appData.rules&&appData.rules.online)||'':'';
     safeSetText('activeRuleBadge',`شرایط انتخابی: کلاس ${modeName} - ${cN[currentClassType]||''} - ترم ${currentSessions} جلسه`);
-    safeSetText('classTypeRuleText',[typeRules,onlineRules].filter(Boolean).join('\n'));
-    safeSetText('sessionRuleText',(appData.rules&&appData.rules['s'+currentSessions])||'');
-    safeSetText('generalRuleText',(appData.rules&&appData.rules.general)||'');
+    const renderDurationEmphasis=(id,value)=>{
+        const el=document.getElementById(id);if(!el)return;
+        const escaped=String(value||'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+        el.innerHTML=escaped.replace(/(۶۰|60|۹۰|90)\\s*دقیقه/g,'<strong style="font-weight:900;color:inherit">$&</strong>');
+        el.style.whiteSpace='pre-line';
+    };
+    renderDurationEmphasis('classTypeRuleText',[typeRules,onlineRules].filter(Boolean).join('\\n'));
+    renderDurationEmphasis('sessionRuleText',(appData.rules&&appData.rules['s'+currentSessions])||'');
+    renderDurationEmphasis('generalRuleText',(appData.rules&&appData.rules.general)||'');
 }
 
 function calculatePrice(){
@@ -1521,6 +1527,18 @@ document.getElementById('autoCommitBtn').onclick=async()=>{
     }
 };
 
+function openReceiptChannelPicker(phone){
+ const digits=toEnglishDigits(String(phone||'')).replace(/\\D/g,'');
+ const smsHref=digits?'sms:'+digits:'sms:';
+ const note='سلام، فیش واریزی را ارسال می‌کنم.';
+ const tgHref='https://t.me/share/url?text='+encodeURIComponent(note);
+ const waHref=digits?'https://wa.me/'+digits+'?text='+encodeURIComponent(note):'https://wa.me/?text='+encodeURIComponent(note);
+ const modal=document.createElement('div');modal.id='g20ReceiptChannelModal';
+ modal.innerHTML='<style>#g20ReceiptChannelModal{position:fixed;inset:0;z-index:1000000;display:grid;place-items:center;padding:16px;background:rgba(2,6,12,.76);backdrop-filter:blur(9px);font-family:Vazirmatn,sans-serif}#g20ReceiptChannelModal .panel{width:min(100%,360px);padding:17px;border-radius:17px;border:1px solid rgba(218,190,133,.25);background:linear-gradient(145deg,#202630,#111720);box-shadow:0 22px 70px rgba(0,0,0,.5);color:#e8edf4}#g20ReceiptChannelModal h3{margin:0;color:#f0d7a4;font-size:14px;font-weight:800}#g20ReceiptChannelModal p{margin:6px 0 13px;color:#aab4c2;font-size:10px;line-height:1.9}#g20ReceiptChannelModal .options{display:grid;grid-template-columns:1fr 1fr;gap:8px}#g20ReceiptChannelModal a{min-height:45px;display:flex;align-items:center;justify-content:center;border-radius:11px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.045);color:#edf2f7;text-decoration:none;font-size:11px;font-weight:800}#g20ReceiptChannelModal .sms{border-color:rgba(218,190,133,.35);color:#f0d7a4}#g20ReceiptChannelModal .foot{margin-top:12px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.035);color:#9eabbc;font-size:9px;line-height:1.9}#g20ReceiptChannelModal button{display:block;width:100%;margin-top:10px;padding:9px;border:0;border-radius:9px;background:rgba(255,255,255,.07);color:#cbd5e1;font:700 10px Vazirmatn,sans-serif}</style><div class="panel" role="dialog" aria-modal="true" aria-labelledby="g20ReceiptTitle"><h3 id="g20ReceiptTitle">انتخاب روش ارسال فیش</h3><p>روش موردنظر را انتخاب کنید؛ پس از باز شدن برنامه، تصویر فیش را پیوست کنید.</p><div class="options"><a href="'+tgHref+'" target="_blank" rel="noopener">✈️ تلگرام</a><a href="https://ble.ir/" target="_blank" rel="noopener">🟦 بله</a><a href="'+waHref+'" target="_blank" rel="noopener">🟢 واتساپ</a><a class="sms" href="'+smsHref+'">✉️ پیامک</a></div><div class="foot">در پیامک هیچ متنی از قبل وارد نمی‌شود؛ در صورت پشتیبانی گوشی و اپراتور، می‌توانید عکس فیش را پیوست کنید.</div><button type="button">بستن</button></div>';
+ document.body.appendChild(modal);
+ modal.querySelector('button').addEventListener('click',()=>modal.remove());
+ modal.addEventListener('click',event=>{if(event.target===modal)modal.remove();});
+}
 function applyDataToUI(){
     const aT=appData.theme||'stealth';selectedThemeKey=aT;document.body.setAttribute('data-color-theme',aT);
     safeSetText('brandTag',appData.brandTag||'آکادمی تخصصی ورزش GYM20🤸');safeSetText('bannerTitle','به دنیای قدرت، تمرکز و انرژی.');safeSetText('bannerSubtitle','خوش آمدید\n🌱🤸🏻‍♂️');
@@ -1536,7 +1554,7 @@ function applyDataToUI(){
     safeSetText('txt_bankInfoTitle',tO.bankInfoTitle||'اطلاعات واریز شهریه');safeSetText('txt_paymentConfirmed',tO.paymentConfirmed||'پرداخت شهریه را انجام داده‌ام و تأیید می‌کنم.');safeSetText('txt_contactsSection',tO.contactsSection||'💬 ۳. راه‌های ارتباطی با مربی');
     const cO=appData.card||{};const cardDigits='6037997651814742';const shebaDigits='IR230170000000390193787002';safeSetText('cardNumberText','6037-9976-5181-4742');safeSetText('shebaNumberText','IR23 0170 0000 0039 0193 7870 02');const cardCopyRow=document.getElementById('cardCopyRow');if(cardCopyRow)cardCopyRow.dataset.copyValue=cardDigits;const shebaCopyRow=document.getElementById('shebaCopyRow');if(shebaCopyRow)shebaCopyRow.dataset.copyValue=shebaDigits;safeSetText('cardOwnerText',cO.owner||'');
     const gw=document.getElementById('onlineGatewayBtn');if(gw){if(cO.gatewayLink&&cO.gatewayLink.length>5){gw.href=cO.gatewayLink;gw.style.display='flex';}else gw.style.display='none';}
-    const ctO=appData.contact||{};const inL=document.getElementById('instaLink');if(inL)inL.href=ctO.instagram||'#';const teL=document.getElementById('teleLink');if(teL)teL.href=ctO.telegram||'#';const phL=document.getElementById('phoneLink');if(phL)phL.href='tel:'+(ctO.phone||'');const sR=document.getElementById('sendReceiptBtn');if(sR){const receiptPhone=toEnglishDigits(ctO.phone||'').replace(/[^0-9+]/g,'').replace(/(?!^)\+/g,'');const receiptIsIOS=/iPhone|iPad|iPod/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const receiptBody=encodeURIComponent('سلام استاد، فیش واریزی ارسال شد.');sR.href=receiptPhone?'sms:'+receiptPhone+(receiptIsIOS?'&':'?')+'body='+receiptBody:'sms:';sR.onclick=event=>{if(!receiptPhone){event.preventDefault();setRegistrationStatus('شماره تماس مربی در تنظیمات ثبت نشده است.','error');}};}
+    const ctO=appData.contact||{};const inL=document.getElementById('instaLink');if(inL)inL.href=ctO.instagram||'#';const teL=document.getElementById('teleLink');if(teL)teL.href=ctO.telegram||'#';const phL=document.getElementById('phoneLink');if(phL)phL.href='tel:'+(ctO.phone||'');const sR=document.getElementById('sendReceiptBtn');if(sR){const receiptPhone=toEnglishDigits(ctO.phone||'').replace(/[^0-9+]/g,'').replace(/(?!^)\\+/g,'');sR.href='#';sR.onclick=event=>{event.preventDefault();openReceiptChannelPicker(receiptPhone);};}
     const mO=appData.musicChannel||{};const musicTitle=String(mO.name||'کانال موزیک GYM20MUSIC').replace(/✈️?|🎧/gu,'').replace(/\s{2,}/g,' ').trim();safeSetText('musicTitleText',musicTitle||'کانال موزیک GYM20MUSIC');const mcL=document.getElementById('musicCardLink');if(mcL)mcL.href=mO.link||'#';const mAv=document.getElementById('musicAvatarImg');const desiredMusicAvatar='https://raw.githubusercontent.com/gym20music-web/gym20-student-registration-ai-studio/main/music.webp';if(mAv&&mAv.dataset.source!==desiredMusicAvatar){mAv.dataset.source=desiredMusicAvatar;mAv.src=desiredMusicAvatar;}
     applyPromoPopupData();updateDynamicRules();renderCustomRegionDropdown();
 }
