@@ -4,6 +4,16 @@
   window.gym20ExerciseModuleError = '';
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function highlightExerciseTitle(rawTitle){
+    const source=String(rawTitle??'');
+    const metricPattern=/(?:\\d+(?:[.,]\\d+)?\\s*(?:reps?|repetitions?|secs?|seconds?|mins?|minutes?|تکرار|بار|ثانیه‌ای|ثانیه|دقیقه))|(?:(?:reps?|repetitions?|secs?|seconds?|mins?|minutes?|تکرار|بار|ثانیه‌ای|ثانیه|دقیقه)\\s*[:：=–—-]?\\s*\\d+(?:[.,]\\d+)?)/gi;
+    let html='',last=0,match;
+    while((match=metricPattern.exec(source))){
+      html+=esc(source.slice(last,match.index))+'<span class="gym20-ex-admin-highlight">'+esc(match[0])+'</span>';
+      last=match.index+match[0].length;
+    }
+    return html+esc(source.slice(last));
+  }
   function parseExerciseTitle(rawTitle){
     const normalizeDigits=value=>String(value??'').replace(/[۰-۹٠-٩]/g,ch=>{const fa='۰۱۲۳۴۵۶۷۸۹',ar='٠١٢٣٤٥٦٧٨٩';return String(fa.indexOf(ch)>=0?fa.indexOf(ch):ar.indexOf(ch));});
     let text=normalizeDigits(rawTitle).replace(/[–—]/g,' ').replace(/\s+/g,' ').trim();
@@ -265,10 +275,8 @@
         const statusClass = completed ? 'is-completed' : overdue ? 'is-overdue' : 'is-pending';
         const statusColor = completed ? '#22c55e' : overdue ? '#ef4444' : '#eab308';
         const statusLabel = completed ? '✓ انجام‌شده' : overdue ? 'انجام‌نشده' : 'در انتظار انجام';
-        const {movement,reps,seconds}=parseExerciseTitle(x.title);
-        const metrics=(reps?'<span class="gym20-ex-admin-metric"><span class="gym20-ex-admin-unit">Reps</span><b class="gym20-ex-admin-number">'+esc(reps)+'</b></span>':'')+(reps&&seconds?'<span class="gym20-ex-admin-separator">-</span>':'')+(seconds?'<span class="gym20-ex-admin-metric"><span class="gym20-ex-admin-unit">Sec</span><b class="gym20-ex-admin-number">'+esc(seconds)+'</b></span>':'');
-        const alignedTitle=metrics+'<span class="gym20-ex-admin-movement">'+esc(movement)+'</span>';
-        return '<article class="gym20-ex-admin-row"><div class="gym20-ex-info"><strong class="gym20-ex-title">'+alignedTitle+'</strong>' +
+        const titleMarkup=highlightExerciseTitle(x.title);
+        return '<article class="gym20-ex-admin-row"><div class="gym20-ex-info"><strong class="gym20-ex-title">'+titleMarkup+'</strong>' +
           '<span class="gym20-ex-status ' + statusClass + '" style="color:' + statusColor + ' !important;-webkit-text-fill-color:' + statusColor + ' !important">' + statusLabel + '</span>' +
           (stamp ? '<small class="gym20-ex-date">' + esc(stamp.day) + '</small><small class="gym20-ex-time">ساعت ' + esc(stamp.time) + '</small>' : '') +
           '</div><div class="gym20-ex-actions">' +
@@ -790,13 +798,14 @@
       #gym20ExerciseList .gym20-ex-actions button.gym20-ex-restore{width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;padding:0!important;border-radius:5px!important;font:700 14px/1 Arial,sans-serif!important;color:#aeb8c6!important}
       @media(max-width:480px){#gym20ExerciseList .gym20-ex-admin-row{gap:5px;padding:6px!important}#gym20ExerciseList .gym20-ex-title{font-size:9px!important}#gym20ExerciseList .gym20-ex-actions{flex-basis:24px;gap:3px}#gym20ExerciseList .gym20-ex-actions button{width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;padding:0!important;font-size:10px!important}}
       #gym20ExerciseList .gym20-ex-info{width:100%;min-width:0}
-      #gym20ExerciseList .gym20-ex-title{display:flex!important;flex-flow:row nowrap!important;direction:ltr!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;width:100%!important;min-width:0!important;font-size:9px!important;white-space:nowrap!important}
+      #gym20ExerciseList .gym20-ex-title{display:block!important;width:100%!important;min-width:0!important;font-size:9px!important;line-height:1.6!important;direction:auto!important;unicode-bidi:plaintext!important;text-align:start!important;white-space:normal!important;overflow-wrap:anywhere!important}
+      #gym20ExerciseList .gym20-ex-admin-highlight{display:inline!important;color:#f59e0b!important;-webkit-text-fill-color:#f59e0b!important;font-weight:800!important}
       #gym20ExerciseList .gym20-ex-admin-metric{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;gap:3px!important;white-space:nowrap!important}
       #gym20ExerciseList .gym20-ex-admin-separator{font:700 8px Montserrat,Arial,sans-serif!important;color:#f59e0b!important;flex:0 0 auto!important;margin:0 2px!important;direction:ltr!important}
 .gym20-ex-admin-unit{font:700 8px Montserrat,Arial,sans-serif!important;color:#f59e0b!important;text-align:center!important;direction:ltr!important;white-space:nowrap!important}
       #gym20ExerciseList .gym20-ex-admin-number{font:800 9px Montserrat,Arial,sans-serif!important;color:#f59e0b!important;text-align:center!important;direction:ltr!important;font-variant-numeric:tabular-nums!important}
       #gym20ExerciseList .gym20-ex-admin-movement{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;text-align:left!important;direction:ltr!important;font-size:9px!important;color:#fff!important}
-      @media(max-width:480px){#gym20ExerciseList .gym20-ex-title{gap:5px!important}#gym20ExerciseList .gym20-ex-admin-unit{font-size:7px!important}#gym20ExerciseList .gym20-ex-admin-number{font-size:8px!important}}
+      @media(max-width:480px){#gym20ExerciseList .gym20-ex-title{font-size:9px!important}#gym20ExerciseList .gym20-ex-admin-highlight{font-size:9px!important}}
     `;
     document.head.appendChild(style);
     const catalogStyle=document.createElement('style');catalogStyle.id='gym20ExerciseCatalogStyle';
