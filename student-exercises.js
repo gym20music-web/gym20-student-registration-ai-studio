@@ -7,13 +7,19 @@
   function highlightExerciseTitle(rawTitle){
     const source=String(rawTitle??'');
     const numeric='[0-9۰-۹٠-٩]+(?:[.,٫][0-9۰-۹٠-٩]+)?';
-    const units='(?:reps?|repetitions?|secs?|seconds?|mins?|minutes?|تکرار|بار|ثانیه‌ای|ثانیه|دقیقه)';
-    const metricPattern=new RegExp('(?:'+numeric+'\\s*'+units+')|(?:'+units+'\\s*[:：=–—-]?\\s*'+numeric+')','gi');
-    let html='',last=0,match;
-    while((match=metricPattern.exec(source))){
-      html+=esc(source.slice(last,match.index))+'<span class="gym20-ex-admin-highlight">'+esc(match[0])+'</span>';
-      last=match.index+match[0].length;
-    }
+    const patterns=[
+      new RegExp(numeric+'(?=\\s*(?:تکرار|بار|ثانیه‌ای|ثانیه|دقیقه)(?![\\p{L}]))','giu'),
+      /\b(?:reps?|repetitions?|secs?|seconds?)\b/gi
+    ];
+    const matches=[];
+    patterns.forEach(pattern=>{let match;while((match=pattern.exec(source)))matches.push({start:match.index,end:match.index+match[0].length,value:match[0]});});
+    matches.sort((a,b)=>a.start-b.start||b.end-a.end);
+    let html='',last=0;
+    matches.forEach(match=>{
+      if(match.start<last)return;
+      html+=esc(source.slice(last,match.start))+'<span class="gym20-ex-admin-highlight">'+esc(match.value)+'</span>';
+      last=match.end;
+    });
     return html+esc(source.slice(last));
   }
   function parseExerciseTitle(rawTitle){
