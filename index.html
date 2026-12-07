@@ -242,7 +242,7 @@
 .bank-copy-row{display:flex;align-items:center;justify-content:center;gap:8px;width:fit-content;max-width:100%;margin:2px auto!important;padding:4px 9px;border:1px solid rgba(202,174,120,.13);border-radius:9px;background:rgba(255,255,255,.025);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .bank-copy-row:active{background:rgba(202,174,120,.11);border-color:rgba(202,174,120,.38)}
 .bank-copy-row:focus-visible{outline:2px solid #d6bd8b;outline-offset:3px}
-.bank-copy-row .bank-copy-icon{font-size:.82rem;line-height:1;flex:0 0 auto;opacity:.82}
+.bank-copy-row .bank-copy-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 17px;width:17px;height:17px;color:#d6bd8b;opacity:.95}.bank-copy-row .bank-copy-icon svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
 .bank-copy-row .card-number{direction:ltr;unicode-bidi:isolate;letter-spacing:.075em;white-space:nowrap;font:800 1rem/1.5 Montserrat,sans-serif!important;color:#e5cc98!important}
 .bank-copy-row .sheba-number{direction:ltr;unicode-bidi:isolate;letter-spacing:.035em;font:600 .75rem/1.5 Montserrat,sans-serif!important;color:#d9dce1!important;white-space:nowrap}
 .card-owner{margin:2px 0 4px!important;text-align:center;color:#e5dfd3!important;font:600 .68rem/1.6 Vazirmatn,sans-serif!important}
@@ -394,8 +394,8 @@
                 <div class="payment-reveal" id="paymentSection">
                     <div class="bank-card">
                         <div class="bank-name"><span id="bankNameText">بانک سامان</span><span id="txt_bankInfoTitle">اطلاعات واریز شهریه</span></div>
-                        <div class="bank-copy-row" id="cardCopyRow" role="button" tabindex="0" aria-label="کپی شماره کارت" data-copy-value="6037997651814742"><span class="card-number" id="cardNumberText">6037-9976-5181-4742</span><span class="bank-copy-icon" aria-hidden="true">📋</span></div>
-                        <div class="bank-copy-row sheba-copy-row" id="shebaCopyRow" role="button" tabindex="0" aria-label="کپی شماره شبا" data-copy-value="IR230170000000390193787002"><span class="sheba-number" id="shebaNumberText">IR23 0170 0000 0039 0193 7870 02</span><span class="bank-copy-icon" aria-hidden="true">📋</span></div>
+                        <div class="bank-copy-row" id="cardCopyRow" role="button" tabindex="0" aria-label="کپی شماره کارت" data-copy-value="6037997651814742"><span class="card-number" id="cardNumberText">6037-9976-5181-4742</span><span class="bank-copy-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></span></div>
+                        <div class="bank-copy-row sheba-copy-row" id="shebaCopyRow" role="button" tabindex="0" aria-label="کپی شماره شبا" data-copy-value="IR230170000000390193787002"><span class="sheba-number" id="shebaNumberText">IR23 0170 0000 0039 0193 7870 02</span><span class="bank-copy-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></svg></span></div>
                         <div class="card-owner" id="cardOwnerText">به نام: مربی ورزشی</div>
                         <div class="payment-actions-row">
                             <a href="#" target="_blank" class="pay-action-btn online-pay-btn" id="onlineGatewayBtn"><span id="btn_onlinePay">💳 پرداخت آنلاین</span></a>
