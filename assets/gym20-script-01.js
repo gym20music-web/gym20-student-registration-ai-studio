@@ -1731,148 +1731,119 @@ const registrationForm = document.getElementById('publicRegistrationForm'), regi
 function setRegistrationStatus(m,t=''){registrationStatus.textContent=m;registrationStatus.className='registration-status'+(t?' '+t:'');if(t==='success'){registrationStatus.setAttribute('aria-label','ثبت‌نام با موفقیت انجام شد');registrationStatus.scrollIntoView({behavior:'smooth',block:'center'});}}
 function updateRegistrationSubmitState(){registrationSubmit.disabled=!(acceptRulesEl.checked&&paymentConfirmedEl.checked&&currentRegionId);}
 paymentConfirmedEl.addEventListener('change',updateRegistrationSubmitState);
-let gym20StudentScheduleRealtimeClient=null;
-let gym20StudentScheduleRealtimeChannel=null;
-let gym20StudentScheduleRealtimeConnected=false;
-let gym20StudentScheduleLastHiddenRefresh=0;
-let gym20StudentScheduleRefreshTimer=null;
-let gym20StudentScheduleStateTimer=null;
-document.getElementById('viewMySessionsBtn')?.addEventListener('click',async()=>{
-    const entered=prompt('شماره موبایلی را که هنگام ثبت‌نام وارد کرده‌اید بنویسید:');
-    if(!entered)return;
-    const phone=toEnglishDigits(entered).replace(/[^0-9]/g,'');
-    if(phone.length<10||phone.length>15){setRegistrationStatus('شماره موبایل معتبر نیست.','error');return;}
-    setRegistrationStatus('در حال دریافت برنامه کلاس‌ها…');
-    const requestSchedule=async()=>{
-        const response=await fetch(GYM20_SUPABASE_URL+'/rest/v1/rpc/get_student_public_schedule_by_phone',{
-            method:'POST',
-            cache:'no-store',
+function closeGym20StudentCardLookup(){
+    const modal=document.getElementById('gym20StudentCardLookup');
+    if(modal)modal.remove();
+}
+function openGym20StudentCardLookup(){
+    closeGym20StudentCardLookup();
+    const modal=document.createElement('div');
+    modal.id='gym20StudentCardLookup';
+    modal.setAttribute('role','presentation');
+    const styles=[
+      '#gym20StudentCardLookup{position:fixed;inset:0;z-index:100000;background:rgba(5,8,13,.78);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl;animation:g20LookupFade .18s ease}',
+      '#gym20StudentCardLookup *{box-sizing:border-box}',
+      '#gym20StudentCardLookup .g20-lookup-panel{width:min(410px,100%);max-height:min(82vh,620px);overflow:auto;background:linear-gradient(145deg,#171d27,#0e131b 75%);border:1px solid rgba(218,190,133,.28);border-radius:18px;padding:17px;box-shadow:0 24px 70px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.045);color:#eef2f7}',
+      '#gym20StudentCardLookup .g20-lookup-head{display:flex;align-items:center;gap:11px;margin-bottom:8px}',
+      '#gym20StudentCardLookup .g20-lookup-mark{width:37px;height:37px;flex:0 0 37px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,rgba(218,190,133,.17),rgba(218,190,133,.05));border:1px solid rgba(218,190,133,.28);color:#e4c98f}',
+      '#gym20StudentCardLookup .g20-lookup-mark svg{width:19px;height:19px}',
+      '#gym20StudentCardLookup .g20-lookup-title{font:800 14px Vazirmatn, sans-serif;color:#f2d89f;margin:0}',
+      '#gym20StudentCardLookup .g20-lookup-subtitle{font:400 10px/1.9 Vazirmatn,sans-serif;color:#9da8b7;margin:2px 0 15px}',
+      '#gym20StudentCardLookup .g20-lookup-label{display:block;font:700 10px Vazirmatn,sans-serif;color:#cbd5e1;margin:0 0 6px}',
+      '#gym20StudentCardLookup .g20-lookup-input{display:block;width:100%;height:46px;padding:0 13px;border-radius:11px;border:1px solid rgba(255,255,255,.13);background:rgba(4,8,14,.62);color:#f8fafc;font:600 16px Montserrat,Vazirmatn,sans-serif;letter-spacing:.5px;outline:none;transition:border-color .18s,box-shadow .18s}',
+      '#gym20StudentCardLookup .g20-lookup-input:focus{border-color:rgba(218,190,133,.72);box-shadow:0 0 0 3px rgba(218,190,133,.10)}',
+      '#gym20StudentCardLookup .g20-lookup-actions{display:flex;gap:8px;margin-top:13px}',
+      '#gym20StudentCardLookup .g20-lookup-btn{min-height:39px;border-radius:10px;padding:0 14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.055);color:#dce3ed;font:700 10px Vazirmatn,sans-serif;cursor:pointer;transition:transform .16s,opacity .16s}',
+      '#gym20StudentCardLookup .g20-lookup-btn:active{transform:scale(.98)}',
+      '#gym20StudentCardLookup .g20-lookup-btn.primary{flex:1;background:linear-gradient(135deg,#e7cb91,#b98e4c);border-color:#e7cb91;color:#17130d}',
+      '#gym20StudentCardLookup .g20-lookup-btn:disabled{opacity:.55;cursor:wait}',
+      '#gym20StudentCardLookup .g20-lookup-error{margin-top:9px;color:#fda4af;font:500 10px/1.8 Vazirmatn,sans-serif;min-height:0}',
+      '#gym20StudentCardLookup .g20-result-list{display:grid;gap:9px;margin-top:13px}',
+      '#gym20StudentCardLookup .g20-result-card{padding:11px;border:1px solid rgba(218,190,133,.22);border-radius:12px;background:linear-gradient(135deg,rgba(255,255,255,.055),rgba(255,255,255,.018))}',
+      '#gym20StudentCardLookup .g20-result-name{font:800 12px Vazirmatn,sans-serif;color:#f0d59a}',
+      '#gym20StudentCardLookup .g20-result-caption{font:400 9px Vazirmatn,sans-serif;color:#9ca8b8;margin-top:2px}',
+      '#gym20StudentCardLookup .g20-result-url{margin-top:9px;padding:8px 9px;border-radius:8px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.07);font:500 10px Montserrat,Arial,sans-serif;color:#dbe4ef;overflow-wrap:anywhere;text-align:left}',
+      '#gym20StudentCardLookup .g20-result-actions{display:flex;gap:7px;margin-top:9px}',
+      '#gym20StudentCardLookup .g20-result-actions .g20-lookup-btn{flex:1;display:flex;align-items:center;justify-content:center;text-decoration:none}',
+      '#gym20StudentCardLookup .g20-result-actions .open{background:rgba(218,190,133,.12);border-color:rgba(218,190,133,.32);color:#f0d59a}',
+      '#gym20StudentCardLookup .g20-result-status{font:500 9px Vazirmatn,sans-serif;color:#86efac;margin-top:7px;min-height:14px}',
+      '#gym20StudentCardLookup .g20-alert-view{text-align:center;padding:8px 2px 2px}',
+      '#gym20StudentCardLookup .g20-alert-icon{width:42px;height:42px;margin:0 auto 10px;border-radius:14px;display:grid;place-items:center;background:rgba(248,113,113,.10);border:1px solid rgba(248,113,113,.24);color:#fda4af}',
+      '#gym20StudentCardLookup .g20-alert-icon svg{width:21px;height:21px}',
+      '#gym20StudentCardLookup .g20-alert-title{font:800 13px Vazirmatn,sans-serif;color:#f4d9a2;margin:0 0 6px}',
+      '#gym20StudentCardLookup .g20-alert-text{font:400 10px/2 Vazirmatn,sans-serif;color:#aab4c2;margin:0 0 14px}',
+      '@keyframes g20LookupFade{from{opacity:0}to{opacity:1}}',
+      '@media(max-width:420px){#gym20StudentCardLookup{padding:12px}#gym20StudentCardLookup .g20-lookup-panel{padding:14px;border-radius:15px}}',
+      '@media(prefers-reduced-motion:reduce){#gym20StudentCardLookup{animation:none}}'
+    ].join('');
+    modal.innerHTML='<style>'+styles+'</style><div class="g20-lookup-panel" role="dialog" aria-modal="true" aria-labelledby="g20LookupTitle"></div>';
+    document.body.appendChild(modal);
+    const panel=modal.querySelector('.g20-lookup-panel');
+    const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    const icon='<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4.5h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.6"/><path d="M9 8h6M9 11.5h6M9 15h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+    const close=()=>modal.remove();
+    const renderForm=(initialValue)=>{
+      panel.innerHTML='<div class="g20-lookup-head"><span class="g20-lookup-mark">'+icon+'</span><div><h3 class="g20-lookup-title" id="g20LookupTitle">دریافت کارت جلسات</h3><div class="g20-result-caption">GYM20 · STUDENT ACCESS</div></div></div><p class="g20-lookup-subtitle">شماره موبایلی را وارد کنید که هنگام ثبت‌نام برای هنرجو ثبت شده است.</p><form id="g20LookupForm" novalidate><label class="g20-lookup-label" for="g20LookupPhone">شماره موبایل</label><input class="g20-lookup-input" id="g20LookupPhone" type="tel" inputmode="tel" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20" placeholder="۰۹۱۲۱۲۳۴۵۶۷" dir="ltr"><div class="g20-lookup-error" id="g20LookupError" aria-live="polite"></div><div class="g20-lookup-actions"><button class="g20-lookup-btn primary" id="g20LookupSubmit" type="submit">دریافت کارت</button><button class="g20-lookup-btn" id="g20LookupClose" type="button">بستن</button></div></form>';
+      const input=panel.querySelector('#g20LookupPhone');
+      input.value=initialValue||'';
+      panel.querySelector('#g20LookupClose').addEventListener('click',close);
+      panel.querySelector('#g20LookupForm').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const phone=toEnglishDigits(input.value).replace(/[^0-9]/g,'');
+        const errorEl=panel.querySelector('#g20LookupError');
+        const submit=panel.querySelector('#g20LookupSubmit');
+        if(phone.length<10||phone.length>15){errorEl.textContent='شماره موبایل معتبر وارد کنید.';input.focus();return;}
+        submit.disabled=true;submit.textContent='در حال دریافت…';errorEl.textContent='';
+        try{
+          const response=await fetch(GYM20_SUPABASE_URL+'/rest/v1/rpc/get_student_public_schedule_by_phone',{
+            method:'POST',cache:'no-store',
             headers:{'apikey':GYM20_SUPABASE_ANON_KEY,'Authorization':'Bearer '+GYM20_SUPABASE_ANON_KEY,'Content-Type':'application/json','Content-Profile':'gym20','Accept-Profile':'gym20','Cache-Control':'no-cache, no-store, max-age=0','Pragma':'no-cache'},
             body:JSON.stringify({p_phone:phone})
-        });
-        if(!response.ok){const detail=await response.text().catch(()=> '');throw new Error('خطا در دریافت اطلاعات ('+response.status+') '+detail.slice(0,180));}
-        const freshData=await response.json();
-        if(freshData===null)return null;
-        if(!freshData||!Array.isArray(freshData.terms))throw new Error('پاسخ برنامه کلاس‌ها معتبر نیست');
-        return freshData;
-    };
-    const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-    const faDate=v=>v?new Date(v).toLocaleDateString('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}):'—';
-    const faTime=v=>v?new Date(v).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit',hour12:false}):'—';
-    const sessionState=s=>{
-        if(s.status==='cancelled')return {label:'لغوشده',cls:'cancelled'};
-        const start=Date.parse(s.starts_at),end=Date.parse(s.ends_at),now=Date.now();
-        if(Number.isFinite(start)&&Number.isFinite(end)&&start<=now&&now<end)return {label:'در حال برگزاری',cls:'live'};
-        if(Number.isFinite(end)&&end<=now)return {label:s.status==='completed'?'برگزارشده':'جلسه گذشته',cls:s.status==='completed'?'completed':'past'};
-        if(s.status==='completed')return {label:'برگزارشده',cls:'completed'};
-        return {label:'برنامه‌ریزی‌شده',cls:'scheduled'};
-    };
-    const renderTerms=data=>{
-        const terms=Array.isArray(data.terms)?data.terms:[];
-        const termHtml=terms.length?terms.map(term=>{
-            const sessions=(Array.isArray(term.sessions)?term.sessions:[]).slice().sort((a,b)=>Date.parse(a.starts_at||'')-Date.parse(b.starts_at||'')||Number(a.session_number||0)-Number(b.session_number||0));
-            const styles=Array.isArray(term.styles)?term.styles.join('، '):'';
-            return '<section style="margin:12px 0;padding:12px;border:1px solid rgba(232,196,107,.28);border-radius:12px;background:rgba(255,255,255,.025)">'+
-                '<div style="font-weight:800;color:#f0cf7a;font-size:15px">'+(Number(data.student_count||1)>1?'<div style="font-size:11px;color:#cbd5e1;font-weight:700;margin-bottom:3px">هنرجو: '+esc(term.student_name||'—')+'</div>':'')+esc(term.term_name||'برنامه کلاس‌ها')+'</div>'+
-                '<div style="font-size:11px;color:#aab2c1;margin:5px 0 10px">شروع: '+faDate(term.start_date)+'　 پایان: '+faDate(term.end_date)+'　 جلسات: '+esc(term.total_sessions||sessions.length)+'</div>'+
-                (styles?'<div style="font-size:11px;margin-bottom:9px;color:#cbd5e1">سبک‌ها: '+esc(styles)+'</div>':'')+
-                (sessions.length?'<div style="display:grid;gap:7px">'+sessions.map((s,i)=>{
-                    const start=s.starts_at?new Date(s.starts_at):null;
-                    const day=start?start.toLocaleDateString('fa-IR',{weekday:'long'}):'—';
-                    const date=start?faDate(s.starts_at):'—';
-                    const time=start?faTime(s.starts_at)+(s.ends_at?' تا '+faTime(s.ends_at):''):'—';
-                    const state=sessionState(s);
-                    return '<div class="gym20-student-session '+state.cls+'" style="display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;align-items:center;padding:9px;border-radius:9px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.035)">'+
-                        '<div style="text-align:center;color:#f0cf7a;font-weight:800">جلسه '+esc(i+1)+'</div>'+
-                        '<div style="min-width:0;font-size:11px;line-height:1.9;color:#e5e7eb">'+
-                        '<div>'+esc(day)+' · '+esc(date)+' · '+esc(time)+'</div>'+
-                        '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;color:#aab2c1"><span>مربی: '+esc(s.coach_name||'—')+'</span><span class="gym20-student-session-status '+state.cls+'">'+state.label+'</span>'+(s.attendance?'<span>حضور: '+esc(s.attendance)+'</span>':'')+'</div>'+
-                        '</div></div>';
-                }).join('')+'</div>':'<div style="font-size:12px;color:#aab2c1">جلسه‌ای برای این ترم ثبت نشده است.</div>')+
-                '</section>';
-        }).join(''):'<div style="padding:20px;text-align:center;color:#aab2c1">هنوز برنامه منتشرشده‌ای برای شما وجود ندارد.</div>';
-        const target=document.getElementById('gym20StudentScheduleTerms');
-        if(target)target.innerHTML=termHtml;
-    };
-    const stopLiveUpdates=()=>{
-        if(gym20StudentScheduleRefreshTimer)clearInterval(gym20StudentScheduleRefreshTimer);
-        if(gym20StudentScheduleStateTimer)clearInterval(gym20StudentScheduleStateTimer);
-        gym20StudentScheduleRefreshTimer=null;gym20StudentScheduleStateTimer=null;
-        gym20StudentScheduleRealtimeConnected=false;
-        if(gym20StudentScheduleRealtimeClient&&gym20StudentScheduleRealtimeChannel){
-            gym20StudentScheduleRealtimeClient.removeChannel(gym20StudentScheduleRealtimeChannel).catch(()=>{});
+          });
+          if(!response.ok)throw new Error('HTTP '+response.status);
+          const data=await response.json();
+          if(!data||!Array.isArray(data.students))throw new Error('Invalid response');
+          if(!data.students.length){renderAlert('کارت هنرجو پیدا نشد','برای این شماره، هنرجویی ثبت نشده است. شماره ثبت‌شده را بررسی و دوباره تلاش کنید.',phone);return;}
+          renderResults(data.students);
+        }catch(error){
+          console.error('GYM20 student card lookup failed:',error);
+          renderAlert('دریافت برنامه با خطا مواجه شد','دریافت برنامه با خطا مواجه شد. لطفاً دوباره تلاش کنید.',phone);
         }
-        gym20StudentScheduleRealtimeChannel=null;
+      });
+      input.focus({preventScroll:true});
     };
-    try{
-        let data=await requestSchedule();
-        if(!data){setRegistrationStatus('هنرجویی با این شماره پیدا نشد یا هنوز برنامه‌ای برای نمایش منتشر نشده است.','error');return;}
-        document.getElementById('gym20StudentScheduleModal')?.remove();
-        stopLiveUpdates();
-        const modal=document.createElement('div');
-        modal.id='gym20StudentScheduleModal';
-        modal.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:14px;direction:rtl';
-        modal.innerHTML='<style>'+
-            '#gym20StudentScheduleModal .gym20-student-session.live{background:linear-gradient(110deg,rgba(133,77,14,.32),rgba(250,204,21,.10))!important;border:1px solid #eab308!important;box-shadow:inset 4px 0 0 #facc15,0 0 14px rgba(250,204,21,.16)!important}'+
-            '#gym20StudentScheduleModal .gym20-student-session-status{display:inline-flex;align-items:center;padding:1px 8px;border-radius:20px;font-size:10px;font-weight:900;background:rgba(255,255,255,.08);color:#cbd5e1}'+
-            '#gym20StudentScheduleModal .gym20-student-session-status.live{background:#facc15!important;color:#17130a!important;border:1px solid #fde047!important;box-shadow:0 0 12px rgba(250,204,21,.4)!important}'+
-            '#gym20StudentScheduleModal .gym20-student-session.live .gym20-student-session-status.live:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#17130a;margin-left:5px;animation:gym20StudentLivePulse 1.2s ease-in-out infinite}'+
-            '@keyframes gym20StudentLivePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}'+
-            '.gym20-student-session.past{opacity:.78}.gym20-student-session-status.cancelled{color:#fda4af;background:rgba(244,63,94,.13)}'+
-            '.gym20-student-session-status.completed{color:#86efac;background:rgba(34,197,94,.13)}'+
-            '#gym20StudentScheduleModal{color-scheme:dark!important}#gym20StudentScheduleModal>div{background:#101722!important;color:#f8fafc!important}#gym20StudentScheduleModal section{background:rgba(255,255,255,.025)!important;border-color:rgba(232,196,107,.28)!important}#gym20StudentScheduleModal .gym20-student-session{background:rgba(255,255,255,.035)!important;border-color:rgba(255,255,255,.07)!important;color:#e5e7eb!important}#gym20StudentScheduleModal .gym20-student-session>div:first-child{color:#f0cf7a!important}#gym20StudentScheduleModal .gym20-student-session>div:nth-child(2){color:#e5e7eb!important}'+
-            '</style><div style="width:min(620px,100%);max-height:88vh;overflow:auto;background:#101722;color:#f8fafc;border:1px solid rgba(232,196,107,.35);border-radius:16px;padding:15px;box-shadow:0 18px 60px #0009">'+
-            '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff18;padding-bottom:10px"><div><div style="font-weight:900;color:#f0cf7a;font-size:16px">📅 برنامه کلاس‌های من</div><div style="font-size:12px;color:#aab2c1;margin-top:4px">'+esc(data.student?.full_name||'هنرجو')+'</div></div><button type="button" id="closeGym20StudentSchedule" style="border:0;border-radius:8px;padding:7px 11px;background:#263244;color:white">بستن ✕</button></div>'+
-            '<div id="gym20StudentScheduleTerms"></div></div>';
-        document.body.appendChild(modal);
-        renderTerms(data);
-        const closeModal=()=>{stopLiveUpdates();modal.remove();};
-        document.getElementById('closeGym20StudentSchedule')?.addEventListener('click',closeModal);
-        modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
-        let scheduleRefreshInFlight=false;
-        const refreshSchedule=async()=>{
-            if(scheduleRefreshInFlight)return;
-            scheduleRefreshInFlight=true;
-            try{const fresh=await requestSchedule();if(fresh){data=fresh;renderTerms(data);}}
-            catch(err){console.warn('GYM20 live schedule refresh failed:',err);}
-            finally{scheduleRefreshInFlight=false;}
-        };
-        // Keep schedule data fresh even if Broadcast is connected but a device misses an event.
-        // Realtime broadcast is primary; polling fallback: 10 seconds foreground, about 20 seconds background.
-        gym20StudentScheduleStateTimer=setInterval(()=>renderTerms(data),5000);
-        gym20StudentScheduleRefreshTimer=setInterval(()=>{
-            if(document.hidden){
-                if(!gym20StudentScheduleLastHiddenRefresh || Date.now()-gym20StudentScheduleLastHiddenRefresh>=15000){
-                    gym20StudentScheduleLastHiddenRefresh=Date.now();
-                    refreshSchedule();
-                }
-            }else{
-                refreshSchedule();
-            }
-        },10000);
-        document.addEventListener('visibilitychange',()=>{
-            if(!document.hidden)refreshSchedule();
+    const renderAlert=(title,message,phone)=>{
+      panel.innerHTML='<div class="g20-alert-view"><div class="g20-alert-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3.5h.01M10.2 3.9 2.8 17a2 2 0 0 0 1.75 3h14.9a2 2 0 0 0 1.75-3l-7.4-13.1a2 2 0 0 0-3.5 0Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3 class="g20-alert-title">'+esc(title)+'</h3><p class="g20-alert-text">'+esc(message)+'</p><div class="g20-lookup-actions"><button class="g20-lookup-btn primary" id="g20LookupRetry" type="button">تلاش دوباره</button><button class="g20-lookup-btn" id="g20LookupClose" type="button">بستن</button></div></div>';
+      panel.querySelector('#g20LookupRetry').addEventListener('click',()=>renderForm(phone));
+      panel.querySelector('#g20LookupClose').addEventListener('click',close);
+    };
+    const renderResults=(students)=>{
+      const cards=students.map(student=>{
+        const code=String(student.public_code||'').toLowerCase();
+        const valid=/^[0-9a-f]{12}$/.test(code);
+        const url=valid?'https://gym20.ir/s/'+encodeURIComponent(code):'';
+        return '<article class="g20-result-card"><div class="g20-result-name">'+esc(student.full_name||'هنرجو')+'</div><div class="g20-result-caption">لینک اختصاصی کارت جلسات</div>'+
+          (valid?'<div class="g20-result-url" dir="ltr">'+esc(url)+'</div><div class="g20-result-actions"><a class="g20-lookup-btn open" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">مشاهده کارت جلسات</a><button class="g20-lookup-btn" type="button" data-copy-student-url="'+esc(url)+'">کپی لینک</button></div><div class="g20-result-status" aria-live="polite"></div>':'<div class="g20-result-caption" style="color:#fbbf8a;margin-top:8px">هنوز لینک اختصاصی این هنرجو در پنل مدیریت ساخته نشده است.</div>')+
+          '</article>';
+      }).join('');
+      panel.innerHTML='<div class="g20-lookup-head"><span class="g20-lookup-mark">'+icon+'</span><div><h3 class="g20-lookup-title" id="g20LookupTitle">کارت اختصاصی هنرجو</h3><div class="g20-result-caption">لینک مستقیم مشابه لینک پنل مدیریت</div></div></div><div class="g20-result-list">'+cards+'</div><div class="g20-lookup-actions"><button class="g20-lookup-btn" id="g20LookupAgain" type="button">جست‌وجوی شماره دیگر</button><button class="g20-lookup-btn primary" id="g20LookupDone" type="button">بستن</button></div>';
+      panel.querySelectorAll('[data-copy-student-url]').forEach(button=>{
+        button.addEventListener('click',()=>{
+          const status=button.closest('.g20-result-card')?.querySelector('.g20-result-status');
+          safeCopyToClipboard(button.dataset.copyStudentUrl,()=>{if(status)status.textContent='لینک کارت کپی شد.';});
         });
-        if(data.realtime_topic){
-            try{
-                await loadGym20SupabaseSdk();
-                if(!gym20StudentScheduleRealtimeClient){
-                    gym20StudentScheduleRealtimeClient=window.supabase.createClient(GYM20_SUPABASE_URL,GYM20_SUPABASE_ANON_KEY,{
-                        auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
-                    });
-                }
-                gym20StudentScheduleRealtimeChannel=gym20StudentScheduleRealtimeClient
-                    .channel('student-schedule:'+data.realtime_topic)
-                    .on('broadcast',{event:'schedule_updated'},()=>{refreshSchedule();})
-                    .subscribe(status=>{
-                        gym20StudentScheduleRealtimeConnected=status==='SUBSCRIBED';
-                        if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED')console.warn('GYM20 schedule realtime status:',status);
-                    });
-            }catch(realtimeError){console.warn('GYM20 realtime unavailable; polling fallback is active.',realtimeError);}
-        }
-        setRegistrationStatus('');
-    }catch(err){console.error('Student schedule lookup failed:',err);setRegistrationStatus('دریافت برنامه با خطا مواجه شد. لطفاً دوباره تلاش کنید.','error');}
-});
+      });
+      panel.querySelector('#g20LookupAgain').addEventListener('click',()=>renderForm(''));
+      panel.querySelector('#g20LookupDone').addEventListener('click',close);
+    };
+    modal.addEventListener('click',event=>{if(event.target===modal)close();});
+    const onKeydown=event=>{if(event.key==='Escape'){close();document.removeEventListener('keydown',onKeydown);}};
+    document.addEventListener('keydown',onKeydown);
+    const originalRemove=modal.remove.bind(modal);
+    modal.remove=()=>{document.removeEventListener('keydown',onKeydown);originalRemove();};
+    renderForm('');
+}
+document.getElementById('viewMySessionsBtn')?.addEventListener('click',openGym20StudentCardLookup);
 
 registrationForm.addEventListener('submit',async e=>{
     e.preventDefault();
