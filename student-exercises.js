@@ -279,9 +279,9 @@
           '<span class="gym20-ex-status ' + statusClass + '" style="color:' + statusColor + ' !important;-webkit-text-fill-color:' + statusColor + ' !important">' + statusLabel + '</span>' +
           (stamp ? '<small class="gym20-ex-date">' + esc(stamp.day) + '</small><small class="gym20-ex-time">ساعت ' + esc(stamp.time) + '</small>' : '') +
           '</div><div class="gym20-ex-actions">' +
-          (completed ? '<button type="button" class="gym20-ex-restore" data-toggle-exercise="' + esc(x.id) + '" data-completed="true" aria-label="بازگردانی تمرین" title="بازگردانی">↶</button>' : '') +
-          '<button type="button" data-edit-exercise="' + esc(x.id) + '" data-title="' + esc(formatExerciseTitle(x.title)) + '" aria-label="ویرایش تمرین" title="ویرایش تمرین">✎</button>' +
-          '<button type="button" data-delete-exercise="' + esc(x.id) + '" aria-label="حذف تمرین" title="حذف تمرین">🗑️</button></div></article>';
+          (completed ? '<button type="button" class="gym20-ex-restore" data-toggle-exercise="' + esc(x.id) + '" data-completed="true" aria-label="بازگردانی تمرین" title="بازگردانی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v5h5"/><path d="M4.5 12a8 8 0 1 0 2.2-5.5L3 12"/></svg></button>' : '') +
+          '<button type="button" data-edit-exercise="' + esc(x.id) + '" data-title="' + esc(formatExerciseTitle(x.title)) + '" aria-label="ویرایش تمرین" title="ویرایش تمرین"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button>' +
+          '<button type="button" data-delete-exercise="' + esc(x.id) + '" aria-label="حذف تمرین" title="حذف تمرین"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button></div></article>';
       };
       const groups = new Map();
       archivedRows.forEach(item => {
@@ -837,7 +837,12 @@
       #gym20ExerciseList .gym20-ex-actions button[data-edit-exercise]{color:#d8bd8b!important;border-color:rgba(216,189,139,.22)!important;background:rgba(216,189,139,.055)!important}
       #gym20ExerciseList .gym20-ex-actions button.gym20-ex-restore{color:#8fc9a2!important;border-color:rgba(143,201,162,.2)!important;background:rgba(143,201,162,.05)!important}
       #gym20ExerciseList .gym20-ex-actions button[data-delete-exercise]{color:#d58b8b!important;border-color:rgba(213,139,139,.18)!important;background:rgba(213,139,139,.045)!important}
-      #gym20ExerciseList .gym20-ex-actions button:active{transform:scale(.94)!important}
+            #gym20ExerciseList .gym20-ex-actions button svg{display:block!important;width:12px!important;height:12px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;pointer-events:none!important}
+      #gym20ExerciseList .gym20-ex-actions button{width:23px!important;min-width:23px!important;max-width:23px!important;height:23px!important;min-height:23px!important;max-height:23px!important;border-radius:7px!important;background:rgba(255,255,255,.025)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+      #gym20ExerciseList .gym20-ex-actions button[data-edit-exercise]{color:#e2c58f!important;border-color:rgba(226,197,143,.22)!important}
+      #gym20ExerciseList .gym20-ex-actions button.gym20-ex-restore{color:#91c9a4!important;border-color:rgba(145,201,164,.2)!important}
+      #gym20ExerciseList .gym20-ex-actions button[data-delete-exercise]{color:#d99191!important;border-color:rgba(217,145,145,.18)!important}
+#gym20ExerciseList .gym20-ex-actions button:active{transform:scale(.94)!important}
       #gym20ExerciseList .gym20-ex-actions button.gym20-ex-restore{width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;padding:0!important;border-radius:5px!important;font:700 14px/1 Arial,sans-serif!important;color:#aeb8c6!important}
       @media(max-width:480px){#gym20ExerciseList .gym20-ex-admin-row{gap:5px;padding:6px!important}#gym20ExerciseList .gym20-ex-title{font-size:9px!important}#gym20ExerciseList .gym20-ex-actions{flex-basis:24px;gap:3px}#gym20ExerciseList .gym20-ex-actions button{width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;padding:0!important;font-size:10px!important}}
       #gym20ExerciseList .gym20-ex-info{width:100%;min-width:0}
