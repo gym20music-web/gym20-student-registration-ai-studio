@@ -359,8 +359,27 @@
     } catch (e) { say(e.message || 'به‌روزرسانی وضعیت تمرین ناموفق بود.', true); }
   }
   async function editExercise(id,currentTitle) {
-    if(!currentStudentId)return;
-    const edited=prompt('عنوان اصلاح‌شده تمرین را وارد کنید:',String(currentTitle||''));
+    if(!currentStudentId||document.getElementById('gym20ExerciseEditOverlay'))return;
+    const overlay=document.createElement('div');
+    overlay.id='gym20ExerciseEditOverlay';
+    overlay.className='gym20-ex-edit-overlay';
+    overlay.innerHTML='<section class="gym20-ex-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="gym20ExerciseEditTitle"><div class="gym20-ex-edit-top"><span class="gym20-ex-edit-mark">✎</span><div><strong id="gym20ExerciseEditTitle">ویرایش عنوان تمرین</strong><small>GYM20 · EXERCISE EDITOR</small></div><button type="button" class="gym20-ex-edit-close" data-edit-cancel aria-label="بستن">×</button></div><p class="gym20-ex-edit-hint">عنوان تمرین را اصلاح کن؛ قالب Reps و Sec هنگام ذخیره مرتب می‌شود.</p><label class="gym20-ex-edit-label" for="gym20ExerciseEditInput">عنوان تمرین</label><input id="gym20ExerciseEditInput" class="gym20-ex-edit-input" type="text" maxlength="120" autocomplete="off" spellcheck="false"><div class="gym20-ex-edit-preview"><span>پیش‌نمایش قالب</span><strong id="gym20ExerciseEditPreview"></strong></div><div class="gym20-ex-edit-actions"><button type="button" data-edit-cancel class="gym20-ex-edit-cancel">انصراف</button><button type="button" data-edit-save class="gym20-ex-edit-save">ذخیره تغییرات <span>✓</span></button></div></section>';
+    document.body.appendChild(overlay);
+    const field=overlay.querySelector('#gym20ExerciseEditInput');
+    const preview=overlay.querySelector('#gym20ExerciseEditPreview');
+    field.value=String(currentTitle||'');
+    const updatePreview=()=>{preview.textContent=formatExerciseTitle(field.value.trim())||'—';};
+    updatePreview();
+    const edited=await new Promise(resolve=>{
+      let settled=false;
+      const finish=value=>{if(settled)return;settled=true;document.removeEventListener('keydown',onKey);overlay.remove();resolve(value);};
+      const onKey=event=>{if(event.key==='Escape')finish(null);};
+      overlay.addEventListener('click',event=>{if(event.target===overlay||event.target.closest('[data-edit-cancel]'))finish(null);});
+      overlay.querySelector('[data-edit-save]').addEventListener('click',()=>finish(field.value));
+      field.addEventListener('input',updatePreview);
+      document.addEventListener('keydown',onKey);
+      requestAnimationFrame(()=>{field.focus();field.select();});
+    });
     if(edited===null)return;
     if(!edited.trim()){say('عنوان تمرین نمی‌تواند خالی باشد.',true);return;}
     const title=formatExerciseTitle(edited.trim());
@@ -822,7 +841,30 @@
       #gym20ExerciseList .gym20-ex-admin-number{font:800 9px Montserrat,Arial,sans-serif!important;color:#f59e0b!important;text-align:center!important;direction:ltr!important;font-variant-numeric:tabular-nums!important}
       #gym20ExerciseList .gym20-ex-admin-movement{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;text-align:left!important;direction:ltr!important;font-size:9px!important;color:#fff!important}
       @media(max-width:480px){#gym20ExerciseList .gym20-ex-title{font-size:9px!important}#gym20ExerciseList .gym20-ex-admin-highlight{font-size:9px!important}}
-    `;
+    
+      .gym20-ex-edit-overlay{position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:18px!important;padding-top:max(18px,env(safe-area-inset-top))!important;padding-bottom:max(18px,env(safe-area-inset-bottom))!important;background:rgba(5,7,11,.78)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important;box-sizing:border-box!important}
+      .gym20-ex-edit-dialog{box-sizing:border-box!important;width:min(100%,390px)!important;max-height:calc(100dvh - 36px)!important;overflow:auto!important;padding:18px!important;border:1px solid rgba(208,180,125,.28)!important;border-radius:18px!important;background:linear-gradient(155deg,rgba(31,35,43,.99),rgba(14,17,23,.99))!important;box-shadow:0 24px 80px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.055)!important;color:#f1f3f6!important;font-family:Vazirmatn,Montserrat,sans-serif!important;direction:rtl!important}
+      .gym20-ex-edit-top{display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important}
+      .gym20-ex-edit-mark{display:grid!important;place-items:center!important;flex:0 0 36px!important;width:36px!important;height:36px!important;border:1px solid rgba(208,180,125,.32)!important;border-radius:11px!important;background:rgba(208,180,125,.09)!important;color:#d8bd8b!important;font-size:19px!important}
+      .gym20-ex-edit-top>div{display:flex!important;flex:1!important;flex-direction:column!important;gap:2px!important;min-width:0!important}
+      .gym20-ex-edit-top strong{font-size:13px!important;font-weight:800!important;color:#f4f1e9!important}
+      .gym20-ex-edit-top small{font:700 8px Montserrat,Arial,sans-serif!important;letter-spacing:1.2px!important;color:#a5aab3!important;direction:ltr!important;text-align:right!important}
+      .gym20-ex-edit-close{width:29px!important;height:29px!important;flex:0 0 29px!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:9px!important;background:rgba(255,255,255,.045)!important;color:#cbd0d8!important;font-size:19px!important;line-height:1!important}
+      .gym20-ex-edit-hint{margin:14px 0 13px!important;color:#aeb4bf!important;font-size:10px!important;line-height:1.9!important}
+      .gym20-ex-edit-label{display:block!important;margin:0 0 6px!important;color:#d8bd8b!important;font-size:10px!important;font-weight:800!important}
+      .gym20-ex-edit-input{box-sizing:border-box!important;display:block!important;width:100%!important;min-width:0!important;height:43px!important;padding:0 12px!important;border:1px solid rgba(208,180,125,.35)!important;border-radius:11px!important;outline:none!important;background:rgba(5,8,13,.72)!important;color:#f6f7f9!important;-webkit-text-fill-color:#f6f7f9!important;font:600 12px Vazirmatn,Montserrat,sans-serif!important;direction:auto!important;text-align:start!important;box-shadow:inset 0 1px 4px rgba(0,0,0,.25)!important}
+      .gym20-ex-edit-input:focus{border-color:rgba(216,189,139,.78)!important;box-shadow:0 0 0 3px rgba(216,189,139,.09)!important}
+      .gym20-ex-edit-preview{display:flex!important;flex-direction:column!important;gap:5px!important;margin-top:11px!important;padding:9px 11px!important;border:1px solid rgba(255,255,255,.075)!important;border-radius:10px!important;background:rgba(255,255,255,.035)!important;min-width:0!important}
+      .gym20-ex-edit-preview span{color:#929aa7!important;font-size:8px!important}
+      .gym20-ex-edit-preview strong{color:#f59e0b!important;font:800 10px/1.7 Montserrat,Vazirmatn,sans-serif!important;overflow-wrap:anywhere!important;direction:auto!important}
+      .gym20-ex-edit-actions{display:flex!important;gap:8px!important;margin-top:16px!important}
+      .gym20-ex-edit-actions button{box-sizing:border-box!important;min-height:38px!important;border-radius:10px!important;font:800 10px Vazirmatn,sans-serif!important;cursor:pointer!important}
+      .gym20-ex-edit-cancel{flex:1!important;border:1px solid rgba(255,255,255,.12)!important;background:rgba(255,255,255,.045)!important;color:#cbd0d8!important}
+      .gym20-ex-edit-save{flex:1.5!important;border:1px solid rgba(208,180,125,.48)!important;background:linear-gradient(135deg,#d8bd8b,#b99a68)!important;color:#17191e!important;box-shadow:0 5px 16px rgba(0,0,0,.2)!important}
+      .gym20-ex-edit-save span{margin-right:4px!important}
+      @media(max-width:480px){.gym20-ex-edit-overlay{align-items:center!important;padding-left:14px!important;padding-right:14px!important}.gym20-ex-edit-dialog{width:100%!important;padding:16px!important;border-radius:16px!important}.gym20-ex-edit-input{font-size:16px!important;min-height:44px!important}.gym20-ex-edit-actions button{min-height:42px!important}}
+      @media(prefers-reduced-motion:no-preference){.gym20-ex-edit-dialog{animation:gym20ExerciseEditIn .18s ease-out both}@keyframes gym20ExerciseEditIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}}
+`;
     document.head.appendChild(style);
     const catalogStyle=document.createElement('style');catalogStyle.id='gym20ExerciseCatalogStyle';
     catalogStyle.textContent=`
