@@ -244,6 +244,11 @@
 .bank-number-line .sheba-number{direction:ltr;unicode-bidi:isolate;letter-spacing:.035em;font:600 .75rem/1.5 Montserrat,sans-serif!important;color:#d9dce1!important;white-space:nowrap}
 .card-owner{margin:2px 0 4px!important;text-align:center;color:#e5dfd3!important;font:600 .68rem/1.6 Vazirmatn,sans-serif!important}
 @media(max-width:380px){.bank-number-line .card-number{font-size:.9rem!important}.bank-number-line .sheba-number{font-size:.67rem!important}}
+.bank-copy-row{gap:8px;cursor:pointer;touch-action:manipulation;transition:opacity .16s ease,transform .16s ease;-webkit-tap-highlight-color:transparent}
+.bank-copy-row:active{transform:scale(.985);opacity:.78}
+.bank-copy-row:focus-visible{outline:1px solid rgba(220,194,143,.72);outline-offset:3px;border-radius:6px}
+.bank-copy-icon{display:block;flex:0 0 14px;width:14px;height:14px;color:#c9b181;opacity:.88;transition:color .16s ease,opacity .16s ease}
+.bank-copy-row:hover .bank-copy-icon,.bank-copy-row:focus-visible .bank-copy-icon{color:#ead4aa;opacity:1}
 </style>
 </head>
 <body data-color-theme="stealth">
@@ -391,8 +396,8 @@
                 <div class="payment-reveal" id="paymentSection">
                     <div class="bank-card">
                         <div class="bank-name"><span id="bankNameText">بانک ملی</span><span id="txt_bankInfoTitle">اطلاعات واریز شهریه</span></div>
-                        <div class="bank-number-line"><span class="card-number" id="cardNumberText">6037-9976-5181-4742</span></div>
-                        <div class="bank-number-line"><span class="sheba-number" id="shebaNumberText">IR23 0170 0000 0039 0193 7870 02</span></div>
+                        <div class="bank-number-line bank-copy-row" id="cardCopyRow" data-copy-value="" role="button" tabindex="0" aria-label="کپی شماره کارت" title="برای کپی لمس کنید"><span class="card-number" id="cardNumberText">6037-9976-5181-4742</span><svg class="bank-copy-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
+                        <div class="bank-number-line bank-copy-row" id="shebaCopyRow" data-copy-value="" role="button" tabindex="0" aria-label="کپی شماره شبا" title="برای کپی لمس کنید"><span class="sheba-number" id="shebaNumberText">IR23 0170 0000 0039 0193 7870 02</span><svg class="bank-copy-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="8" width="12" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></div>
                         <div class="card-owner" id="cardOwnerText">به نام: مربی ورزشی</div>
                         <div class="payment-actions-row">
                             <a href="sms:" class="pay-action-btn send-receipt-btn" id="sendReceiptBtn"><span id="btn_sendReceipt">📩 ارسال فیش</span></a>
