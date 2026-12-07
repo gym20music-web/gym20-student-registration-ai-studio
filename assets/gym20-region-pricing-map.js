@@ -39,7 +39,7 @@ reg_west:['tehran_5','tehran_22'],
 reg_center:['tehran_6','tehran_7'],
 reg_east:['tehran_4','tehran_8']
 };
-let city='tehran',activeAreaId='',activeZone='همه',mapSearch='',scrollFrame=0,areaFlowTimer=null,areaFlowToken=0;
+let city='tehran',activeAreaId='',activeZone='همه',mapSearch='',scrollFrame=0,areaFlowTimer=null,areaFlowToken=0,searchAutoTimer=null,searchAutoToken=0;
 const allAreas=()=>city==='tehran'?TEHRAN:ANDISHEH;
 const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 const normalize=s=>String(s||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[\u200c\u200f\u200e]/g,' ').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,' ').trim().toLowerCase();
@@ -249,7 +249,25 @@ function renderAreaPicker(){
  });});
  const search=root.querySelector('.gym20-area-search');
  search.value=mapSearch;
- search.addEventListener('input',()=>{mapSearch=search.value;applyMapEmphasis(root);});
+ search.addEventListener('input',()=>{
+  mapSearch=search.value;
+  applyMapEmphasis(root);
+  if(searchAutoTimer)clearTimeout(searchAutoTimer);
+  const token=++searchAutoToken;
+  const query=normalize(mapSearch);
+  if(!query)return;
+  const matches=allAreas().filter(a=>(activeZone==='همه'||a.zone===activeZone)&&normalize(a.name+' '+a.zone+' '+a.hoods).includes(query));
+  if(matches.length!==1||!ownerOf(matches[0].id))return;
+  const match=matches[0];
+  searchAutoTimer=setTimeout(()=>{
+   if(token!==searchAutoToken||normalize(search.value)!==query)return;
+   const stillMatches=allAreas().filter(a=>(activeZone==='همه'||a.zone===activeZone)&&normalize(a.name+' '+a.zone+' '+a.hoods).includes(query));
+   if(stillMatches.length!==1||stillMatches[0].id!==match.id||!ownerOf(match.id))return;
+   if(areaFlowTimer)clearTimeout(areaFlowTimer);
+   areaFlowTimer=null;areaFlowToken++;window.__gym20AreaFlowActive=false;
+   applyAreaSelection(match,false);
+  },4000);
+ });
  updateAreaChrome(root);renderMap(root);paintSelection();
 }
 function updateAreaChrome(root){
