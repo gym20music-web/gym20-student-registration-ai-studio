@@ -778,7 +778,7 @@
       #gym20ExerciseList .gym20-ex-archive-list{display:flex;flex-direction:column;gap:5px;padding:0 5px 5px}
       #gym20ExerciseList .gym20-ex-admin-row{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px!important;margin:0!important;border:1px solid rgba(148,163,184,.20);border-radius:8px;background:linear-gradient(135deg,rgba(255,255,255,.035),rgba(255,255,255,.012));min-width:0}
       #gym20ExerciseList .gym20-ex-info{display:flex;flex:1 1 auto;min-width:0;flex-direction:column;align-items:flex-start;gap:2px}
-      #gym20ExerciseList .gym20-ex-title{font-size:10px!important;line-height:1.5;color:var(--text-primary,#eee);font-weight:800;overflow-wrap:anywhere}
+      #gym20ExerciseList .gym20-ex-title{display:flex!important;flex:1 1 100%!important;align-items:center!important;justify-content:flex-start!important;flex-wrap:wrap!important;gap:4px!important;width:100%!important;min-width:0!important;line-height:1.5!important;color:var(--text-primary,#eee)!important;font-weight:800!important;direction:ltr!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important}
       #gym20ExerciseList .gym20-ex-status{font-size:8px;line-height:1.45;font-weight:700}
       #gym20ExerciseList .gym20-ex-status.is-completed{color:#22c55e!important;-webkit-text-fill-color:#22c55e!important}
       #gym20ExerciseList .gym20-ex-status.is-pending{color:#eab308!important;-webkit-text-fill-color:#eab308!important}
