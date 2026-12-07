@@ -663,10 +663,10 @@ function updateDynamicRules(){
     const renderDurationEmphasis=(id,value)=>{
         const el=document.getElementById(id);if(!el)return;
         const escaped=String(value||'').replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
-        el.innerHTML=escaped.replace(/(۶۰|60|۹۰|90)\\s*دقیقه/g,'<strong style="font-weight:900;color:inherit">$&</strong>');
+        el.innerHTML=escaped.replace(/(۶۰|60|۹۰|90)\s*دقیقه/g,'<strong style="font-weight:900;color:inherit">$&</strong>');
         el.style.whiteSpace='pre-line';
     };
-    renderDurationEmphasis('classTypeRuleText',[typeRules,onlineRules].filter(Boolean).join('\\n'));
+    renderDurationEmphasis('classTypeRuleText',[typeRules,onlineRules].filter(Boolean).join('\n'));
     renderDurationEmphasis('sessionRuleText',(appData.rules&&appData.rules['s'+currentSessions])||'');
     renderDurationEmphasis('generalRuleText',(appData.rules&&appData.rules.general)||'');
 }
@@ -1528,7 +1528,7 @@ document.getElementById('autoCommitBtn').onclick=async()=>{
 };
 
 function openReceiptChannelPicker(phone){
- const digits=toEnglishDigits(String(phone||'')).replace(/\\D/g,'');
+ const digits=toEnglishDigits(String(phone||'')).replace(/\D/g,'');
  const smsHref=digits?'sms:'+digits:'sms:';
  const note='سلام، فیش واریزی را ارسال می‌کنم.';
  const tgHref='https://t.me/share/url?text='+encodeURIComponent(note);
