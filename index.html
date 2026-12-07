@@ -235,6 +235,15 @@
 }
 @media(max-width:600px){#regStatus.registration-status.success{font-size:.76rem;padding:13px 10px}}
 </style>
+
+<style id="gym20-bank-copy-rows">
+.bank-copy-row{display:flex;align-items:center;justify-content:center;gap:9px;width:fit-content;max-width:100%;margin:10px auto;padding:5px 9px;border-radius:8px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.bank-copy-row:focus-visible{outline:2px solid #d6bd8b;outline-offset:3px}
+.bank-copy-row .bank-copy-icon{font-size:.9rem;line-height:1;flex:0 0 auto}
+.bank-copy-row .card-number{direction:ltr;unicode-bidi:isolate;letter-spacing:.045em;white-space:nowrap}
+.bank-copy-row .sheba-number{direction:ltr;unicode-bidi:isolate;letter-spacing:.025em;font-size:.78rem;white-space:nowrap}
+@media(max-width:380px){.bank-copy-row{gap:6px;padding:4px 5px}.bank-copy-row .card-number{font-size:.9rem}.bank-copy-row .sheba-number{font-size:.68rem}}
+</style>
 </head>
 <body data-color-theme="stealth">
 <div class="container">
@@ -381,7 +390,8 @@
                 <div class="payment-reveal" id="paymentSection">
                     <div class="bank-card">
                         <div class="bank-name"><span id="bankNameText">بانک سامان</span><span id="txt_bankInfoTitle">اطلاعات واریز شهریه</span></div>
-                        <div class="card-number" id="cardNumberText">۶۲۱۹-۸۶۱۰-۲۲۳۴-۵۶۷۸</div>
+                        <div class="bank-copy-row" id="cardCopyRow" role="button" tabindex="0" aria-label="کپی شماره کارت" data-copy-value="6037997651814742"><span class="card-number" id="cardNumberText">6037 9976 5181 4742</span><span class="bank-copy-icon" aria-hidden="true">📋</span></div>
+                        <div class="bank-copy-row sheba-copy-row" id="shebaCopyRow" role="button" tabindex="0" aria-label="کپی شماره شبا" data-copy-value="IR230170000000390193787002"><span class="sheba-number" id="shebaNumberText">IR23 0170 0000 0039 0193 7870 02</span><span class="bank-copy-icon" aria-hidden="true">📋</span></div>
                         <div class="card-owner" id="cardOwnerText">به نام: مربی ورزشی</div>
                         <div class="payment-actions-row">
                             <a href="#" target="_blank" class="pay-action-btn online-pay-btn" id="onlineGatewayBtn"><span id="btn_onlinePay">💳 پرداخت آنلاین</span></a>
