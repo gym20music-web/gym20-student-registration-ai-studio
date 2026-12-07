@@ -1802,6 +1802,7 @@ function openGym20StudentCardLookup(){
           });
           if(!response.ok)throw new Error('HTTP '+response.status);
           const data=await response.json();
+          if(data===null){renderAlert('کارت هنرجو پیدا نشد','برای این شماره، هنرجویی ثبت نشده است. شماره ثبت‌شده را بررسی و دوباره تلاش کنید.',phone);return;}
           if(!data||!Array.isArray(data.students))throw new Error('Invalid response');
           if(!data.students.length){renderAlert('کارت هنرجو پیدا نشد','برای این شماره، هنرجویی ثبت نشده است. شماره ثبت‌شده را بررسی و دوباره تلاش کنید.',phone);return;}
           renderResults(data.students);
