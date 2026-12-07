@@ -966,26 +966,33 @@
       
       #gym20ExerciseCatalog input.gym20-ex-catalog-value:focus{outline:1px solid #cbd5e1!important;outline-offset:1px!important;border-color:#cbd5e1!important}
       @media(max-width:520px){#gym20ExerciseCatalog .gym20-ex-catalog-row{display:grid!important;grid-template-columns:15px minmax(64px,1fr) 34px 34px!important;grid-template-rows:30px!important;align-items:center!important;column-gap:4px!important;row-gap:0!important;min-height:34px!important;width:100%!important;min-width:0!important;overflow:visible!important}#gym20ExerciseCatalog .gym20-ex-catalog-row>input[type=checkbox]{display:block!important;grid-column:1!important;grid-row:1!important;justify-self:center!important;width:14px!important;height:14px!important;min-width:14px!important;min-height:14px!important}#gym20ExerciseCatalog .gym20-ex-catalog-name{display:block!important;visibility:visible!important;opacity:1!important;grid-column:2!important;grid-row:1!important;min-width:0!important;width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:8px!important;line-height:1.4!important}#gym20ExerciseCatalog input.gym20-ex-reps{display:block!important;visibility:visible!important;opacity:1!important;grid-column:3!important;grid-row:1!important;width:34px!important;min-width:34px!important;max-width:34px!important;height:22px!important;min-height:22px!important;font-size:7px!important}#gym20ExerciseCatalog input.gym20-ex-hold{display:block!important;visibility:visible!important;opacity:1!important;grid-column:4!important;grid-row:1!important;width:34px!important;min-width:34px!important;max-width:34px!important;height:22px!important;min-height:22px!important;font-size:7px!important}}
-      /* Reliable native-checkbox replacement, scoped only to the exercise catalog */
+      /* Soft 3D checkbox — limited strictly to the exercise catalog */
       #gym20ExerciseCatalog .gym20-ex-catalog-row>input[type="checkbox"]{
         -webkit-appearance:none!important;appearance:none!important;
         box-sizing:border-box!important;display:block!important;position:relative!important;
         width:16px!important;height:16px!important;min-width:16px!important;min-height:16px!important;
-        margin:0!important;padding:0!important;border:1px solid rgba(203,213,225,.48)!important;
-        border-radius:5px!important;background-color:#151a21!important;background-image:none!important;
-        box-shadow:inset 0 1px 2px rgba(0,0,0,.42),0 1px 2px rgba(0,0,0,.18)!important;
-        accent-color:transparent!important;cursor:pointer!important;
-        transition:border-color .16s ease,background-color .16s ease,box-shadow .16s ease,transform .16s ease!important
+        margin:0!important;padding:0!important;border:1px solid rgba(177,190,204,.42)!important;
+        border-radius:7px!important;background:linear-gradient(145deg,#303944 0%,#202730 100%)!important;
+        background-image:none!important;accent-color:transparent!important;cursor:pointer!important;
+        box-shadow:3px 3px 6px rgba(0,0,0,.34),-2px -2px 5px rgba(255,255,255,.035),inset 1px 1px 2px rgba(255,255,255,.045)!important;
+        transition:transform .16s cubic-bezier(.2,.8,.2,1),background .16s ease,border-color .16s ease,box-shadow .16s ease!important;
+        transform:translateZ(0)
       }
       #gym20ExerciseCatalog .gym20-ex-catalog-row>input[type="checkbox"]:checked{
-        border-color:#d8bd8b!important;background-color:#d8bd8b!important;
-        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8 3 3 7-7' fill='none' stroke='%2317191e' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
+        border-color:rgba(216,189,139,.82)!important;
+        background:linear-gradient(145deg,#3b4651 0%,#28323c 100%)!important;
+        background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8 3 3 7-7' fill='none' stroke='%23d8bd8b' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
         background-position:center!important;background-repeat:no-repeat!important;background-size:contain!important;
-        box-shadow:0 0 0 2px rgba(216,189,139,.10),inset 0 1px rgba(255,255,255,.28)!important
+        box-shadow:inset 2px 2px 4px rgba(0,0,0,.34),inset -1px -1px 3px rgba(255,255,255,.045),0 0 0 1px rgba(216,189,139,.08)!important
       }
-      #gym20ExerciseCatalog .gym20-ex-catalog-row>input[type="checkbox"]:hover{border-color:#d8bd8b!important}
+      #gym20ExerciseCatalog .gym20-ex-catalog-row>input[type="checkbox"]:hover{border-color:rgba(216,189,139,.78)!important}
       #gym20ExerciseCatalog .gym20-ex-catalog-row>input[type="checkbox"]:focus-visible{outline:2px solid rgba(216,189,139,.62)!important;outline-offset:3px!important}
-      #gym20ExerciseCatalog .gym20-ex-catalog-row>input[type="checkbox"]:active{transform:scale(.92)!important}
+      #gym20ExerciseCatalog .gym20-ex-catalog-row>input[type="checkbox"]:active{
+        transform:scale(.88)!important;
+        box-shadow:inset 3px 3px 5px rgba(0,0,0,.42),inset -1px -1px 2px rgba(255,255,255,.035)!important
+      }
+      @media(max-width:520px){#gym20ExerciseCatalog .gym20-ex-catalog-row>input[type="checkbox"]{width:15px!important;height:15px!important;min-width:15px!important;min-height:15px!important}}
+      @media(prefers-reduced-motion:reduce){#gym20ExerciseCatalog .gym20-ex-catalog-row>input[type="checkbox"]{transition:none!important}}
       @media(max-width:520px){#gym20ExerciseCatalog .gym20-ex-catalog-row>input[type="checkbox"]{width:15px!important;height:15px!important;min-width:15px!important;min-height:15px!important}}
 
     `;
