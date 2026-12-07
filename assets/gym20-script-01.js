@@ -116,31 +116,59 @@ function cleanTelegramUsername(input) {
         .trim();
 }
 
-// تابع کپی امن با پشتیبانی از وب‌ویوهای تلگرام و ایتا
+// Clipboard helper: keep the legacy copy command synchronous for iOS Safari.
 function safeCopyToClipboard(text, onSuccess) {
-    if (!text) return;
-    if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(onSuccess).catch(() => fallbackCopy(text, onSuccess));
-    } else {
-        fallbackCopy(text, onSuccess);
+    if (!text) return false;
+    const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent || '') ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    if (isIOS) {
+        // iOS may lose the user-gesture permission after an async clipboard rejection.
+        if (fallbackCopy(text, onSuccess)) return true;
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(String(text)).then(() => {
+                if (onSuccess) onSuccess();
+            }).catch(err => console.error('Clipboard write failed', err));
+        }
+        return false;
     }
+
+    if (navigator.clipboard && window.isSecureContext) {
+        try {
+            navigator.clipboard.writeText(String(text)).then(() => {
+                if (onSuccess) onSuccess();
+            }).catch(() => fallbackCopy(text, onSuccess));
+            return true;
+        } catch (err) {
+            return fallbackCopy(text, onSuccess);
+        }
+    }
+    return fallbackCopy(text, onSuccess);
 }
 
 function fallbackCopy(text, onSuccess) {
-    const textArea = document.createElement("textarea");
-    textArea.value = text;
-    textArea.style.position = "fixed";
-    textArea.style.left = "-9999px";
+    const textArea = document.createElement('textarea');
+    textArea.value = String(text);
+    textArea.setAttribute('readonly', '');
+    textArea.setAttribute('aria-hidden', 'true');
+    textArea.tabIndex = -1;
+    textArea.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;z-index:-1;';
     document.body.appendChild(textArea);
-    textArea.focus();
-    textArea.select();
+
+    let copied = false;
     try {
-        document.execCommand('copy');
-        if (onSuccess) onSuccess();
+        textArea.focus({ preventScroll: true });
+        textArea.select();
+        textArea.setSelectionRange(0, textArea.value.length);
+        copied = document.execCommand('copy') === true;
     } catch (err) {
         console.error('Copy failed', err);
+    } finally {
+        textArea.remove();
     }
-    document.body.removeChild(textArea);
+
+    if (copied && onSuccess) onSuccess();
+    return copied;
 }
 
 function selectTheme(t){selectedThemeKey=t;document.body.setAttribute('data-color-theme',t);document.querySelectorAll('.theme-card-option').forEach(e=>e.classList.remove('selected'));const c=document.getElementById('themeOpt_'+t);if(c)c.classList.add('selected');}
@@ -1488,7 +1516,7 @@ function applyDataToUI(){
     safeSetText('txt_bankInfoTitle',tO.bankInfoTitle||'اطلاعات واریز شهریه');safeSetText('txt_paymentConfirmed',tO.paymentConfirmed||'پرداخت شهریه را انجام داده‌ام و تأیید می‌کنم.');safeSetText('txt_contactsSection',tO.contactsSection||'💬 ۳. راه‌های ارتباطی با مربی');
     const cO=appData.card||{};safeSetText('cardNumberText',cO.number||'');safeSetText('cardOwnerText',cO.owner||'');
     const gw=document.getElementById('onlineGatewayBtn');if(gw){if(cO.gatewayLink&&cO.gatewayLink.length>5){gw.href=cO.gatewayLink;gw.style.display='flex';}else gw.style.display='none';}
-    const ctO=appData.contact||{};const inL=document.getElementById('instaLink');if(inL)inL.href=ctO.instagram||'#';const teL=document.getElementById('teleLink');if(teL)teL.href=ctO.telegram||'#';const phL=document.getElementById('phoneLink');if(phL)phL.href='tel:'+(ctO.phone||'');const sR=document.getElementById('sendReceiptBtn');if(sR)sR.href='sms:'+(ctO.phone||'')+'?body=سلام استاد، فیش واریزی ارسال شد.';
+    const ctO=appData.contact||{};const inL=document.getElementById('instaLink');if(inL)inL.href=ctO.instagram||'#';const teL=document.getElementById('teleLink');if(teL)teL.href=ctO.telegram||'#';const phL=document.getElementById('phoneLink');if(phL)phL.href='tel:'+(ctO.phone||'');const sR=document.getElementById('sendReceiptBtn');if(sR){const receiptPhone=toEnglishDigits(ctO.phone||'').replace(/[^0-9+]/g,'').replace(/(?!^)\+/g,'');const receiptIsIOS=/iPhone|iPad|iPod/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const receiptBody=encodeURIComponent('سلام استاد، فیش واریزی ارسال شد.');sR.href=receiptPhone?'sms:'+receiptPhone+(receiptIsIOS?'&':'?')+'body='+receiptBody:'sms:';sR.onclick=event=>{if(!receiptPhone){event.preventDefault();setRegistrationStatus('شماره تماس مربی در تنظیمات ثبت نشده است.','error');}};}
     const mO=appData.musicChannel||{};const musicTitle=String(mO.name||'کانال موزیک GYM20MUSIC').replace(/✈️?|🎧/gu,'').replace(/\s{2,}/g,' ').trim();safeSetText('musicTitleText',musicTitle||'کانال موزیک GYM20MUSIC');const mcL=document.getElementById('musicCardLink');if(mcL)mcL.href=mO.link||'#';const mAv=document.getElementById('musicAvatarImg');const desiredMusicAvatar='https://raw.githubusercontent.com/gym20music-web/gym20-student-registration-ai-studio/main/music.webp';if(mAv&&mAv.dataset.source!==desiredMusicAvatar){mAv.dataset.source=desiredMusicAvatar;mAv.src=desiredMusicAvatar;}
     applyPromoPopupData();updateDynamicRules();renderCustomRegionDropdown();
 }
