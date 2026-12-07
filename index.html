@@ -924,18 +924,7 @@
 <script defer src="/assets/gym20-script-07.js?v=gym20-fast-js-20261120-v1"></script>
 <script defer src="/student-exercises.js?v=20261207-admin-modal-module-v1"></script>
 
-<script>
-/* Shared student/term selection bridge for integrated exercises. */
-document.addEventListener('click',event=>{
-  const item=event.target.closest('#stStudentMenu [data-student-id]');
-  if(item)window.dispatchEvent(new CustomEvent('gym20:student-selected',{detail:{studentId:String(item.dataset.studentId||''),termId:''}}));
-});
-document.addEventListener('change',event=>{
-  if(event.target?.id!=='stTerm')return;
-  const studentId=String(document.getElementById('stStudentSelected')?.dataset.studentId||'');
-  window.dispatchEvent(new CustomEvent('gym20:student-term-selected',{detail:{studentId,termId:String(event.target.value||'')}}));
-});
-</script>
+<!-- Student/term selection events are emitted after data is ready by student-terms.js. -->
 
 <script>
 /* Keep the public birth label exact even if legacy translations re-render it. */
