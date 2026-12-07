@@ -152,18 +152,22 @@ function fallbackCopy(text, onSuccess) {
     textArea.setAttribute('readonly', '');
     textArea.setAttribute('aria-hidden', 'true');
     textArea.tabIndex = -1;
-    textArea.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;z-index:-1;';
+    // iOS Safari can reject copy from an off-screen element with z-index:-1.
+    // Keep the temporary field inside the visible document layer and execute
+    // the legacy copy command synchronously during the user's tap.
+    textArea.style.cssText = 'position:fixed;top:0;left:0;width:2px;height:2px;padding:0;border:0;opacity:0.01;font-size:16px;z-index:2147483647;background:transparent;color:transparent;';
     document.body.appendChild(textArea);
 
     let copied = false;
     try {
-        textArea.focus({ preventScroll: true });
+        textArea.focus();
         textArea.select();
         textArea.setSelectionRange(0, textArea.value.length);
         copied = document.execCommand('copy') === true;
     } catch (err) {
         console.error('Copy failed', err);
     } finally {
+        textArea.blur();
         textArea.remove();
     }
 
@@ -1532,7 +1536,7 @@ function applyDataToUI(){
     safeSetText('txt_regTitle',tO.regTitle||'📝 فرم ثبت‌نام هنرجو');safeSetText('txt_fullNameLabel',tO.fullNameLabel||'نام و نام خانوادگی *');safeSetText('txt_phoneLabel',tO.phoneLabel||'شماره موبایل *');safeSetText('txt_birthDateLabel','تولد شمسی');safeSetText('txt_notesLabel',tO.notesLabel||'توضیحات (اختیاری)');
     safeSetText('txt_rulesSection','قوانین و مقررات کلاس‌های ورزشی');safeSetText('txt_classRulesLabel',tO.classRulesLabel||'شرایط نوع کلاس:');safeSetText('txt_sessionRulesLabel',tO.sessionRulesLabel||'شرایط تعداد جلسات ترم:');safeSetText('txt_generalRulesTitle',tO.generalRulesTitle||'قوانین عمومی و انضباطی آکادمی');safeSetText('txt_rulesAgreement',tO.rulesAgreement||'قوانین و شرایط کلاس را با دقت مطالعه کردم و می‌پذیرم.');
     safeSetText('txt_bankInfoTitle',tO.bankInfoTitle||'اطلاعات واریز شهریه');safeSetText('txt_paymentConfirmed',tO.paymentConfirmed||'پرداخت شهریه را انجام داده‌ام و تأیید می‌کنم.');safeSetText('txt_contactsSection',tO.contactsSection||'💬 ۳. راه‌های ارتباطی با مربی');
-    const cO=appData.card||{};const cardDigits='6037997651814742';const shebaDigits='IR230170000000390193787002';safeSetText('cardNumberText','6037 9976 5181 4742');safeSetText('shebaNumberText','IR23 0170 0000 0039 0193 7870 02');const cardCopyRow=document.getElementById('cardCopyRow');if(cardCopyRow)cardCopyRow.dataset.copyValue=cardDigits;const shebaCopyRow=document.getElementById('shebaCopyRow');if(shebaCopyRow)shebaCopyRow.dataset.copyValue=shebaDigits;safeSetText('cardOwnerText',cO.owner||'');
+    const cO=appData.card||{};const cardDigits='6037997651814742';const shebaDigits='IR230170000000390193787002';safeSetText('cardNumberText','6037-9976-5181-4742');safeSetText('shebaNumberText','IR23 0170 0000 0039 0193 7870 02');const cardCopyRow=document.getElementById('cardCopyRow');if(cardCopyRow)cardCopyRow.dataset.copyValue=cardDigits;const shebaCopyRow=document.getElementById('shebaCopyRow');if(shebaCopyRow)shebaCopyRow.dataset.copyValue=shebaDigits;safeSetText('cardOwnerText',cO.owner||'');
     const gw=document.getElementById('onlineGatewayBtn');if(gw){if(cO.gatewayLink&&cO.gatewayLink.length>5){gw.href=cO.gatewayLink;gw.style.display='flex';}else gw.style.display='none';}
     const ctO=appData.contact||{};const inL=document.getElementById('instaLink');if(inL)inL.href=ctO.instagram||'#';const teL=document.getElementById('teleLink');if(teL)teL.href=ctO.telegram||'#';const phL=document.getElementById('phoneLink');if(phL)phL.href='tel:'+(ctO.phone||'');const sR=document.getElementById('sendReceiptBtn');if(sR){const receiptPhone=toEnglishDigits(ctO.phone||'').replace(/[^0-9+]/g,'').replace(/(?!^)\+/g,'');const receiptIsIOS=/iPhone|iPad|iPod/.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const receiptBody=encodeURIComponent('سلام استاد، فیش واریزی ارسال شد.');sR.href=receiptPhone?'sms:'+receiptPhone+(receiptIsIOS?'&':'?')+'body='+receiptBody:'sms:';sR.onclick=event=>{if(!receiptPhone){event.preventDefault();setRegistrationStatus('شماره تماس مربی در تنظیمات ثبت نشده است.','error');}};}
     const mO=appData.musicChannel||{};const musicTitle=String(mO.name||'کانال موزیک GYM20MUSIC').replace(/✈️?|🎧/gu,'').replace(/\s{2,}/g,' ').trim();safeSetText('musicTitleText',musicTitle||'کانال موزیک GYM20MUSIC');const mcL=document.getElementById('musicCardLink');if(mcL)mcL.href=mO.link||'#';const mAv=document.getElementById('musicAvatarImg');const desiredMusicAvatar='https://raw.githubusercontent.com/gym20music-web/gym20-student-registration-ai-studio/main/music.webp';if(mAv&&mAv.dataset.source!==desiredMusicAvatar){mAv.dataset.source=desiredMusicAvatar;mAv.src=desiredMusicAvatar;}
