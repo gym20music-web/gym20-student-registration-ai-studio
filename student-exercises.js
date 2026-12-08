@@ -1057,6 +1057,14 @@
       else if (!students.length) loadExerciseStudents();
       syncExercisePushStatus();
     });
+    // Refresh the individual exercise list when the Tehran calendar date changes.
+    let lastExerciseArchiveDate = tehranDateKey(Date.now());
+    window.setInterval(() => {
+      const currentDate = tehranDateKey(Date.now());
+      if (currentDate === lastExerciseArchiveDate) return;
+      lastExerciseArchiveDate = currentDate;
+      if (authContext().authorized && currentStudentId && currentTermId) loadStudentExercisesAdmin();
+    }, 10000);
     // The student/term workspace can be selected before this lazy module finishes loading.
     // Always hydrate the current selection after the student list is ready, even though the
     // legacy exercisesTab itself is intentionally hidden inside the integrated workspace.
