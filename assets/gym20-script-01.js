@@ -2083,100 +2083,87 @@ loadDataAndInit().then(()=>{
 resumeGym20AdminSession();
 
 
-/* GYM20 top channel shortcuts — pointer drag anywhere, then settle with soft ball-like bounces. */
+/* GYM20 top channel shortcuts — direct pointer tracking and damped physical return. */
 (function initTopChannelDragBounce(){
   const selectors=['#topMeowxChannelLink','#topMusicChannelLink'];
   const reduceMotion=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const setTransform=(el,x,y)=>{
+    el.style.setProperty('transform','translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0)','important');
+  };
+  const clearTransform=el=>{
+    el.style.removeProperty('transform');
+    el.style.removeProperty('transition');
+  };
   function returnToRest(el,dx,dy){
     el.classList.remove('g20-channel-dragging');
-    if(el._g20ReturnAnimation){el._g20ReturnAnimation.cancel();el._g20ReturnAnimation=null;}
+    if(el._g20ReturnFrame)cancelAnimationFrame(el._g20ReturnFrame);
     if(reduceMotion()){
       el.style.transition='transform 180ms ease-out';
-      el.style.transform='translate3d(0,0,0)';
-      window.setTimeout(()=>{el.style.transition='';},220);
+      setTransform(el,0,0);
+      window.setTimeout(()=>{clearTransform(el);},220);
       return;
     }
-    const points=[
-      [0,1,0],
-      [.19,.66,11],
-      [.36,.39,-6.5],
-      [.52,.22,4.2],
-      [.66,.12,-2.7],
-      [.78,.055,1.55],
-      [.88,.022,-.8],
-      [.95,.006,.35],
-      [1,0,0]
-    ];
-    const keyframes=points.map(([offset,remaining,bounce])=>({
-      offset,
-      transform:'translate3d('+((dx*remaining).toFixed(2))+'px,'+((dy*remaining+bounce).toFixed(2))+'px,0)'
-    }));
-    el.style.transition='none';
-    el._g20ReturnAnimation=el.animate(keyframes,{
-      duration:820,
-      easing:'cubic-bezier(.18,.72,.24,1)',
-      fill:'forwards'
-    });
-    el._g20ReturnAnimation.onfinish=()=>{
-      el.style.transform='';
-      el.style.transition='';
-      el._g20ReturnAnimation=null;
+    const started=performance.now();
+    const duration=1320;
+    const bounce=Math.max(5,Math.min(19,Math.hypot(dx,dy)*.075));
+    const frame=now=>{
+      const t=Math.min(1,(now-started)/duration);
+      const x=dx*Math.pow(1-t,3);
+      const settle=dy*Math.pow(1-t,4);
+      const envelope=Math.exp(-4.0*t);
+      const oscillation=bounce*envelope*Math.sin(t*Math.PI*7.2);
+      const y=settle+oscillation;
+      setTransform(el,x,y);
+      if(t<1){
+        el._g20ReturnFrame=requestAnimationFrame(frame);
+      }else{
+        el._g20ReturnFrame=0;
+        clearTransform(el);
+      }
     };
+    el._g20ReturnFrame=requestAnimationFrame(frame);
   }
   selectors.forEach(selector=>{
     const el=document.querySelector(selector);
-    if(!el||el.dataset.g20DragBounceReady==='1')return;
-    el.dataset.g20DragBounceReady='1';
+    if(!el||el.dataset.g20DragBounceReady==='2')return;
+    el.dataset.g20DragBounceReady='2';
     let active=null;
     let suppressClickUntil=0;
-    el.addEventListener('pointerdown',event=>{
-      if(event.pointerType==='mouse'&&event.button!==0)return;
-      if(event.target.closest('button'))return;
-      if(el._g20ReturnAnimation){el._g20ReturnAnimation.cancel();el._g20ReturnAnimation=null;}
-      el.style.transition='none';
-      active={
-        id:event.pointerId,
-        startX:event.clientX,
-        startY:event.clientY,
-        dx:0,
-        dy:0,
-        moved:false
-      };
-      try{el.setPointerCapture(event.pointerId);}catch(_){}
-    });
-    el.addEventListener('pointermove',event=>{
-      if(!active||event.pointerId!==active.id)return;
-      const dx=event.clientX-active.startX;
-      const dy=event.clientY-active.startY;
-      if(!active.moved&&Math.hypot(dx,dy)<5)return;
-      active.moved=true;
-      active.dx=dx;
-      active.dy=dy;
-      event.preventDefault();
-      el.classList.add('g20-channel-dragging');
-      el.style.transform='translate3d('+dx+'px,'+dy+'px,0)';
-    },{passive:false});
-    const finish=event=>{
+    const finish=(event,cancelled=false)=>{
       if(!active||event.pointerId!==active.id)return;
       const drag=active;
       active=null;
       if(drag.moved){
-        event.preventDefault();
-        suppressClickUntil=Date.now()+650;
+        if(event.cancelable)event.preventDefault();
+        suppressClickUntil=Date.now()+700;
         returnToRest(el,drag.dx,drag.dy);
       }else{
         el.classList.remove('g20-channel-dragging');
-        el.style.transition='';
-        el.style.transform='';
+        clearTransform(el);
       }
       try{if(el.hasPointerCapture(event.pointerId))el.releasePointerCapture(event.pointerId);}catch(_){}
     };
-    el.addEventListener('pointerup',finish);
-    el.addEventListener('pointercancel',event=>{
-      if(!active||event.pointerId!==active.id)return;
-      const drag=active;active=null;
-      returnToRest(el,drag.dx,drag.dy);
+    el.addEventListener('pointerdown',event=>{
+      if(event.pointerType==='mouse'&&event.button!==0)return;
+      if(el._g20ReturnFrame){cancelAnimationFrame(el._g20ReturnFrame);el._g20ReturnFrame=0;}
+      active={id:event.pointerId,startX:event.clientX,startY:event.clientY,dx:0,dy:0,moved:false};
+      el.style.setProperty('transition','none','important');
+      try{el.setPointerCapture(event.pointerId);}catch(_){}
     });
+    window.addEventListener('pointermove',event=>{
+      if(!active||event.pointerId!==active.id)return;
+      const dx=event.clientX-active.startX;
+      const dy=event.clientY-active.startY;
+      if(!active.moved&&Math.hypot(dx,dy)<3)return;
+      active.moved=true;
+      active.dx=dx;
+      active.dy=dy;
+      if(event.cancelable)event.preventDefault();
+      el.classList.add('g20-channel-dragging');
+      setTransform(el,dx,dy);
+    },{capture:true,passive:false});
+    window.addEventListener('pointerup',event=>finish(event,false),{capture:true,passive:false});
+    window.addEventListener('pointercancel',event=>finish(event,true),{capture:true,passive:false});
     el.addEventListener('click',event=>{
       if(Date.now()<suppressClickUntil){
         event.preventDefault();
