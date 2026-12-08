@@ -72,6 +72,16 @@
     #exercisePanel #exerciseList::-webkit-scrollbar{width:5px}
     #exercisePanel #exerciseList::-webkit-scrollbar-track{background:rgba(255,255,255,.04);border-radius:8px}
     #exercisePanel #exerciseList::-webkit-scrollbar-thumb{background:rgba(210,177,105,.55);border-radius:8px}
+    #individualExerciseProgress{margin:0 0 10px;padding:10px 11px;border:1px solid rgba(201,173,120,.2);border-radius:11px;background:linear-gradient(135deg,rgba(201,173,120,.075),rgba(17,23,34,.78));box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+    #individualExerciseProgress[hidden]{display:none!important}
+    #individualExerciseProgress .g20-individual-progress-head,#individualExerciseProgress .g20-individual-progress-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    #individualExerciseProgress .g20-individual-progress-head{margin-bottom:8px;color:#aeb8c5;font:600 9px Vazirmatn,sans-serif}
+    #individualExerciseProgress .g20-individual-progress-head strong{color:#ead6a7;font:800 14px Montserrat,Vazirmatn,sans-serif;direction:ltr;font-variant-numeric:tabular-nums}
+    #individualExerciseProgress .g20-individual-progress-track{height:8px;overflow:hidden;border:1px solid rgba(201,173,120,.18);border-radius:99px;background:#0b1119;box-shadow:inset 0 2px 4px rgba(0,0,0,.55)}
+    #individualExerciseProgress .g20-individual-progress-fill{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#8c7041 0%,#c9ad78 58%,#f0dcae 100%);box-shadow:0 0 11px rgba(201,173,120,.34);transition:width .48s cubic-bezier(.2,.8,.25,1)}
+    #individualExerciseProgress .g20-individual-progress-foot{margin-top:7px;color:#8995a5;font:500 8px Vazirmatn,sans-serif}
+    #individualExerciseProgress .g20-individual-progress-foot [data-progress-remaining]{color:#cbb88f}
+    @media(prefers-reduced-motion:reduce){#individualExerciseProgress .g20-individual-progress-fill{transition:none}}
   `;
   document.head.appendChild(exerciseScrollStyle);
 
@@ -500,6 +510,40 @@
       return '<label class="exercise-row '+(done?'completed':'')+'" data-exercise-row="'+esc(item.id)+'" data-created-at="'+(Number.isFinite(stamp)?stamp:0)+'"><input type="checkbox" data-exercise-id="'+esc(item.id)+'" '+(done?'checked':'')+'>'+metrics+'<span class="exercise-title">'+esc(movement)+'</span><span class="exercise-checkmark">'+(done?'✓':'')+'</span></label>';
     }).join('');
   }
+  function updateIndividualExerciseProgress(progress,total,done){
+    if(!progress)return;
+    const percent=total?Math.round(done/total*100):0;
+    const fa=value=>new Intl.NumberFormat('fa-IR').format(value);
+    const percentNode=progress.querySelector('[data-progress-percent]');
+    const fill=progress.querySelector('[data-progress-fill]');
+    const track=progress.querySelector('.g20-individual-progress-track');
+    const count=progress.querySelector('[data-progress-count]');
+    const remaining=progress.querySelector('[data-progress-remaining]');
+    if(percentNode)percentNode.textContent=fa(percent)+'٪';
+    if(fill)fill.style.width=percent+'%';
+    if(track)track.setAttribute('aria-valuenow',String(percent));
+    if(count)count.textContent=fa(done)+' از '+fa(total)+' تمرین تکمیل‌شده';
+    if(remaining)remaining.textContent=total-done?fa(total-done)+' باقی‌مانده':'تکمیل شد ✓';
+  }
+  function renderIndividualExerciseProgress(total,done){
+    const list=$('exerciseList');if(!list||!list.parentNode)return;
+    let progress=$('individualExerciseProgress');
+    if(!progress){
+      progress=document.createElement('div');
+      progress.id='individualExerciseProgress';
+      progress.innerHTML='<div class="g20-individual-progress-head"><span>مسیر پیشرفت</span><strong data-progress-percent>۰٪</strong></div><div class="g20-individual-progress-track" role="progressbar" aria-label="پیشرفت تمرین‌های انفرادی" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="g20-individual-progress-fill" data-progress-fill></span></div><div class="g20-individual-progress-foot"><span data-progress-count></span><span data-progress-remaining></span></div>';
+      list.parentNode.insertBefore(progress,list);
+    }
+    progress.hidden=!total;
+    progress.dataset.total=String(total);
+    updateIndividualExerciseProgress(progress,total,done);
+  }
+  function syncIndividualExerciseProgress(){
+    const progress=$('individualExerciseProgress'),list=$('exerciseList');
+    if(!progress||!list||progress.hidden)return;
+    const inputs=Array.from(list.querySelectorAll('input[data-exercise-id]'));
+    updateIndividualExerciseProgress(progress,inputs.length,inputs.filter(input=>input.checked).length);
+  }
   function groupExerciseRowsMarkup(items){
     return items.map(item=>{
       const members=Array.isArray(item.members)?item.members:[];
@@ -559,6 +603,7 @@
         return '<details class="exercise-archive-day" data-day="'+day+'"'+opened+'><summary>تمرینات من ـ '+tehranDayLabel(rows[0].created_at)+pendingLabel+'</summary><div class="exercise-archive-list">'+exerciseRowsMarkup(rows)+'</div></details>';
       }).join('');
       if(!items.length&&selectedTermId){list.innerHTML='<div class="empty">برای این ترم تمرینی ثبت نشده است.</div>';}
+      renderIndividualExerciseProgress(mainItems.length,mainItems.filter(item=>!!item.is_completed).length);
       const mainRows=Array.from(list.querySelectorAll('.exercise-row'));
       list.style.display='flex';list.style.flexDirection='column';list.style.gap='7px';
       mainRows.forEach(row=>{row.style.flex='0 0 auto';});
@@ -639,6 +684,7 @@
           const row=input.closest('[data-exercise-row]'),id=input.dataset.exerciseId,completed=input.checked;
           input.disabled=true;row.classList.toggle('completed',completed);
           const mark=row.querySelector('.exercise-checkmark');if(mark)mark.textContent=completed?'✓':'';
+          syncIndividualExerciseProgress();
           feedback.textContent=completed?'در حال ثبت انجام تمرین…':'در حال به‌روزرسانی…';
           try{
             const updateResult=shortCode
@@ -661,6 +707,7 @@
           }catch(err){
             input.checked=!completed;row.classList.toggle('completed',!completed);
             if(mark)mark.textContent=!completed?'✓':'';
+            syncIndividualExerciseProgress();
             feedback.textContent='ثبت تغییر انجام نشد؛ دوباره تلاش کن.';
             console.warn('GYM20 exercise update failed:',err);
           }finally{input.disabled=false;}
