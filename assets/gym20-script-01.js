@@ -2119,6 +2119,7 @@ resumeGym20AdminSession();
     });
     el._g20ReturnAnimation.onfinish=()=>{
       el.style.transform='';
+      el.style.transition='';
       el._g20ReturnAnimation=null;
     };
   }
