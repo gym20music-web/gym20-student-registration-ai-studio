@@ -536,9 +536,10 @@
       const individualBox=$('individualExerciseBox');
       const openDays=new Set(Array.from(archive.querySelectorAll('details[open]')).map(node=>node.dataset.day||''));
       const nowMs=Date.now();
+      const todayKey=tehranDateKey(nowMs);
       const isIndividualArchived=item=>{
-        const stamp=Date.parse(item.created_at||'');
-        return Number.isFinite(stamp)&&nowMs-stamp>=24*60*60*1000;
+        const day=tehranDateKey(item.created_at);
+        return !!day&&day<todayKey;
       };
       const mainItems=items.filter(item=>!isIndividualArchived(item));
       const archivedItems=items.filter(isIndividualArchived);
