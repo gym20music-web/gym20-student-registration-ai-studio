@@ -1093,14 +1093,19 @@
       drag.offsetX=drag.startX-rect.left;
       drag.offsetY=drag.startY-rect.top;
       drag.row.parentNode.insertBefore(placeholder,drag.row);
-      Object.assign(drag.row.style,{
-        position:'fixed',left:rect.left+'px',top:rect.top+'px',
-        width:rect.width+'px',height:rect.height+'px',margin:'0',
-        zIndex:'99999',pointerEvents:'none',transform:'translate3d(0,0,0)',
-        transition:'none',willChange:'transform'
-      });
+      drag.row.style.setProperty('position','fixed','important');
+      drag.row.style.setProperty('left',rect.left+'px','important');
+      drag.row.style.setProperty('top',rect.top+'px','important');
+      drag.row.style.setProperty('width',rect.width+'px','important');
+      drag.row.style.setProperty('height',rect.height+'px','important');
+      drag.row.style.setProperty('margin','0','important');
+      drag.row.style.setProperty('z-index','99999','important');
+      drag.row.style.setProperty('pointer-events','none','important');
+      drag.row.style.setProperty('transform','translate3d(0,0,0)','important');
+      drag.row.style.setProperty('transition','none','important');
+      drag.row.style.setProperty('will-change','transform','important');
+      // Keep the floating row inside its list so all existing scoped card styles remain active.
       drag.row.classList.add('is-dragging');
-      document.body.appendChild(drag.row);
     };
     const updateExerciseDrag=drag=>{
       if(!drag||!drag.active||exerciseDrag!==drag)return;
