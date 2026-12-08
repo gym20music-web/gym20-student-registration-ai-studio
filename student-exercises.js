@@ -1139,24 +1139,29 @@
         // threshold flicker when a touch wobbles around a row boundary.
         const dragCenterY=nextTop+(drag.rowHeight/2);
         const midpoint=rect.top+(rect.height/2);
-        const before=dragCenterY<midpoint-6;
-        const next=before?target:target.nextSibling;
-        if(drag.placeholder!==next&&drag.placeholder!==target){
-          const siblings=Array.from(list.querySelectorAll('.gym20-ex-admin-row[data-exercise-sortable="true"]'));
-          const first=new Map(siblings.map(item=>[item,item.getBoundingClientRect()]));
-          // Freeze an in-flight FLIP at its current visual position before measuring the next move.
-          siblings.forEach(item=>item.getAnimations().forEach(animation=>animation.cancel()));
-          list.insertBefore(drag.placeholder,next);
-          siblings.forEach(item=>{
-            const a=first.get(item),b=item.getBoundingClientRect();
-            const dx=a.left-b.left,dy=a.top-b.top;
-            if(Math.abs(dx)+Math.abs(dy)>1){
-              item.animate(
-                [{transform:'translate3d('+dx+'px,'+dy+'px,0)'},{transform:'translate3d(0,0,0)'}],
-                {duration:190,easing:'cubic-bezier(.22,.75,.25,1)'}
-              );
-            }
-          });
+        const thresholdDelta=dragCenterY-midpoint;
+        // Keep the current placeholder position inside an 8px dead zone so
+        // tiny finger tremors cannot flip the same pair of rows back and forth.
+        if(Math.abs(thresholdDelta)>8){
+          const before=thresholdDelta<0;
+          const next=before?target:target.nextSibling;
+          if(drag.placeholder!==next&&drag.placeholder!==target){
+            const siblings=Array.from(list.querySelectorAll('.gym20-ex-admin-row[data-exercise-sortable="true"]'));
+            const first=new Map(siblings.map(item=>[item,item.getBoundingClientRect()]));
+            // Freeze an in-flight FLIP at its current visual position before measuring the next move.
+            siblings.forEach(item=>item.getAnimations().forEach(animation=>animation.cancel()));
+            list.insertBefore(drag.placeholder,next);
+            siblings.forEach(item=>{
+              const a=first.get(item),b=item.getBoundingClientRect();
+              const dx=a.left-b.left,dy=a.top-b.top;
+              if(Math.abs(dx)+Math.abs(dy)>1){
+                item.animate(
+                  [{transform:'translate3d('+dx+'px,'+dy+'px,0)'},{transform:'translate3d(0,0,0)'}],
+                  {duration:190,easing:'cubic-bezier(.22,.75,.25,1)'}
+                );
+              }
+            });
+          }
         }
         list.querySelectorAll('.gym20-ex-admin-row').forEach(item=>item.classList.toggle('is-drop-target',item===target));
       }
