@@ -802,8 +802,8 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       '<div id="stMain" class="st-hide">'+
       '<div class="st-card st-create-compact"><div class="st-title">ساخت ترم و مدیریت ترم‌های قبلی</div><form id="stCreate">'+'<input id="stName" type="hidden">'+
       '<div class="st-grid st-term-grid">'+
-      '<div class="st-field"><label>شروع ترم</label><div class="st-date-wrap"><input id="stStart" data-jalali-date type="text" placeholder="تاریخ شروع" required><button type="button" class="st-calendar-btn" data-calendar="stStart">▦</button></div></div>'+
-      '<div class="st-field"><label>پایان ترم</label><div class="st-date-wrap"><input id="stEnd" data-jalali-date type="text" placeholder="تاریخ پایان" required><button type="button" class="st-calendar-btn" data-calendar="stEnd">▦</button></div></div>'+
+      '<div class="st-field"><label>شروع ترم</label><div class="st-date-wrap"><input id="stStart" data-jalali-date type="text" placeholder="تاریخ شروع" required><button type="button" class="st-calendar-btn" data-calendar="stStart" aria-label="انتخاب تاریخ شروع" title="انتخاب تاریخ"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01"/></svg></button></div></div>'+
+      '<div class="st-field"><label>پایان ترم</label><div class="st-date-wrap"><input id="stEnd" data-jalali-date type="text" placeholder="تاریخ پایان" required><button type="button" class="st-calendar-btn" data-calendar="stEnd" aria-label="انتخاب تاریخ پایان" title="انتخاب تاریخ"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01"/></svg></button></div></div>'+
 
       '<div class="st-actions st-calendar-action-row"><button class="st-btn primary" type="button" id="stManualCalendar">▦ انتخاب جلسات از تقویم</button><span id="stManualCount" class="st-muted"></span></div>'+
       '<div class="st-field st-term-picker-field"><label>ترم‌های هنرجو</label><div class="st-term-picker-row"><select id="stTerm"><option value="">انتخاب ترم…</option></select><button type="button" class="st-btn danger st-icon-delete-term" id="stDeleteTerm" disabled aria-label="حذف ترم" title="حذف ترم" style="width:36px;min-width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="width:17px;height:17px;display:block"><path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>'+
@@ -1404,7 +1404,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     if(!sorted.length){$('stDraftTable').innerHTML='<p class="st-muted">هنوز جلسه‌ای برای این ترم ثبت نشده است؛ از دکمه «انتخاب جلسات از تقویم» بالای صفحه استفاده کن.</p>';return;}
     $('stDraftTable').innerHTML='<div class="st-sessions-grid">'+sorted.map((r,i)=>{
       const state=sessionState(r),isoDate=localDate(r.starts_at),weekday=weekdayFa(isoDate),n=r.session_number;
-      return '<article data-session-number="'+n+'" class="st-session-card '+state.cls+'"><div class="st-session-head"><button type="button" class="st-session-calendar" data-calendar="stSessionDate'+n+'" aria-label="ویرایش تاریخ جلسه '+fa(n)+'" title="ویرایش تاریخ">▦</button><strong>جلسه <span class="st-session-number">'+enNum(n)+'</span></strong><span class="st-session-state '+state.cls+'">'+state.label+'</span><button class="st-btn danger st-row-delete" type="button" data-del="'+i+'" aria-label="حذف جلسه '+fa(n)+'" title="حذف جلسه"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="st-session-fields st-session-fields-modern"><div class="st-session-weekday" aria-label="روز">'+esc(weekday)+'</div><label class="st-session-field">تاریخ<input id="stSessionDate'+n+'" class="st-table-input st-date-input" data-date="'+n+'" value="'+jalaliInput(isoDate)+'" data-jalali-date aria-label="تاریخ جلسه"></label><label class="st-session-field">ساعت کلاس<input class="st-table-input st-time-input" type="text" lang="en" dir="ltr" inputmode="none" autocomplete="off" maxlength="5" readonly aria-haspopup="dialog" placeholder="22:57" data-time="'+n+'" value="'+localTime(r.starts_at)+'" aria-label="ساعت کلاس"></label><label class="st-session-field">مربی<input type="hidden" data-coach="'+n+'" value="'+esc(r.coach_name==='بهروز'?'بهروز':'هانیه')+'"><button type="button" class="st-coach-swipe" data-coach-swipe="'+n+'" aria-label="تغییر مربی با کشیدن به چپ یا راست"><span class="st-coach-swipe-name">'+esc(r.coach_name==='بهروز'?'بهروز':'هانیه')+'</span></button></label></div></article>';
+      return '<article data-session-number="'+n+'" class="st-session-card '+state.cls+'"><div class="st-session-head"><button type="button" class="st-session-calendar" data-calendar="stSessionDate'+n+'" aria-label="ویرایش تاریخ جلسه '+fa(n)+'" title="ویرایش تاریخ"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01"/></svg></button><strong>جلسه <span class="st-session-number">'+enNum(n)+'</span></strong><span class="st-session-state '+state.cls+'">'+state.label+'</span><button class="st-btn danger st-row-delete" type="button" data-del="'+i+'" aria-label="حذف جلسه '+fa(n)+'" title="حذف جلسه"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="st-session-fields st-session-fields-modern"><div class="st-session-weekday" aria-label="روز">'+esc(weekday)+'</div><label class="st-session-field">تاریخ<input id="stSessionDate'+n+'" class="st-table-input st-date-input" data-date="'+n+'" value="'+jalaliInput(isoDate)+'" data-jalali-date aria-label="تاریخ جلسه"></label><label class="st-session-field">ساعت کلاس<input class="st-table-input st-time-input" type="text" lang="en" dir="ltr" inputmode="none" autocomplete="off" maxlength="5" readonly aria-haspopup="dialog" placeholder="22:57" data-time="'+n+'" value="'+localTime(r.starts_at)+'" aria-label="ساعت کلاس"></label><label class="st-session-field">مربی<input type="hidden" data-coach="'+n+'" value="'+esc(r.coach_name==='بهروز'?'بهروز':'هانیه')+'"><button type="button" class="st-coach-swipe" data-coach-swipe="'+n+'" aria-label="تغییر مربی با کشیدن به چپ یا راست"><span class="st-coach-swipe-name">'+esc(r.coach_name==='بهروز'?'بهروز':'هانیه')+'</span></button></label></div></article>';
     }).join('')+'</div>';
     bindJalaliDates($('stDraftTable'));
     initTermCalendars($('stDraftTable'));
@@ -2331,4 +2331,30 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     html[data-theme="light"] .st-jcal .st-jcal-day.term-boundary.selected{background:#168a45!important;color:#fff!important;border-color:#22c55e!important}
   `;
   document.head.appendChild(style);
+
+  const stModernTermActionIcons=document.createElement('style');
+  stModernTermActionIcons.id='stModernTermActionIcons';
+  stModernTermActionIcons.textContent=`
+    #studentTermsTab .st-calendar-btn,#studentTermsTab .st-session-calendar,#studentTermsTab #stDeleteTerm{
+      box-sizing:border-box!important;border:0!important;outline:0!important;border-radius:0!important;
+      background:transparent!important;box-shadow:none!important;color:#cbd5e1!important;
+      -webkit-tap-highlight-color:transparent!important;cursor:pointer!important;
+      transition:color .16s ease,transform .16s ease,opacity .16s ease!important;
+    }
+    #studentTermsTab .st-calendar-btn,#studentTermsTab .st-session-calendar{
+      padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    }
+    #studentTermsTab .st-calendar-btn svg,#studentTermsTab .st-session-calendar svg{
+      display:block!important;width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important;
+      stroke-width:1.65!important;stroke-linecap:round!important;stroke-linejoin:round!important;pointer-events:none!important;
+    }
+    #studentTermsTab #stDeleteTerm{padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;color:#d98b8b!important}
+    #studentTermsTab #stDeleteTerm svg{display:block!important;width:17px!important;height:17px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.65!important;stroke-linecap:round!important;stroke-linejoin:round!important;pointer-events:none!important}
+    #studentTermsTab .st-calendar-btn:hover,#studentTermsTab .st-session-calendar:hover{color:#f1d9a7!important}
+    #studentTermsTab #stDeleteTerm:not(:disabled):hover{color:#ff9a9a!important}
+    #studentTermsTab .st-calendar-btn:active,#studentTermsTab .st-session-calendar:active,#studentTermsTab #stDeleteTerm:not(:disabled):active{transform:scale(.92)!important}
+    #studentTermsTab #stDeleteTerm:disabled{opacity:.35!important;cursor:not-allowed!important}
+    @media(max-width:600px){#studentTermsTab .st-calendar-btn svg,#studentTermsTab .st-session-calendar svg{width:17px!important;height:17px!important}}
+  `;
+  document.head.appendChild(stModernTermActionIcons);
 })();
