@@ -1035,7 +1035,7 @@
     document.head.appendChild(catalogStyle);
     const orderStyle=document.createElement('style');
     orderStyle.id='gym20ExerciseOrderStyle';
-    orderStyle.textContent='#gym20ExerciseList .gym20-ex-admin-row[data-exercise-sortable="true"]{cursor:grab!important;touch-action:pan-x!important;user-select:none!important;-webkit-user-select:none!important}#gym20ExerciseList .gym20-ex-admin-row[data-exercise-sortable="true"]:active{cursor:grabbing!important}#gym20ExerciseList .gym20-ex-admin-row.is-dragging{opacity:.38!important;transform:scale(.985)!important;border-color:rgba(96,165,250,.7)!important;cursor:grabbing!important}#gym20ExerciseList .gym20-ex-admin-row.is-drop-target{border-color:rgba(96,165,250,.75)!important;box-shadow:inset 0 0 0 1px rgba(96,165,250,.22)!important}';
+    orderStyle.textContent='#gym20ExerciseList .gym20-ex-admin-row[data-exercise-sortable="true"]{cursor:grab!important;touch-action:pan-x!important;user-select:none!important;-webkit-user-select:none!important}#gym20ExerciseList .gym20-exercise-drag-placeholder{box-sizing:border-box;border:1px dashed rgba(190,165,112,.55);border-radius:12px;background:rgba(190,165,112,.07);pointer-events:none}#gym20ExerciseList .gym20-ex-admin-row[data-exercise-sortable="true"]:active{cursor:grabbing!important}#gym20ExerciseList .gym20-ex-admin-row.is-dragging{pointer-events:none!important;opacity:.38!important;transform:scale(.985)!important;border-color:rgba(96,165,250,.7)!important;cursor:grabbing!important}#gym20ExerciseList .gym20-ex-admin-row.is-drop-target{border-color:rgba(96,165,250,.75)!important;box-shadow:inset 0 0 0 1px rgba(96,165,250,.22)!important}';
     document.head.appendChild(orderStyle);
     window.loadExerciseStudents = loadExerciseStudents;
     window.loadStudentExercisesAdmin = loadStudentExercisesAdmin;
@@ -1066,12 +1066,35 @@
       if (event.key === 'Enter') { event.preventDefault(); addExercise(); }
     });
     let exerciseDrag=null;
-    const clearExerciseDrag=()=>{
-      if(!exerciseDrag)return;
-      if(exerciseDrag.holdTimer)window.clearTimeout(exerciseDrag.holdTimer);
-      exerciseDrag.row.classList.remove('is-dragging');
+    const restoreExerciseDrag=()=>{
+      if(!exerciseDrag)return null;
+      const drag=exerciseDrag;
+      if(drag.holdTimer)window.clearTimeout(drag.holdTimer);
+      if(drag.placeholder&&drag.placeholder.isConnected)drag.placeholder.replaceWith(drag.row);
+      if(drag.originalStyle===null)drag.row.removeAttribute('style');
+      else if(drag.originalStyle!==undefined)drag.row.setAttribute('style',drag.originalStyle);
+      drag.row.classList.remove('is-dragging');
       list.querySelectorAll('.gym20-ex-admin-row').forEach(item=>item.classList.remove('is-drop-target'));
       exerciseDrag=null;
+      return drag;
+    };
+    const activateExerciseDrag=drag=>{
+      if(!drag||exerciseDrag!==drag||drag.active)return;
+      drag.active=true;
+      const rect=drag.row.getBoundingClientRect();
+      const placeholder=document.createElement('div');
+      placeholder.className='gym20-exercise-drag-placeholder';
+      placeholder.style.height=rect.height+'px';
+      placeholder.style.width=rect.width+'px';
+      placeholder.style.flex='0 0 '+rect.height+'px';
+      drag.placeholder=placeholder;
+      drag.originalStyle=drag.row.getAttribute('style');
+      drag.offsetX=drag.startX-rect.left;
+      drag.offsetY=drag.startY-rect.top;
+      drag.row.parentNode.insertBefore(placeholder,drag.row);
+      Object.assign(drag.row.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',margin:'0',zIndex:'99999',pointerEvents:'none',transform:'none',transition:'none'});
+      drag.row.classList.add('is-dragging');
+      document.body.appendChild(drag.row);
     };
     list.addEventListener('pointerdown',event=>{
       if(event.button!==undefined&&event.button!==0)return;
@@ -1079,47 +1102,61 @@
       const row=event.target.closest('.gym20-ex-admin-row[data-exercise-sortable="true"]');
       if(!row)return;
       const touch=event.pointerType==='touch';
-      exerciseDrag={id:row.dataset.exerciseId,row,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,moved:false,active:!touch,holdTimer:null};
-      if(touch){
-        exerciseDrag.holdTimer=window.setTimeout(()=>{
-          if(!exerciseDrag||exerciseDrag.pointerId!==event.pointerId)return;
-          exerciseDrag.active=true;
-          exerciseDrag.row.classList.add('is-dragging');
-        },280);
-      }else row.classList.add('is-dragging');
+      const drag={id:row.dataset.exerciseId,row,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,moved:false,active:false,holdTimer:null,placeholder:null,originalStyle:undefined};
+      exerciseDrag=drag;
+      if(touch)drag.holdTimer=window.setTimeout(()=>activateExerciseDrag(drag),280);
+      else activateExerciseDrag(drag);
     });
     document.addEventListener('pointermove',event=>{
-      if(!exerciseDrag||event.pointerId!==exerciseDrag.pointerId)return;
-      if(!exerciseDrag.active){
-        if(Math.hypot(event.clientX-exerciseDrag.startX,event.clientY-exerciseDrag.startY)>9)clearExerciseDrag();
+      const drag=exerciseDrag;
+      if(!drag||event.pointerId!==drag.pointerId)return;
+      if(!drag.active){
+        if(Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>9)restoreExerciseDrag();
         return;
       }
-      if(Math.hypot(event.clientX-exerciseDrag.startX,event.clientY-exerciseDrag.startY)>=5)exerciseDrag.moved=true;
-      if(!exerciseDrag.moved)return;
+      drag.moved=drag.moved||Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>=5;
+      drag.row.style.left=(event.clientX-drag.offsetX)+'px';
+      drag.row.style.top=(event.clientY-drag.offsetY)+'px';
       const under=document.elementFromPoint(event.clientX,event.clientY);
-      const target=under?.closest?.('.gym20-ex-admin-row[data-exercise-sortable="true"]');
-      if(!target||target===exerciseDrag.row)return;
-      const rect=target.getBoundingClientRect();
-      const before=event.clientY<rect.top+rect.height/2;
-      target.parentNode.insertBefore(exerciseDrag.row,before?target:target.nextSibling);
-      list.querySelectorAll('.gym20-ex-admin-row').forEach(item=>item.classList.toggle('is-drop-target',item===target));
+      const target=under&&under.closest?under.closest('.gym20-ex-admin-row[data-exercise-sortable="true"]'):null;
+      if(target&&target!==drag.row&&target.parentNode===list){
+        const rect=target.getBoundingClientRect();
+        const before=event.clientY<rect.top+rect.height/2;
+        const next=before?target:target.nextSibling;
+        if(drag.placeholder!==next&&drag.placeholder!==target){
+          const siblings=Array.from(list.querySelectorAll('.gym20-ex-admin-row[data-exercise-sortable="true"]'));
+          const first=new Map(siblings.map(item=>[item,item.getBoundingClientRect()]));
+          list.insertBefore(drag.placeholder,next);
+          siblings.forEach(item=>{
+            const a=first.get(item),b=item.getBoundingClientRect();
+            const dx=a.left-b.left,dy=a.top-b.top;
+            if(Math.abs(dx)+Math.abs(dy)>1){
+              item.getAnimations().forEach(animation=>animation.cancel());
+              item.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate(0,0)'}],{duration:210,easing:'cubic-bezier(.22,.75,.25,1)'});
+            }
+          });
+        }
+        list.querySelectorAll('.gym20-ex-admin-row').forEach(item=>item.classList.toggle('is-drop-target',item===target));
+      }
       event.preventDefault();
     },{passive:false});
     const finishExerciseDrag=async event=>{
       if(!exerciseDrag||event.pointerId!==exerciseDrag.pointerId)return;
       const drag=exerciseDrag;
       if(drag.holdTimer)window.clearTimeout(drag.holdTimer);
-      exerciseDrag=null;
+      if(!drag.active||!drag.moved){restoreExerciseDrag();return;}
+      const targetPosition=Array.from(list.children).indexOf(drag.placeholder);
+      drag.placeholder.replaceWith(drag.row);
+      if(drag.originalStyle===null)drag.row.removeAttribute('style');
+      else if(drag.originalStyle!==undefined)drag.row.setAttribute('style',drag.originalStyle);
       drag.row.classList.remove('is-dragging');
       list.querySelectorAll('.gym20-ex-admin-row').forEach(item=>item.classList.remove('is-drop-target'));
-      if(!drag.active||!drag.moved)return;
-      const rows=Array.from(list.querySelectorAll('.gym20-ex-admin-row[data-exercise-sortable="true"]'));
-      const targetPosition=rows.indexOf(drag.row);
+      exerciseDrag=null;
       if(targetPosition>=0)await moveExerciseToPosition(drag.id,targetPosition);
     };
     document.addEventListener('pointerup',finishExerciseDrag);
     document.addEventListener('pointercancel',event=>{
-      if(exerciseDrag&&event.pointerId===exerciseDrag.pointerId)clearExerciseDrag();
+      if(exerciseDrag&&event.pointerId===exerciseDrag.pointerId)restoreExerciseDrag();
     });
     list.addEventListener('click', event => {
       const move = event.target.closest('[data-move-exercise]');
