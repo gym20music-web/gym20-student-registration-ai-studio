@@ -2335,26 +2335,96 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   const stModernTermActionIcons=document.createElement('style');
   stModernTermActionIcons.id='stModernTermActionIcons';
   stModernTermActionIcons.textContent=`
-    #studentTermsTab .st-calendar-btn,#studentTermsTab .st-session-calendar,#studentTermsTab #stDeleteTerm{
-      box-sizing:border-box!important;border:0!important;outline:0!important;border-radius:0!important;
-      background:transparent!important;box-shadow:none!important;color:#cbd5e1!important;
-      -webkit-tap-highlight-color:transparent!important;cursor:pointer!important;
+    /* Final, high-specificity icon-only controls. Preserve existing click handlers and layout flow. */
+    #adminModal #studentTermsTab .st-calendar-btn,
+    #adminModal #studentTermsTab .st-session-calendar,
+    #adminModal #studentTermsTab #stDeleteTerm,
+    #adminModal #studentTermsTab .st-session-head .st-row-delete,
+    #studentTermsTab .st-calendar-btn,
+    #studentTermsTab .st-session-calendar,
+    #studentTermsTab #stDeleteTerm,
+    #studentTermsTab .st-session-head .st-row-delete{
+      box-sizing:border-box!important;
+      border:0!important;
+      outline:0!important;
+      border-radius:0!important;
+      background:transparent!important;
+      background-image:none!important;
+      box-shadow:none!important;
+      -webkit-box-shadow:none!important;
+      text-shadow:none!important;
+      -webkit-tap-highlight-color:transparent!important;
+      cursor:pointer!important;
       transition:color .16s ease,transform .16s ease,opacity .16s ease!important;
     }
-    #studentTermsTab .st-calendar-btn,#studentTermsTab .st-session-calendar{
-      padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+    #adminModal #studentTermsTab .st-calendar-btn,
+    #adminModal #studentTermsTab .st-session-calendar,
+    #studentTermsTab .st-calendar-btn,
+    #studentTermsTab .st-session-calendar{
+      display:inline-flex!important;
+      align-items:center!important;
+      justify-content:center!important;
+      padding:0!important;
+      color:#cbd5e1!important;
     }
-    #studentTermsTab .st-calendar-btn svg,#studentTermsTab .st-session-calendar svg{
-      display:block!important;width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important;
-      stroke-width:1.65!important;stroke-linecap:round!important;stroke-linejoin:round!important;pointer-events:none!important;
+    #adminModal #studentTermsTab .st-calendar-btn svg,
+    #adminModal #studentTermsTab .st-session-calendar svg,
+    #studentTermsTab .st-calendar-btn svg,
+    #studentTermsTab .st-session-calendar svg{
+      display:block!important;
+      width:18px!important;height:18px!important;
+      fill:none!important;stroke:currentColor!important;
+      stroke-width:1.65!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+      pointer-events:none!important;
     }
-    #studentTermsTab #stDeleteTerm{padding:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;color:#d98b8b!important}
-    #studentTermsTab #stDeleteTerm svg{display:block!important;width:17px!important;height:17px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.65!important;stroke-linecap:round!important;stroke-linejoin:round!important;pointer-events:none!important}
-    #studentTermsTab .st-calendar-btn:hover,#studentTermsTab .st-session-calendar:hover{color:#f1d9a7!important}
-    #studentTermsTab #stDeleteTerm:not(:disabled):hover{color:#ff9a9a!important}
-    #studentTermsTab .st-calendar-btn:active,#studentTermsTab .st-session-calendar:active,#studentTermsTab #stDeleteTerm:not(:disabled):active{transform:scale(.92)!important}
+    #adminModal #studentTermsTab #stDeleteTerm,
+    #studentTermsTab #stDeleteTerm{
+      width:24px!important;min-width:24px!important;max-width:24px!important;
+      height:24px!important;min-height:24px!important;max-height:24px!important;
+      flex:0 0 24px!important;padding:0!important;
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      color:#d98b8b!important;
+    }
+    #adminModal #studentTermsTab .st-session-head .st-row-delete,
+    #studentTermsTab .st-session-head .st-row-delete{
+      width:24px!important;min-width:24px!important;max-width:24px!important;
+      height:24px!important;min-height:24px!important;max-height:24px!important;
+      flex:0 0 24px!important;padding:0!important;
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      color:#d98b8b!important;font-size:0!important;line-height:1!important;
+    }
+    #adminModal #studentTermsTab #stDeleteTerm svg,
+    #adminModal #studentTermsTab .st-session-head .st-row-delete svg,
+    #studentTermsTab #stDeleteTerm svg,
+    #studentTermsTab .st-session-head .st-row-delete svg{
+      display:block!important;width:16px!important;height:16px!important;
+      fill:none!important;stroke:currentColor!important;stroke-width:1.65!important;
+      stroke-linecap:round!important;stroke-linejoin:round!important;pointer-events:none!important;
+    }
+    #adminModal #studentTermsTab .st-calendar-btn:hover,
+    #adminModal #studentTermsTab .st-session-calendar:hover,
+    #studentTermsTab .st-calendar-btn:hover,
+    #studentTermsTab .st-session-calendar:hover{color:#f1d9a7!important}
+    #adminModal #studentTermsTab #stDeleteTerm:not(:disabled):hover,
+    #adminModal #studentTermsTab .st-session-head .st-row-delete:hover,
+    #studentTermsTab #stDeleteTerm:not(:disabled):hover,
+    #studentTermsTab .st-session-head .st-row-delete:hover{color:#ff9a9a!important}
+    #adminModal #studentTermsTab .st-calendar-btn:active,
+    #adminModal #studentTermsTab .st-session-calendar:active,
+    #adminModal #studentTermsTab #stDeleteTerm:not(:disabled):active,
+    #adminModal #studentTermsTab .st-session-head .st-row-delete:active,
+    #studentTermsTab .st-calendar-btn:active,
+    #studentTermsTab .st-session-calendar:active,
+    #studentTermsTab #stDeleteTerm:not(:disabled):active,
+    #studentTermsTab .st-session-head .st-row-delete:active{transform:scale(.92)!important}
+    #adminModal #studentTermsTab #stDeleteTerm:disabled,
     #studentTermsTab #stDeleteTerm:disabled{opacity:.35!important;cursor:not-allowed!important}
-    @media(max-width:600px){#studentTermsTab .st-calendar-btn svg,#studentTermsTab .st-session-calendar svg{width:17px!important;height:17px!important}}
+    @media(max-width:600px){
+      #adminModal #studentTermsTab .st-calendar-btn svg,
+      #adminModal #studentTermsTab .st-session-calendar svg,
+      #studentTermsTab .st-calendar-btn svg,
+      #studentTermsTab .st-session-calendar svg{width:17px!important;height:17px!important}
+    }
   `;
   document.head.appendChild(stModernTermActionIcons);
 })();
