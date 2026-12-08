@@ -1409,6 +1409,9 @@ function loadAdminForm(){
     const ctO=appData.contact||{};safeSetValue('editPhone',ctO.phone||'');safeSetValue('editInsta',ctO.instagram||'');safeSetValue('editTele',ctO.telegram||'');
     safeSetValue('editBrandTag',appData.brandTag||'');safeSetValue('editBannerTitle',appData.bannerTitle||'');safeSetValue('editBannerSubtitle',appData.bannerSubtitle||'');safeSetValue('editBannerBg',appData.bannerBg||'');
     const mO=appData.musicChannel||{};safeSetValue('editMusicName',mO.name||'');safeSetValue('editMusicId',mO.id||'');safeSetValue('editMusicLink',mO.link||'');
+    const topCards=appData.topChannelCards||{};
+    const topMusicVisible=document.getElementById('editTopMusicCardVisible');if(topMusicVisible)topMusicVisible.checked=topCards.musicEnabled!==false;
+    const topMeowxVisible=document.getElementById('editTopMeowxCardVisible');if(topMeowxVisible)topMeowxVisible.checked=topCards.meowxEnabled!==false;
     const pO=appData.promoPopup||{};const pChk=document.getElementById('editPromoEnabled');if(pChk)pChk.checked=pO.enabled!==false;const pDescChk=document.getElementById('editPromoShowDescription');if(pDescChk)pDescChk.checked=pO.showChannelDescription===true;safeSetValue('editPromoTitle',pO.title||'');safeSetValue('editPromoText',pO.text||'');safeSetValue('editPromoCode',pO.code||'');safeSetValue('editPromoLink',pO.link||'');safeSetValue('editPromoImg',pO.img||'');safeSetValue('editPromoBtn',pO.btnText||'');safeSetValue('editPromoChannelTitle',pO.channelTitle||'');safeSetValue('editPromoChannelDescription',pO.channelDescription||'');renderPromoChannelPreview(pO.channelTitle||'',pO.channelDescription||'',!!(pO.channelTitle||pO.channelDescription));
     
     // لود تنظیمات تلگرام
@@ -1448,6 +1451,7 @@ function collectFormData(){
     appData.card={bank:"بانک سامان",number:"6037 9976 5181 4742",cleanNumber:"6037997651814742",sheba:"IR230170000000390193787002",owner:getVal("editCardOwner"),gatewayLink:getVal("editGatewayLink")};
     appData.contact={phone:toEnglishDigits(getVal('editPhone')),instagram:getVal('editInsta'),telegram:getVal('editTele')};
     appData.musicChannel={name:getVal('editMusicName')||'کانال موزیک GYM20MUSIC',id:getVal('editMusicId')||'@GYM20MUSIC',link:getVal('editMusicLink')||'https://t.me/GYM20MUSIC',avatar:"music.webp"};
+    appData.topChannelCards={musicEnabled:!!document.getElementById('editTopMusicCardVisible')?.checked,meowxEnabled:!!document.getElementById('editTopMeowxCardVisible')?.checked};
     appData.promoPopup={enabled:document.getElementById('editPromoEnabled').checked,showChannelDescription:document.getElementById('editPromoShowDescription').checked,title:getVal('editPromoTitle'),text:getVal('editPromoText'),code:getVal('editPromoCode'),link:getVal('editPromoLink'),img:getVal('editPromoImg'),btnText:getVal('editPromoBtn'),channelTitle:getVal('editPromoChannelTitle'),channelDescription:getVal('editPromoChannelDescription')};
 
     // ذخیره تنظیمات تلگرام
@@ -1586,6 +1590,11 @@ function applyDataToUI(){
     const gw=document.getElementById('onlineGatewayBtn');if(gw){if(cO.gatewayLink&&cO.gatewayLink.length>5){gw.href=cO.gatewayLink;gw.style.display='flex';}else gw.style.display='none';}
     const ctO=appData.contact||{};const inL=document.getElementById('instaLink');if(inL)inL.href=ctO.instagram||'#';const teL=document.getElementById('teleLink');if(teL)teL.href=ctO.telegram||'#';const phL=document.getElementById('phoneLink');if(phL)phL.href='tel:'+(ctO.phone||'');const sR=document.getElementById('sendReceiptBtn');if(sR){const receiptPhone=toEnglishDigits(ctO.phone||'').replace(/[^0-9+]/g,'').replace(/(?!^)\\+/g,'');sR.href='#';sR.onclick=event=>{event.preventDefault();openReceiptChannelPicker(receiptPhone,ctO.telegram||'');};}
     const mO=appData.musicChannel||{};const musicTitle=String(mO.name||'کانال موزیک GYM20MUSIC').replace(/✈️?|🎧/gu,'').replace(/\s{2,}/g,' ').trim();safeSetText('musicTitleText',musicTitle||'کانال موزیک GYM20MUSIC');const mcL=document.getElementById('musicCardLink');if(mcL)mcL.href=mO.link||'#';const mAv=document.getElementById('musicAvatarImg');const desiredMusicAvatar='https://raw.githubusercontent.com/gym20music-web/gym20-student-registration-ai-studio/main/music.webp';if(mAv&&mAv.dataset.source!==desiredMusicAvatar){mAv.dataset.source=desiredMusicAvatar;mAv.src=desiredMusicAvatar;}
+    const topCards=appData.topChannelCards||{};
+    const topMusic=document.getElementById('topMusicChannelLink');if(topMusic){topMusic.style.display=topCards.musicEnabled===false?'none':'inline-flex';topMusic.href=mO.link||'https://t.me/GYM20MUSIC';}
+    const topMeowx=document.getElementById('topMeowxChannelLink');if(topMeowx){topMeowx.style.display=topCards.meowxEnabled===false?'none':'inline-flex';topMeowx.href='https://t.me/MEOWX_ACCS';}
+    const topMusicImg=document.getElementById('topMusicChannelImage');if(topMusicImg&&topMusicImg.dataset.source!==desiredMusicAvatar){topMusicImg.dataset.source=desiredMusicAvatar;topMusicImg.src=desiredMusicAvatar;}
+    const topMeowxImg=document.getElementById('topMeowxChannelImage');if(topMeowxImg&&topMeowxImg.dataset.source!=='MEOWX_ACCS'){topMeowxImg.dataset.source='MEOWX_ACCS';loadTelegramAvatarSafely(topMeowxImg,'MEOWX_ACCS');}
     applyPromoPopupData();updateDynamicRules();renderCustomRegionDropdown();
 }
 
@@ -1992,6 +2001,7 @@ function normalizeGym20SiteConfig(data){
   if(!appData.rules.online)appData.rules.online="• برگزاری کلاس‌ها به‌صورت زنده (Live) با ارتباط تصویری دوطرفه.\n• نظارت مستقیم مربی بر اجرای صحیح تکنیک‌ها.";
   if(!appData.classTypesConfig)appData.classTypesConfig={normal:{enabled:true,statusText:"",allowedStyles:[]},semi:{enabled:true,statusText:"",allowedStyles:[]},private:{enabled:true,statusText:"",allowedStyles:[]},vip:{enabled:true,statusText:"",allowedStyles:[]},online:{enabled:true,statusText:"",allowedStyles:[]}};
   if(!appData.promoPopup)appData.promoPopup={enabled:true,title:"✨ گالری اکسسوری و استایل میوکس",text:"خاص‌ترین دستبندها، گردنبندهای استیل و اکسسوری‌های ورزشی با تخفیف ویژه همراهان آکادمی GYM20!",code:"MEOX20",link:"https://t.me/MEOWX_ACCS",img:"",btnText:"ورود به کانال و مشاهده محصولات 🛍️"};
+  if(!appData.topChannelCards||typeof appData.topChannelCards!=='object')appData.topChannelCards={};
 }
 function renderGym20SiteConfig(showPromo){
   renderCustomRegionDropdown();
