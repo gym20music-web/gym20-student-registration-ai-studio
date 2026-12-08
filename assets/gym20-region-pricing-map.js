@@ -34,13 +34,16 @@ const ANDISHEH=[
 ];
 /* Parand mirrors all six Andisheh phase choices and their tariff eligibility.
    Its map is schematic and does not claim official cadastral boundaries. */
-const PARAND=ANDISHEH.map((area,index)=>({
- ...area,
- id:'parand_'+(index+1),
- name:'فاز '+fa(index+1)+' پرند',
- zone:'فاز '+fa(index+1),
- hoods:'فاز '+fa(index+1)+' پرند؛ محدوده انتخابی'
-}));
+const PARAND=ANDISHEH.map((area,index)=>{
+ const phase=['۱','۲','۳','۴','۵','۶'][index];
+ return {
+  ...area,
+  id:'parand_'+(index+1),
+  name:'فاز '+phase+' پرند',
+  zone:'فاز '+phase,
+  hoods:'فاز '+phase+' پرند؛ محدوده انتخابی'
+ };
+});
 const DEFAULT_ASSIGNMENTS={
 reg_north:['tehran_1'],
 reg_northwest:['tehran_2'],
