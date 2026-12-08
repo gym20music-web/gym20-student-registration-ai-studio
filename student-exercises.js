@@ -1092,11 +1092,21 @@
       drag.originalStyle=drag.row.getAttribute('style');
       drag.offsetX=drag.startX-rect.left;
       drag.offsetY=drag.startY-rect.top;
+      const sortableRows=Array.from(list.querySelectorAll('.gym20-ex-admin-row[data-exercise-sortable="true"]'));
+      const firstSortable=sortableRows[0]?.getBoundingClientRect();
+      const lastSortable=sortableRows[sortableRows.length-1]?.getBoundingClientRect();
+      drag.minTop=firstSortable?firstSortable.top:rect.top;
+      drag.maxBottom=lastSortable?lastSortable.bottom:rect.bottom;
+      drag.rowHeight=rect.height;
+      // Lock the selected card to its original horizontal position for the whole drag.
+      drag.baseLeft=rect.left;
+      drag.rowWidth=rect.width;
+      drag.baseTop=rect.top;
       drag.row.parentNode.insertBefore(placeholder,drag.row);
       drag.row.style.setProperty('position','fixed','important');
-      drag.row.style.setProperty('left',rect.left+'px','important');
+      drag.row.style.setProperty('left',drag.baseLeft+'px','important');
       drag.row.style.setProperty('top',rect.top+'px','important');
-      drag.row.style.setProperty('width',rect.width+'px','important');
+      drag.row.style.setProperty('width',drag.rowWidth+'px','important');
       drag.row.style.setProperty('height',rect.height+'px','important');
       drag.row.style.setProperty('margin','0','important');
       drag.row.style.setProperty('z-index','99999','important');
@@ -1109,10 +1119,17 @@
     };
     const updateExerciseDrag=drag=>{
       if(!drag||!drag.active||exerciseDrag!==drag)return;
-      const dx=drag.lastX-drag.startX,dy=drag.lastY-drag.startY;
-      drag.row.style.transform='translate3d('+dx+'px,'+dy+'px,0)';
-      drag.moved=drag.moved||Math.hypot(dx,dy)>=5;
-      const under=document.elementFromPoint(drag.lastX,drag.lastY);
+      // Keep the full card inside the first/last sortable exercise rows; never translate horizontally.
+      const minTop=drag.minTop;
+      const maxTop=Math.max(minTop,drag.maxBottom-drag.rowHeight);
+      const nextTop=Math.min(maxTop,Math.max(minTop,drag.lastY-drag.offsetY));
+      const dy=nextTop-drag.baseTop;
+      drag.row.style.setProperty('left',drag.baseLeft+'px','important');
+      drag.row.style.setProperty('transform','translate3d(0,'+dy+'px,0)','important');
+      drag.moved=drag.moved||Math.abs(dy)>=5;
+      const hitX=drag.baseLeft+(drag.rowWidth/2);
+      const hitY=Math.min(drag.maxBottom-1,Math.max(drag.minTop+1,nextTop+(drag.rowHeight/2)));
+      const under=document.elementFromPoint(hitX,hitY);
       const target=under&&under.closest?under.closest('.gym20-ex-admin-row[data-exercise-sortable="true"]'):null;
       if(target&&target!==drag.row&&target.parentNode===list){
         const rect=target.getBoundingClientRect();
