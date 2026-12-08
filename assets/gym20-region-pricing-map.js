@@ -200,7 +200,7 @@ function renderMap(root){
  svg.innerHTML='';
  allAreas().forEach(a=>{
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');
-  g.setAttribute('class','gym20-map-node'+(a.id===activeAreaId?' active':''));
+  g.setAttribute('class','gym20-map-node'+(a.id===activeAreaId?' active':'')+(city==='parand'?' parand-phase-'+a.id.split('_').pop():''));
   g.dataset.areaId=a.id;
   (city==='parand'?[[24,'gym20-map-under'],[13,'gym20-map-wall'],[0,'gym20-map-top']]:[[17,'gym20-map-under'],[9,'gym20-map-wall'],[0,'gym20-map-top']]).forEach(pair=>{
    const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',a.path);p.setAttribute('transform','translate(0 '+pair[0]+')');p.setAttribute('class',pair[1]);g.appendChild(p);
