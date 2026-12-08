@@ -280,12 +280,11 @@
       if(revision!==selectionRevision||String(select.value||'')!==requestedStudentId||String($('gym20ExerciseTermSelect')?.value||'')!==requestedTermId)return;
       const rows = data || [];
       const today = tehranDateKey(Date.now());
-      const nowMs = Date.now();
       const openDays = new Set(Array.from(list.querySelectorAll('details[data-exercise-day][open]')).map(node => node.dataset.exerciseDay || ''));
-      // Match the public student link: archive every individual exercise 24 hours after creation.
+      // Archive individual exercises as soon as their Tehran calendar date has passed.
       const isArchived = item => {
-        const stamp = Date.parse(item.created_at || '');
-        return Number.isFinite(stamp) && nowMs - stamp >= 24 * 60 * 60 * 1000;
+        const day = tehranDateKey(item.created_at);
+        return !!day && day < today;
       };
       const currentRows = rows.filter(item => !isArchived(item));
       currentRows.sort((a,b)=>Number(!!a.is_completed)-Number(!!b.is_completed)||Date.parse(b.created_at||0)-Date.parse(a.created_at||0));
@@ -1058,6 +1057,14 @@
       else if (!students.length) loadExerciseStudents();
       syncExercisePushStatus();
     });
+    // Refresh the individual exercise list when the Tehran calendar date changes.
+    let lastExerciseArchiveDate = tehranDateKey(Date.now());
+    window.setInterval(() => {
+      const currentDate = tehranDateKey(Date.now());
+      if (currentDate === lastExerciseArchiveDate) return;
+      lastExerciseArchiveDate = currentDate;
+      if (authContext().authorized && currentStudentId && currentTermId) loadStudentExercisesAdmin();
+    }, 10000);
     // The student/term workspace can be selected before this lazy module finishes loading.
     // Always hydrate the current selection after the student list is ready, even though the
     // legacy exercisesTab itself is intentionally hidden inside the integrated workspace.
