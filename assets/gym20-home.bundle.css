@@ -2937,3 +2937,28 @@ html:not([data-theme="light"]) #adminModal .admin-workspace .sub-tab-btn.active{
 .top-nav .nav-actions > .top-channel-btn img{
   width:100%!important;height:100%!important;object-fit:cover!important;
 }
+
+
+/* GYM20 top channel shortcuts: touch-drag and soft bouncing return. */
+.top-channel-btn{
+  touch-action:none;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-user-drag:none;
+  will-change:transform;
+  cursor:grab;
+}
+.top-channel-btn.g20-channel-dragging{
+  cursor:grabbing;
+  z-index:5;
+  transition:none!important;
+  filter:brightness(1.08);
+}
+.top-channel-btn img{
+  -webkit-user-drag:none;
+  user-select:none;
+  pointer-events:none;
+}
+@media(prefers-reduced-motion:reduce){
+  .top-channel-btn{will-change:auto}
+}
