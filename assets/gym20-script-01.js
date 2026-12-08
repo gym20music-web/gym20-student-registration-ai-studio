@@ -313,7 +313,7 @@ function getInPersonAreaClassPolicy(){
     const selectedArea=window.gym20SelectedAreaInfo;
     const activeAreaButton=document.querySelector('#gym20AreaPickerHost .gym20-area-item.active, #gym20AreaPickerHost .gym20-map-node.active');
     const areaId=String(selectedArea&&selectedArea.id||activeAreaButton&&activeAreaButton.getAttribute('data-area-id')||'');
-    const groupA=new Set(['tehran_2','tehran_5','tehran_9','tehran_10','tehran_21','tehran_22','andisheh_1','andisheh_2','andisheh_3','andisheh_4','andisheh_5','andisheh_6']);
+    const groupA=new Set(['tehran_2','tehran_5','tehran_9','tehran_10','tehran_21','tehran_22','andisheh_1','andisheh_2','andisheh_3','andisheh_4','andisheh_5','andisheh_6','parand_1','parand_2','parand_3','parand_4','parand_5','parand_6']);
     const vipOnly=new Set(['tehran_4','tehran_8','tehran_13','tehran_14','tehran_15','tehran_16','tehran_17','tehran_18','tehran_19','tehran_20']);
     const region1Tariff=new Set(['tehran_3']);
     const privateVip=new Set(['tehran_6','tehran_7','tehran_11','tehran_12']);
@@ -677,7 +677,7 @@ function calculatePrice(){
     let base=(currentAge==="adult")?ab:kb, addon=(selectedStyles.length-1)*ep, sub=base+addon;
     const regionClassPricing=appData.regionClassPricing&&appData.regionClassPricing[currentRegionId];
     const areaId=String(window.gym20SelectedAreaInfo&&window.gym20SelectedAreaInfo.id||'');
-    const specialAreas=['tehran_2','tehran_3','tehran_4','tehran_5','tehran_6','tehran_7','tehran_8','tehran_9','tehran_10','tehran_11','tehran_12','tehran_13','tehran_14','tehran_15','tehran_16','tehran_17','tehran_18','tehran_19','tehran_20','tehran_21','tehran_22','andisheh_1','andisheh_2','andisheh_3','andisheh_4','andisheh_5','andisheh_6'];
+    const specialAreas=['tehran_2','tehran_3','tehran_4','tehran_5','tehran_6','tehran_7','tehran_8','tehran_9','tehran_10','tehran_11','tehran_12','tehran_13','tehran_14','tehran_15','tehran_16','tehran_17','tehran_18','tehran_19','tehran_20','tehran_21','tehran_22','andisheh_1','andisheh_2','andisheh_3','andisheh_4','andisheh_5','andisheh_6','parand_1','parand_2','parand_3','parand_4','parand_5','parand_6'];
     if(currentClassMode==='online'){
         const onlineBaseByType={
             normal:{"8":2000000,"10":2500000,"12":2800000},
