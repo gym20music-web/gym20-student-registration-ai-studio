@@ -364,7 +364,10 @@
       if(context.termId&&Array.from(termSelect?.options||[]).some(option=>String(option.value)===String(context.termId)))termSelect.value=String(context.termId);
       currentTermId=String(termSelect?.value||currentTermId||'');
       if(!currentTermId){say('برای این هنرجو ترم تمرین پیدا نشد؛ ابتدا ترم او را بررسی کنید.',true);return;}
-      const rows=titles.map(title=>({student_id:currentStudentId,term_id:currentTermId,title}));
+      const {data:orderRows,error:orderError}=await db().from('student_exercises').select('sort_order').eq('student_id',currentStudentId).eq('term_id',currentTermId).order('sort_order',{ascending:false}).limit(1);
+      if(orderError)throw orderError;
+      const nextSortOrder=Number(orderRows?.[0]?.sort_order||0)+1;
+      const rows=titles.map((title,index)=>({student_id:currentStudentId,term_id:currentTermId,title,sort_order:nextSortOrder+index}));
       const {error}=await db().from('student_exercises').insert(rows);
       if(error)throw error;
       if(input)input.value='';
