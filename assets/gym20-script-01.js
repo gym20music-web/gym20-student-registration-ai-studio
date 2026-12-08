@@ -1189,7 +1189,7 @@ function loadGym20AdminModules(){
     // Keep the student/term tab independent. Exercise tools are mounted lazily
     // after the student workspace is visible, so they cannot delay this tab.
     const requiredModules=[
-      '/student-terms.js?v=20261208-modern-term-icons-v1'
+      '/student-terms.js?v=20261208-modern-term-icons-v2'
     ];
     const optionalModules=[
       '/student-push-admin.js?v=20261125-push-independent-v1'
