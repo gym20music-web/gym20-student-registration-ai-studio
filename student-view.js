@@ -72,6 +72,17 @@
     #exercisePanel #exerciseList::-webkit-scrollbar{width:5px}
     #exercisePanel #exerciseList::-webkit-scrollbar-track{background:rgba(255,255,255,.04);border-radius:8px}
     #exercisePanel #exerciseList::-webkit-scrollbar-thumb{background:rgba(210,177,105,.55);border-radius:8px}
+    #exercisePanel .g20-ex-progress{position:relative;display:flex;flex-direction:column;gap:7px;margin:0 0 3px;padding:10px 11px;border:1px solid rgba(218,190,125,.22);border-radius:12px;background:linear-gradient(125deg,rgba(32,37,39,.98),rgba(17,23,30,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 7px 18px rgba(0,0,0,.16);overflow:hidden}
+    #exercisePanel .g20-ex-progress:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,#f2d58d,#a98745);opacity:.9}
+    #exercisePanel .g20-ex-progress-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    #exercisePanel .g20-ex-progress-label{color:#d9c28f;font:800 9px Vazirmatn,sans-serif;letter-spacing:.1px}
+    #exercisePanel .g20-ex-progress-count{color:#aeb8c4;font:700 9px Montserrat,Vazirmatn,sans-serif;direction:ltr;font-variant-numeric:tabular-nums}
+    #exercisePanel .g20-ex-progress-count strong{color:#f0d48f;font-size:11px}
+    #exercisePanel .g20-ex-progress-track{height:7px;padding:1px;border:1px solid rgba(222,194,132,.18);border-radius:99px;background:#090e14;box-shadow:inset 0 2px 4px #0009;overflow:hidden}
+    #exercisePanel .g20-ex-progress-fill{height:100%;width:var(--progress,0%);border-radius:99px;background:linear-gradient(90deg,#98753b 0%,#d8b76e 48%,#f4e1a8 100%);box-shadow:0 0 10px rgba(220,184,103,.22);transition:width .65s cubic-bezier(.2,.8,.2,1)}
+    #exercisePanel .g20-ex-progress-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#778494;font:600 8px Vazirmatn,sans-serif}
+    #exercisePanel .g20-ex-progress-percent{color:#e5cb91;font:800 9px Montserrat,sans-serif;direction:ltr;font-variant-numeric:tabular-nums}
+    @media(prefers-reduced-motion:reduce){#exercisePanel .g20-ex-progress-fill{transition:none}}
   `;
   document.head.appendChild(exerciseScrollStyle);
 
@@ -491,6 +502,19 @@
     const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
     return weekday+' - '+parts.year+'/'+parts.month+'/'+parts.day;
   };
+  function exerciseProgressMarkup(items){
+    const total=items.length;
+    if(!total)return '';
+    const completed=items.filter(item=>!!item.is_completed).length;
+    const percent=Math.round((completed/total)*100);
+    const numberFa=value=>new Intl.NumberFormat('fa-IR').format(value);
+    const message=percent===100?'همه تمرین‌ها کامل شد؛ عالی بودی!':completed?'ادامه بده؛ هر تیک یک قدم قوی‌تر':'شروع مسیر قدرت';
+    return '<section class="g20-ex-progress" role="progressbar" aria-label="پیشرفت تمرین‌های انفرادی" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+completed+'">'+
+      '<div class="g20-ex-progress-head"><span class="g20-ex-progress-label">قدرت در مسیر ساخته می‌شود</span><span class="g20-ex-progress-count"><strong>'+numberFa(completed)+'</strong> / '+numberFa(total)+'</span></div>'+
+      '<div class="g20-ex-progress-track"><div class="g20-ex-progress-fill" style="--progress:'+percent+'%"></div></div>'+
+      '<div class="g20-ex-progress-foot"><span>'+message+'</span><span class="g20-ex-progress-percent">'+percent+'%</span></div>'+
+      '</section>';
+  }
   function exerciseRowsMarkup(items){
     return items.map(item=>{
       const done=!!item.is_completed;
@@ -544,7 +568,7 @@
       const mainItems=items.filter(item=>!isIndividualArchived(item));
       const archivedItems=items.filter(isIndividualArchived);
       mainItems.sort((a,b)=>Number(!!a.is_completed)-Number(!!b.is_completed)||Date.parse(b.created_at||0)-Date.parse(a.created_at||0));
-      list.innerHTML=!selectedTermId?'':(mainItems.length?exerciseRowsMarkup(mainItems):'<div class="empty">برای امروز تمرین در انتظاری ندارید.</div>');
+      list.innerHTML=!selectedTermId?'':(mainItems.length?exerciseProgressMarkup(mainItems)+exerciseRowsMarkup(mainItems):'<div class="empty">برای امروز تمرین در انتظاری ندارید.</div>');
       const groups=new Map();
       archivedItems.forEach(item=>{
         const key=tehranDateKey(item.created_at);
