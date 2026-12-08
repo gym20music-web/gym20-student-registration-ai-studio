@@ -1090,8 +1090,10 @@
       placeholder.style.flex='0 0 '+rect.height+'px';
       drag.placeholder=placeholder;
       drag.originalStyle=drag.row.getAttribute('style');
-      drag.offsetX=drag.startX-rect.left;
-      drag.offsetY=drag.startY-rect.top;
+      // Anchor the card to the finger's latest position after the long-press
+      // delay so tiny touch drift does not make the card jump on activation.
+      drag.offsetX=drag.lastX-rect.left;
+      drag.offsetY=drag.lastY-rect.top;
       const sortableRows=Array.from(list.querySelectorAll('.gym20-ex-admin-row[data-exercise-sortable="true"]'));
       const firstSortable=sortableRows[0]?.getBoundingClientRect();
       const lastSortable=sortableRows[sortableRows.length-1]?.getBoundingClientRect();
@@ -1133,7 +1135,11 @@
       const target=under&&under.closest?under.closest('.gym20-ex-admin-row[data-exercise-sortable="true"]'):null;
       if(target&&target!==drag.row&&target.parentNode===list){
         const rect=target.getBoundingClientRect();
-        const before=drag.lastY<rect.top+rect.height/2;
+        // Use the dragged card's center, not the raw finger point, to avoid
+        // threshold flicker when a touch wobbles around a row boundary.
+        const dragCenterY=nextTop+(drag.rowHeight/2);
+        const midpoint=rect.top+(rect.height/2);
+        const before=dragCenterY<midpoint-6;
         const next=before?target:target.nextSibling;
         if(drag.placeholder!==next&&drag.placeholder!==target){
           const siblings=Array.from(list.querySelectorAll('.gym20-ex-admin-row[data-exercise-sortable="true"]'));
@@ -1147,7 +1153,7 @@
             if(Math.abs(dx)+Math.abs(dy)>1){
               item.animate(
                 [{transform:'translate3d('+dx+'px,'+dy+'px,0)'},{transform:'translate3d(0,0,0)'}],
-                {duration:240,easing:'cubic-bezier(.2,.8,.2,1)'}
+                {duration:190,easing:'cubic-bezier(.22,.75,.25,1)'}
               );
             }
           });
@@ -1168,14 +1174,18 @@
         originalStyle:undefined,frame:0
       };
       exerciseDrag=drag;
-      if(touch)drag.holdTimer=window.setTimeout(()=>activateExerciseDrag(drag),280);
+      if(touch)drag.holdTimer=window.setTimeout(()=>activateExerciseDrag(drag),420);
       else activateExerciseDrag(drag);
     });
     document.addEventListener('pointermove',event=>{
       const drag=exerciseDrag;
       if(!drag||event.pointerId!==drag.pointerId)return;
       if(!drag.active){
-        if(Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>9)restoreExerciseDrag();
+        drag.lastX=event.clientX;
+        drag.lastY=event.clientY;
+        // Ignore normal finger tremor during the long press; cancel only when
+        // the user clearly starts scrolling or moving away before activation.
+        if(Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>18)restoreExerciseDrag();
         return;
       }
       drag.lastX=event.clientX;
