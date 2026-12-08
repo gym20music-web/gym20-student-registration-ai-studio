@@ -1615,7 +1615,8 @@ function loadTelegramAvatarSafely(imgElement, cleanUser) {
             imgElement.src = cdns[step++];
         } else {
             imgElement.onerror = null;
-            imgElement.src = 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=300&auto=format&fit=crop&q=80';
+            const fallbackSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#34383d"/><stop offset="1" stop-color="#111315"/></linearGradient></defs><rect width="128" height="128" rx="64" fill="url(#g)"/><circle cx="64" cy="64" r="54" fill="none" stroke="#c9ad78" stroke-width="3"/><path d="M30 91V39h13l21 29 21-29h13v52H83V61L64 86 45 61v30z" fill="#e6d2a6"/><circle cx="99" cy="29" r="5" fill="#e6d2a6"/></svg>';
+            imgElement.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(fallbackSvg);
         }
     }
     imgElement.onerror = tryNext;

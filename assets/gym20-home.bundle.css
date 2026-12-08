@@ -2908,3 +2908,32 @@ html:not([data-theme="light"]) #adminModal .admin-workspace .sub-tab-btn.active{
   outline:1px solid rgba(224,190,112,.8);
   outline-offset:2px;
 }
+
+
+/* GYM20 top shortcuts: fixed left-to-right order and identical hit areas. */
+.top-nav .nav-actions{
+  direction:ltr!important;
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:6px!important;
+  flex-wrap:nowrap!important;
+}
+.top-nav .nav-actions > .circle-btn,
+.top-nav .nav-actions > .top-channel-btn{
+  box-sizing:border-box!important;
+  flex:0 0 28px!important;
+  width:28px!important;
+  min-width:28px!important;
+  max-width:28px!important;
+  height:28px!important;
+  min-height:28px!important;
+  max-height:28px!important;
+  margin:0!important;
+  padding:0!important;
+  border-radius:50%!important;
+}
+.top-nav .nav-actions > .top-channel-btn img{
+  width:100%!important;height:100%!important;object-fit:cover!important;
+}
