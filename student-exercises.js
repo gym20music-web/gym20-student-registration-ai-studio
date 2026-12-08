@@ -1092,6 +1092,11 @@
       drag.originalStyle=drag.row.getAttribute('style');
       drag.offsetX=drag.startX-rect.left;
       drag.offsetY=drag.startY-rect.top;
+      drag.baseLeft=rect.left;
+      drag.baseTop=rect.top;
+      drag.columnRect=list.getBoundingClientRect();
+      drag.rowHeight=rect.height;
+      drag.rowWidth=rect.width;
       drag.row.parentNode.insertBefore(placeholder,drag.row);
       drag.row.style.setProperty('position','fixed','important');
       drag.row.style.setProperty('left',rect.left+'px','important');
@@ -1109,10 +1114,16 @@
     };
     const updateExerciseDrag=drag=>{
       if(!drag||!drag.active||exerciseDrag!==drag)return;
-      const dx=drag.lastX-drag.startX,dy=drag.lastY-drag.startY;
-      drag.row.style.transform='translate3d('+dx+'px,'+dy+'px,0)';
-      drag.moved=drag.moved||Math.hypot(dx,dy)>=5;
-      const under=document.elementFromPoint(drag.lastX,drag.lastY);
+      // Exercise cards move only on the column's vertical axis and stay fully inside its bounds.
+      const minTop=drag.columnRect.top;
+      const maxTop=Math.max(minTop,drag.columnRect.bottom-drag.rowHeight);
+      const nextTop=Math.min(maxTop,Math.max(minTop,drag.lastY-drag.offsetY));
+      const dy=nextTop-drag.baseTop;
+      drag.row.style.transform='translate3d(0,'+dy+'px,0)';
+      drag.moved=drag.moved||Math.abs(dy)>=5;
+      const hitX=drag.baseLeft+(drag.rowWidth/2);
+      const hitY=Math.min(drag.columnRect.bottom-1,Math.max(drag.columnRect.top+1,nextTop+(drag.rowHeight/2)));
+      const under=document.elementFromPoint(hitX,hitY);
       const target=under&&under.closest?under.closest('.gym20-ex-admin-row[data-exercise-sortable="true"]'):null;
       if(target&&target!==drag.row&&target.parentNode===list){
         const rect=target.getBoundingClientRect();
