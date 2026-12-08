@@ -34,6 +34,43 @@ jobs:
             node --check "$file"
           done
 
+      - name: Verify Parand city, phase eligibility, and tariff parity
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const map = fs.readFileSync('assets/gym20-region-pricing-map.js', 'utf8');
+          const pricing = fs.readFileSync('assets/gym20-script-01.js', 'utf8');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const ids = Array.from({length: 6}, (_, i) => 'parand_' + (i + 1));
+          const hasAll = (source, label) => {
+            const missing = ids.filter(id => !source.includes("'" + id + "'"));
+            if (missing.length) throw new Error(label + ' missing: ' + missing.join(', '));
+          };
+          if (!map.includes("const PARAND=ANDISHEH.map")) throw new Error('Parand must expose all six Andisheh-matched phase choices');
+          if (!map.includes('data-city="parand" class="gym20-city-btn">پرند</button>')) throw new Error('Parand city button is missing');
+          if (!map.includes("city==='andisheh'?ANDISHEH:PARAND")) throw new Error('City switch does not load Parand phase data');
+          if (!map.includes("['پرند',PARAND]")) throw new Error('Parand phases are missing from admin tariff assignment');
+          hasAll(map.slice(map.indexOf('const GYM20_SPECIAL_TARIFF_AREA_IDS'), map.indexOf('function ownerOf')), 'Tariff owner lookup');
+          hasAll(pricing.slice(pricing.indexOf('function getInPersonAreaClassPolicy'), pricing.indexOf('function syncInPersonAreaClassButtons')), 'In-person class availability');
+          hasAll(pricing.slice(pricing.indexOf('function calculatePrice'), pricing.indexOf('function setupPills')), 'In-person tariff calculation');
+          if (!pricing.includes('normal:{"8":4500000,"10":5500000,"12":6000000}') ||
+              !pricing.includes('semi:{"8":8000000,"10":10000000,"12":11000000}') ||
+              !pricing.includes('private:{"8":10000000,"10":12500000,"12":13000000}') ||
+              !pricing.includes('vip:{"8":14000000,"10":14500000,"12":15000000}') ||
+              !pricing.includes('1000000+(styleCount-2)*250000')) {
+            throw new Error('The shared Andisheh in-person tariff table or style surcharge changed unexpectedly');
+          }
+          if (!pricing.includes('vip:{"8":4000000,"10":4800000,"12":5000000}') ||
+              !pricing.includes('500000+(styleCount-2)*100000')) {
+            throw new Error('Online VIP pricing or its style surcharge is missing');
+          }
+          if (!html.includes('gym20-region-pricing-map.js?v=20261208-parand-city-v1') ||
+              !html.includes('gym20-script-01.js?v=20261208-online-vip-parand-v2')) {
+            throw new Error('Public asset cache keys were not refreshed');
+          }
+          console.log('Verified six Parand phases, city selector, admin assignments, shared Andisheh tariffs, online VIP pricing, and cache keys.');
+          NODE
+
       - name: Verify Raw loader assets and execution order
         run: |
           node <<'NODE'

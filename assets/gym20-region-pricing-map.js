@@ -32,6 +32,18 @@ const ANDISHEH=[
 {id:'andisheh_5',name:'فاز ۵ اندیشه',zone:'فاز ۵',hoods:'فاز پنج، محدوده کوچک شمالی و شمال‌شرقی',path:'M600 82 L730 105 L810 170 L790 245 L735 275 L650 235 L565 220 L575 145',x:700,y:185},
 {id:'andisheh_6',name:'فاز ۶ اندیشه',zone:'فاز ۶',hoods:'فاز شش، محدوده شمالی و شمال‌غربی شهر جدید',path:'M150 95 L300 58 L455 62 L600 82 L575 145 L565 220 L475 245 L410 300 L330 330 L275 265 L185 225 L125 175',x:365,y:165}
 ];
+/* Parand mirrors all six Andisheh phase choices and their tariff eligibility.
+   Its map is schematic and does not claim official cadastral boundaries. */
+const PARAND=ANDISHEH.map((area,index)=>{
+ const phase=['۱','۲','۳','۴','۵','۶'][index];
+ return {
+  ...area,
+  id:'parand_'+(index+1),
+  name:'فاز '+phase+' پرند',
+  zone:'فاز '+phase,
+  hoods:'فاز '+phase+' پرند؛ محدوده انتخابی'
+ };
+});
 const DEFAULT_ASSIGNMENTS={
 reg_north:['tehran_1'],
 reg_northwest:['tehran_2'],
@@ -40,7 +52,8 @@ reg_center:['tehran_6','tehran_7'],
 reg_east:['tehran_4','tehran_8']
 };
 let city='tehran',activeAreaId='',activeZone='همه',mapSearch='',scrollFrame=0,areaFlowTimer=null,areaFlowToken=0,searchAutoTimer=null,searchAutoToken=0;
-const allAreas=()=>city==='tehran'?TEHRAN:ANDISHEH;
+const allAreas=()=>city==='tehran'?TEHRAN:city==='andisheh'?ANDISHEH:PARAND;
+const cityLabel=()=>city==='tehran'?'تهران':city==='andisheh'?'اندیشه':'پرند';
 const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 const normalize=s=>String(s||'').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[\u200c\u200f\u200e]/g,' ').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\s+/g,' ').trim().toLowerCase();
 function ensureAreaPricing(){
@@ -63,7 +76,7 @@ function ensureAreaPricing(){
   if(!existingOwner)region2.areas.push('tehran_2');
  }
 }
-const GYM20_SPECIAL_TARIFF_AREA_IDS=new Set(['tehran_2','tehran_3','tehran_4','tehran_5','tehran_6','tehran_7','tehran_8','tehran_9','tehran_10','tehran_11','tehran_12','tehran_13','tehran_14','tehran_15','tehran_16','tehran_17','tehran_18','tehran_19','tehran_20','tehran_21','tehran_22','andisheh_1','andisheh_2','andisheh_3','andisheh_4','andisheh_5','andisheh_6']);
+const GYM20_SPECIAL_TARIFF_AREA_IDS=new Set(['tehran_2','tehran_3','tehran_4','tehran_5','tehran_6','tehran_7','tehran_8','tehran_9','tehran_10','tehran_11','tehran_12','tehran_13','tehran_14','tehran_15','tehran_16','tehran_17','tehran_18','tehran_19','tehran_20','tehran_21','tehran_22','andisheh_1','andisheh_2','andisheh_3','andisheh_4','andisheh_5','andisheh_6','parand_1','parand_2','parand_3','parand_4','parand_5','parand_6']);
 function ownerOf(areaId){
  const assigned=(appData.regions||[]).find(r=>Array.isArray(r.areas)&&r.areas.includes(areaId));
  if(assigned)return assigned;
@@ -72,7 +85,7 @@ function ownerOf(areaId){
 }
 function updateSelectedTitle(area){
  const el=document.getElementById('customRegionSelectedText');
- if(el)el.textContent=area?('📍 '+area.name+' · '+(city==='tehran'?'تهران':'اندیشه')):((appData.regions||[]).find(r=>r.id===currentRegionId)?.name||'📍 انتخاب شهر و محدوده');
+ if(el)el.textContent=area?('📍 '+area.name+' · '+(cityLabel())):((appData.regions||[]).find(r=>r.id===currentRegionId)?.name||'📍 انتخاب شهر و محدوده');
 }
 function updatePricingStatus(area){
  const status=document.getElementById('gym20AreaPricingStatus');
@@ -93,7 +106,7 @@ function paintSelection(){
 function applyAreaSelection(area,fromScroll){
  if(!area)return;
  activeAreaId=area.id;
- window.gym20SelectedAreaInfo={id:area.id,city:city==='tehran'?'تهران':'اندیشه',name:area.name,hoods:area.hoods};
+ window.gym20SelectedAreaInfo={id:area.id,city:cityLabel(),name:area.name,hoods:area.hoods};
  const group=ownerOf(area.id);
  currentRegionId=group?group.id:'';
  const dependent=document.getElementById('regionDependentContent');
@@ -233,7 +246,7 @@ function renderAreaPicker(){
  const wheel=menu.querySelector('#customRegionWheelList');if(wheel)wheel.style.display='none';
  const dependent=document.getElementById('regionDependentContent');if(dependent){const initial=allAreas().find(a=>a.id===activeAreaId);dependent.style.display=initial&&ownerOf(initial.id)?'':'none';}
  const root=document.createElement('section');root.className='gym20-area-picker';
- root.innerHTML='<div class="gym20-area-head"><div class="gym20-city-switch" role="group" aria-label="انتخاب شهر"><button type="button" data-city="tehran" class="gym20-city-btn">تهران</button><button type="button" data-city="andisheh" class="gym20-city-btn">اندیشه</button></div><span class="gym20-area-counter"></span></div><div class="gym20-area-map-side"><div class="gym20-area-viewport"><div class="gym20-area-compass"></div><div class="gym20-area-hud"><b></b><span></span></div><svg class="gym20-area-map" viewBox="0 0 920 600" role="img" aria-label="نقشه شماتیک مناطق تهران و فازهای اندیشه؛ برای انتخاب، محدوده را لمس کنید"></svg><div class="gym20-area-legend"><span>نقشه شماتیک نمایشی</span><span>انتخاب محدوده فقط از روی نقشه</span></div></div></div><input class="gym20-area-search" type="search" placeholder="جستجوی منطقه یا محله..." autocomplete="off"><div id="gym20AreaPricingStatus" class="gym20-area-status">برای انتخاب محدوده، روی نقشه بزنید.</div>';
+ root.innerHTML='<div class="gym20-area-head"><div class="gym20-city-switch" role="group" aria-label="انتخاب شهر"><button type="button" data-city="tehran" class="gym20-city-btn">تهران</button><button type="button" data-city="andisheh" class="gym20-city-btn">اندیشه</button><button type="button" data-city="parand" class="gym20-city-btn">پرند</button></div><span class="gym20-area-counter"></span></div><div class="gym20-area-map-side"><div class="gym20-area-viewport"><div class="gym20-area-compass"></div><div class="gym20-area-hud"><b></b><span></span></div><svg class="gym20-area-map" viewBox="0 0 920 600" role="img" aria-label="نقشه شماتیک مناطق تهران، فازهای اندیشه و فازهای پرند؛ برای انتخاب، محدوده را لمس کنید"></svg><div class="gym20-area-legend"><span>نقشه شماتیک نمایشی</span><span>انتخاب محدوده فقط از روی نقشه</span></div></div></div><input class="gym20-area-search" type="search" placeholder="جستجوی منطقه یا محله..." autocomplete="off"><div id="gym20AreaPricingStatus" class="gym20-area-status">برای انتخاب محدوده، روی نقشه بزنید.</div>';
  host.appendChild(root);
  /* The map picker is permanently visible outside the legacy dropdown. */
  host.style.display='block';
@@ -272,10 +285,10 @@ function renderAreaPicker(){
 }
 function updateAreaChrome(root){
  const count=root.querySelector('.gym20-area-counter');if(count)count.textContent=city==='tehran'?'۲۲ منطقه':'۶ فاز';
- const compass=root.querySelector('.gym20-area-compass');if(compass)compass.textContent=city==='tehran'?'N · شمال':'اندیشه · فازها';
+ const compass=root.querySelector('.gym20-area-compass');if(compass)compass.textContent=city==='tehran'?'N · شمال':cityLabel()+' · فازها';
  const hud=root.querySelector('.gym20-area-hud');const a=allAreas().find(x=>x.id===activeAreaId);
- if(hud){hud.querySelector('b').textContent=a?a.name:(city==='tehran'?'نقشه مناطق تهران':'نقشه فازهای اندیشه');hud.querySelector('span').textContent=a?a.hoods:'برای انتخاب، روی یکی از محدوده‌ها بزنید';}
- const search=root.querySelector('.gym20-area-search');if(search)search.placeholder=city==='tehran'?'جستجوی منطقه یا محله در تهران...':'جستجوی فاز یا محدوده اندیشه...';
+ if(hud){hud.querySelector('b').textContent=a?a.name:(city==='tehran'?'نقشه مناطق تهران':'نقشه فازهای '+cityLabel());hud.querySelector('span').textContent=a?a.hoods:'برای انتخاب، روی یکی از محدوده‌ها بزنید';}
+ const search=root.querySelector('.gym20-area-search');if(search)search.placeholder=city==='tehran'?'جستجوی منطقه یا محله در تهران...':'جستجوی فاز یا محدوده '+cityLabel()+'...';
 }
 function renderAdminAreaAssignments(){
  const container=document.getElementById('adminRegionAreasContainer');if(!container)return;
@@ -285,7 +298,7 @@ function renderAdminAreaAssignments(){
  container.style.display='block';container.innerHTML='';
  const title=document.createElement('div');title.className='gym20-admin-area-title';title.textContent='محدوده‌های مشمول این تعرفه';container.appendChild(title);
  const hint=document.createElement('div');hint.className='gym20-admin-area-hint';hint.textContent='چند منطقه یا فاز را تیک بزن. هر محدوده فقط به یک گروه تعرفه تعلق می‌گیرد؛ انتخاب آن در این گروه، از گروه قبلی منتقل می‌شود.';container.appendChild(hint);
- [['تهران',TEHRAN],['اندیشه',ANDISHEH]].forEach(([cityName,items])=>{
+ [['تهران',TEHRAN],['اندیشه',ANDISHEH],['پرند',PARAND]].forEach(([cityName,items])=>{
   const section=document.createElement('div');section.className='gym20-admin-area-city';
   const head=document.createElement('div');head.className='gym20-admin-area-city-title';head.textContent=cityName;section.appendChild(head);
   const grid=document.createElement('div');grid.className='gym20-admin-area-grid';
