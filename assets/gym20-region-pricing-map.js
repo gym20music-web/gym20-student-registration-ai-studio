@@ -204,9 +204,9 @@ function renderMap(root){
   g.setAttribute('class','gym20-map-node'+(a.id===activeAreaId?' active':''));
   g.dataset.areaId=a.id;
   [[17,'gym20-map-under'],[9,'gym20-map-wall'],[0,'gym20-map-top']].forEach(pair=>{
-   const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',a.path);p.setAttribute('transform',(city==='parand'?'translate(920 0) scale(-1 1) ':'')+'translate(0 '+pair[0]+')');p.setAttribute('class',pair[1]);g.appendChild(p);
+   const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',a.path);p.setAttribute('transform','translate(0 '+pair[0]+')');p.setAttribute('class',pair[1]);g.appendChild(p);
   });
-  const t=document.createElementNS(svg.namespaceURI,'text');t.setAttribute('x',city==='parand'?920-a.x:a.x);t.setAttribute('y',a.y);t.setAttribute('class','gym20-map-label');t.textContent=city==='tehran'?a.id.split('_')[1]:a.zone.replace('فاز ','');g.appendChild(t);
+  const t=document.createElementNS(svg.namespaceURI,'text');t.setAttribute('x',a.x);t.setAttribute('y',a.y);t.setAttribute('class','gym20-map-label');t.textContent=city==='tehran'?a.id.split('_')[1]:a.zone.replace('فاز ','');g.appendChild(t);
   g.addEventListener('click',()=>startAreaSelectionFlow(a));
   svg.appendChild(g);
  });
