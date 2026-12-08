@@ -588,7 +588,7 @@
       };
       const mainItems=items.filter(item=>!isIndividualArchived(item));
       const archivedItems=items.filter(isIndividualArchived);
-      mainItems.sort((a,b)=>Number(!!a.is_completed)-Number(!!b.is_completed)||Date.parse(b.created_at||0)-Date.parse(a.created_at||0));
+      mainItems.sort((a,b)=>{const ao=Number(a.sort_order),bo=Number(b.sort_order);return Number.isFinite(ao)&&Number.isFinite(bo)?ao-bo:Date.parse(a.created_at||0)-Date.parse(b.created_at||0);});
       list.innerHTML=!selectedTermId?'':(mainItems.length?exerciseRowsMarkup(mainItems):'<div class="empty">برای امروز تمرین در انتظاری ندارید.</div>');
       const groups=new Map();
       archivedItems.forEach(item=>{
