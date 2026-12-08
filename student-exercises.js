@@ -1104,9 +1104,9 @@
       drag.baseTop=rect.top;
       drag.row.parentNode.insertBefore(placeholder,drag.row);
       drag.row.style.setProperty('position','fixed','important');
-      drag.row.style.setProperty('left',rect.left+'px','important');
+      drag.row.style.setProperty('left',drag.baseLeft+'px','important');
       drag.row.style.setProperty('top',rect.top+'px','important');
-      drag.row.style.setProperty('width',rect.width+'px','important');
+      drag.row.style.setProperty('width',drag.rowWidth+'px','important');
       drag.row.style.setProperty('height',rect.height+'px','important');
       drag.row.style.setProperty('margin','0','important');
       drag.row.style.setProperty('z-index','99999','important');
