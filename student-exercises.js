@@ -1092,15 +1092,15 @@
       drag.originalStyle=drag.row.getAttribute('style');
       drag.offsetX=drag.startX-rect.left;
       drag.offsetY=drag.startY-rect.top;
-      drag.columnRect=list.getBoundingClientRect();
       const sortableRows=Array.from(list.querySelectorAll('.gym20-ex-admin-row[data-exercise-sortable="true"]'));
       const firstSortable=sortableRows[0]?.getBoundingClientRect();
       const lastSortable=sortableRows[sortableRows.length-1]?.getBoundingClientRect();
-      drag.minTop=firstSortable?firstSortable.top:drag.columnRect.top;
-      drag.maxBottom=lastSortable?lastSortable.bottom:drag.columnRect.bottom;
+      drag.minTop=firstSortable?firstSortable.top:rect.top;
+      drag.maxBottom=lastSortable?lastSortable.bottom:rect.bottom;
       drag.rowHeight=rect.height;
-      drag.rowWidth=Math.min(rect.width,drag.columnRect.width);
-      drag.baseLeft=Math.max(drag.columnRect.left,Math.min(drag.columnRect.right-drag.rowWidth,rect.left));
+      // Lock the selected card to its original horizontal position for the whole drag.
+      drag.baseLeft=rect.left;
+      drag.rowWidth=rect.width;
       drag.baseTop=rect.top;
       drag.row.parentNode.insertBefore(placeholder,drag.row);
       drag.row.style.setProperty('position','fixed','important');
@@ -1124,7 +1124,8 @@
       const maxTop=Math.max(minTop,drag.maxBottom-drag.rowHeight);
       const nextTop=Math.min(maxTop,Math.max(minTop,drag.lastY-drag.offsetY));
       const dy=nextTop-drag.baseTop;
-      drag.row.style.transform='translate3d(0,'+dy+'px,0)';
+      drag.row.style.setProperty('left',drag.baseLeft+'px','important');
+      drag.row.style.setProperty('transform','translate3d(0,'+dy+'px,0)','important');
       drag.moved=drag.moved||Math.abs(dy)>=5;
       const hitX=drag.baseLeft+(drag.rowWidth/2);
       const hitY=Math.min(drag.maxBottom-1,Math.max(drag.minTop+1,nextTop+(drag.rowHeight/2)));
