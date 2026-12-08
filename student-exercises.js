@@ -274,8 +274,8 @@
         return;
       }
       const {data, error} = await db().from('student_exercises')
-        .select('id,term_id,title,is_completed,completed_at,created_at')
-        .eq('student_id', currentStudentId).eq('term_id',currentTermId).order('created_at', {ascending:true});
+        .select('id,term_id,title,is_completed,completed_at,created_at,sort_order')
+        .eq('student_id', currentStudentId).eq('term_id',currentTermId).order('sort_order', {ascending:true}).order('created_at', {ascending:true});
       if (error) throw error;
       if(revision!==selectionRevision||String(select.value||'')!==requestedStudentId||String($('gym20ExerciseTermSelect')?.value||'')!==requestedTermId)return;
       const rows = data || [];
@@ -287,7 +287,7 @@
         return !!day && day < today;
       };
       const currentRows = rows.filter(item => !isArchived(item));
-      currentRows.sort((a,b)=>Number(!!a.is_completed)-Number(!!b.is_completed)||Date.parse(b.created_at||0)-Date.parse(a.created_at||0));
+      currentRows.sort((a,b)=>Number(a.sort_order)-Number(b.sort_order)||Date.parse(a.created_at||0)-Date.parse(b.created_at||0));
       const archivedRows = rows.filter(isArchived);
       const pendingCount = currentRows.filter(item => !item.is_completed).length;
       const countLabel = pendingCount
@@ -295,17 +295,21 @@
         : 'همه تمرین‌ها انجام شده‌اند ✓';
       const countHint = $('gym20ExerciseIndividualCount');
       if (countHint) countHint.textContent = countLabel;
-      const renderExercise = x => {
+      const renderExercise = (x,index,total,allowMove=false) => {
         const completed = !!x.is_completed, stamp = completed ? formatCompletedAt(x.completed_at) : null;
         const overdue = !completed && !!x.created_at && tehranDateKey(x.created_at) < today;
         const statusClass = completed ? 'is-completed' : overdue ? 'is-overdue' : 'is-pending';
         const statusColor = completed ? '#22c55e' : overdue ? '#ef4444' : '#eab308';
         const statusLabel = completed ? '✓ انجام‌شده' : overdue ? 'انجام‌نشده' : 'در انتظار انجام';
         const titleMarkup=highlightExerciseTitle(formatExerciseTitle(x.title));
-        return '<article class="gym20-ex-admin-row"><div class="gym20-ex-info"><strong class="gym20-ex-title">'+titleMarkup+'</strong>' +
+        const moveButtons=allowMove
+          ?'<button type="button" class="gym20-ex-move" data-move-exercise="'+esc(x.id)+'" data-direction="-1" aria-label="انتقال تمرین به بالا" title="بالا" '+(index===0?'disabled':'')+'>↑</button>'+
+           '<button type="button" class="gym20-ex-move" data-move-exercise="'+esc(x.id)+'" data-direction="1" aria-label="انتقال تمرین به پایین" title="پایین" '+(index===total-1?'disabled':'')+'>↓</button>'
+          :'';
+        return '<article class="gym20-ex-admin-row" data-exercise-id="'+esc(x.id)+'" data-exercise-sortable="'+(allowMove?'true':'false')+'"><div class="gym20-ex-info">'+(allowMove?'<button type="button" class="gym20-ex-drag-handle" aria-label="برای جابه‌جایی تمرین لمس کنید و بکشید" title="بکشید و جابه‌جا کنید">⠿</button>':'')+'<strong class="gym20-ex-title">'+titleMarkup+'</strong>' +
           '<span class="gym20-ex-status ' + statusClass + '" data-toggle-exercise="' + esc(x.id) + '" data-completed="' + completed + '" role="button" tabindex="0" aria-label="' + (completed ? 'بازگردانی تمرین' : 'ثبت انجام تمرین') + '" title="' + (completed ? 'بازگردانی' : 'انجام شد') + '">' + statusLabel + '</span>' +
           (stamp ? '<small class="gym20-ex-date">' + esc(stamp.day) + '</small><small class="gym20-ex-time">ساعت ' + esc(stamp.time) + '</small>' : '') +
-          '</div><div class="gym20-ex-actions">' +
+          '</div><div class="gym20-ex-actions">' + moveButtons +
           (completed ? '<button type="button" class="gym20-ex-restore" data-toggle-exercise="' + esc(x.id) + '" data-completed="true" aria-label="بازگردانی تمرین" title="بازگردانی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7v5h5"/><path d="M4.5 12a8 8 0 1 0 2.2-5.5L3 12"/></svg></button>' : '') +
           '<button type="button" data-edit-exercise="' + esc(x.id) + '" data-title="' + esc(formatExerciseTitle(x.title)) + '" aria-label="ویرایش تمرین" title="ویرایش تمرین"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button>' +
           '<button type="button" data-delete-exercise="' + esc(x.id) + '" aria-label="حذف تمرین" title="حذف تمرین"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button></div></article>';
@@ -327,7 +331,7 @@
       }).join('');
       list.innerHTML = rows.length
         ? '<div class="gym20-ex-count"><strong>' + esc(countLabel) + '</strong><small>مجموع این ترم: ' + rows.length.toLocaleString('fa-IR') + ' تمرین</small></div>' +
-          (currentRows.length ? currentRows.map(renderExercise).join('') : '<p class="hint">برای امروز تمرین در انتظاری ندارید.</p>') +
+          (currentRows.length ? currentRows.map((item,index)=>renderExercise(item,index,currentRows.length,true)).join('') : '<p class="hint">برای امروز تمرین در انتظاری ندارید.</p>') +
           (groups.size ? '<div class="gym20-ex-archive-days">' + archiveMarkup + '</div>' : '')
         : '<p class="hint">برای این هنرجو هنوز تمرینی ثبت نشده است.</p>';
       say('');
@@ -380,6 +384,41 @@
       }catch(pushError){say('تمرین ثبت شد ✓ · ارسال اعلان ناموفق بود: '+(pushError.message||'خطای اعلان'),true);}
     }catch(e){say(e.message||'افزودن تمرین ناموفق بود.',true);}
     finally{button.disabled=false;}
+  }
+  async function moveExercise(id,direction) {
+    if(!currentStudentId||!currentTermId)return;
+    const controls=Array.from(($('gym20ExerciseList')||document).querySelectorAll('[data-move-exercise]'));
+    controls.forEach(button=>button.disabled=true);
+    try{
+      const {data,error}=await db().rpc('move_student_exercise',{
+        p_student_id:currentStudentId,p_term_id:currentTermId,p_exercise_id:id,p_direction:direction
+      });
+      if(error)throw error;
+      if(data!==true)throw new Error('این تمرین در این جهت قابل جابه‌جایی نیست.');
+      await loadStudentExercisesAdmin();
+      say('ترتیب تمرین‌ها ذخیره شد ✓');
+    }catch(error){
+      controls.forEach(button=>button.disabled=false);
+      say(error.message||'ذخیره ترتیب تمرین‌ها ناموفق بود.',true);
+    }
+  }
+  async function moveExerciseToPosition(id,targetPosition) {
+    if(!currentStudentId||!currentTermId)return;
+    const list=$('gym20ExerciseList');
+    const controls=Array.from((list||document).querySelectorAll('[data-move-exercise],.gym20-ex-drag-handle'));
+    controls.forEach(button=>button.disabled=true);
+    try{
+      const {data,error}=await db().rpc('move_student_exercise_to_position',{
+        p_student_id:currentStudentId,p_term_id:currentTermId,p_exercise_id:id,p_target_position:targetPosition
+      });
+      if(error)throw error;
+      if(data!==true)throw new Error('ذخیره ترتیب جدید انجام نشد.');
+      await loadStudentExercisesAdmin();
+      say('ترتیب تمرین‌ها ذخیره شد ✓');
+    }catch(error){
+      await loadStudentExercisesAdmin();
+      say(error.message||'ذخیره ترتیب تمرین‌ها ناموفق بود.',true);
+    }
   }
   async function toggleExercise(id, completed) {
     if (!currentStudentId) return;
@@ -997,6 +1036,10 @@
 
     `;
     document.head.appendChild(catalogStyle);
+    const orderStyle=document.createElement('style');
+    orderStyle.id='gym20ExerciseOrderStyle';
+    orderStyle.textContent='#gym20ExerciseList .gym20-ex-drag-handle{display:grid!important;place-items:center!important;flex:0 0 23px!important;width:23px!important;height:23px!important;min-width:23px!important;min-height:23px!important;margin:0 0 3px!important;padding:0!important;border:1px solid rgba(96,165,250,.22)!important;border-radius:6px!important;background:rgba(59,130,246,.07)!important;color:#8fcfff!important;font:800 17px/1 Arial,sans-serif!important;cursor:grab!important;touch-action:none!important;user-select:none!important;-webkit-user-select:none!important}#gym20ExerciseList .gym20-ex-drag-handle:active{cursor:grabbing!important;background:rgba(59,130,246,.18)!important}#gym20ExerciseList .gym20-ex-admin-row.is-dragging{opacity:.38!important;transform:scale(.985)!important;border-color:rgba(96,165,250,.7)!important}#gym20ExerciseList .gym20-ex-admin-row.is-drop-target{border-color:rgba(96,165,250,.75)!important;box-shadow:inset 0 0 0 1px rgba(96,165,250,.22)!important}#gym20ExerciseList .gym20-ex-actions button.gym20-ex-move{width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;padding:0!important;border:1px solid rgba(96,165,250,.24)!important;border-radius:7px!important;background:rgba(59,130,246,.07)!important;color:#8fcfff!important;font:800 14px/1 Vazirmatn,sans-serif!important;cursor:pointer!important}#gym20ExerciseList .gym20-ex-actions button.gym20-ex-move:disabled{opacity:.22!important;cursor:default!important}#gym20ExerciseList .gym20-ex-actions button.gym20-ex-move:not(:disabled):active{transform:scale(.9)!important}';
+    document.head.appendChild(orderStyle);
     window.loadExerciseStudents = loadExerciseStudents;
     window.loadStudentExercisesAdmin = loadStudentExercisesAdmin;
     window.gym20ExerciseTabReady = true;
@@ -1025,7 +1068,43 @@
     input.addEventListener('keydown', event => {
       if (event.key === 'Enter') { event.preventDefault(); addExercise(); }
     });
+    let exerciseDrag=null;
+    list.addEventListener('pointerdown',event=>{
+      const handle=event.target.closest('.gym20-ex-drag-handle');
+      if(!handle||handle.disabled)return;
+      const row=handle.closest('.gym20-ex-admin-row[data-exercise-sortable="true"]');
+      if(!row)return;
+      event.preventDefault();
+      exerciseDrag={id:row.dataset.exerciseId,row,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,moved:false};
+      row.classList.add('is-dragging');
+    });
+    document.addEventListener('pointermove',event=>{
+      if(!exerciseDrag||event.pointerId!==exerciseDrag.pointerId)return;
+      if(!exerciseDrag.moved&&Math.hypot(event.clientX-exerciseDrag.startX,event.clientY-exerciseDrag.startY)<5)return;
+      exerciseDrag.moved=true;
+      const under=document.elementFromPoint(event.clientX,event.clientY);
+      const target=under?.closest?.('.gym20-ex-admin-row[data-exercise-sortable="true"]');
+      if(!target||target===exerciseDrag.row)return;
+      const rect=target.getBoundingClientRect();
+      const before=event.clientY<rect.top+rect.height/2;
+      target.parentNode.insertBefore(exerciseDrag.row,before?target:target.nextSibling);
+      list.querySelectorAll('.gym20-ex-admin-row').forEach(item=>item.classList.toggle('is-drop-target',item===target));
+    },{passive:false});
+    const finishExerciseDrag=async event=>{
+      if(!exerciseDrag||event.pointerId!==exerciseDrag.pointerId)return;
+      const drag=exerciseDrag;exerciseDrag=null;
+      drag.row.classList.remove('is-dragging');
+      list.querySelectorAll('.gym20-ex-admin-row').forEach(item=>item.classList.remove('is-drop-target'));
+      if(!drag.moved){return;}
+      const rows=Array.from(list.querySelectorAll('.gym20-ex-admin-row[data-exercise-sortable="true"]'));
+      const targetPosition=rows.indexOf(drag.row);
+      if(targetPosition>=0)await moveExerciseToPosition(drag.id,targetPosition);
+    };
+    document.addEventListener('pointerup',finishExerciseDrag);
+    document.addEventListener('pointercancel',finishExerciseDrag);
     list.addEventListener('click', event => {
+      const move = event.target.closest('[data-move-exercise]');
+      if(move){moveExercise(move.dataset.moveExercise,Number(move.dataset.direction));return;}
       const toggle = event.target.closest('[data-toggle-exercise]');
       if (toggle) { toggleExercise(toggle.dataset.toggleExercise, toggle.dataset.completed === 'true'); return; }
       const edit = event.target.closest('[data-edit-exercise]');
