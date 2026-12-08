@@ -1528,6 +1528,8 @@ document.getElementById('autoCommitBtn').onclick=async()=>{
 };
 
 function openReceiptChannelPicker(phone,telegramLink){
+ // Close the registration guide hint before showing the receipt-channel dialog.
+ if(typeof window.gym20GuidedFlowClear==='function')window.gym20GuidedFlowClear();
  const digits=toEnglishDigits(String(phone||'')).replace(/\D/g,'');
  const smsHref=digits?'sms:'+digits:'sms:';
  const tgHref=String(telegramLink||'').trim()||'https://t.me/';
