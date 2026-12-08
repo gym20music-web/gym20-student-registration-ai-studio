@@ -32,17 +32,18 @@ const ANDISHEH=[
 {id:'andisheh_5',name:'فاز ۵ اندیشه',zone:'فاز ۵',hoods:'فاز پنج، محدوده کوچک شمالی و شمال‌شرقی',path:'M600 82 L730 105 L810 170 L790 245 L735 275 L650 235 L565 220 L575 145',x:700,y:185},
 {id:'andisheh_6',name:'فاز ۶ اندیشه',zone:'فاز ۶',hoods:'فاز شش، محدوده شمالی و شمال‌غربی شهر جدید',path:'M150 95 L300 58 L455 62 L600 82 L575 145 L565 220 L475 245 L410 300 L330 330 L275 265 L185 225 L125 175',x:365,y:165}
 ];
-/* Parand phase layout traced from the published phase map:
-   https://4parand.ir/نقشه-فاز-های-شهر-پرند/
-   The map shows phases 0–7; this picker intentionally keeps the existing
-   tariff-linked IDs 1–6. Boundaries are a visual schematic, not cadastral GIS. */
+/* Parand phase boundaries traced from the user's supplied map image.
+   Seven selectable areas are shown: phases 0–6, left to right.
+   Existing IDs parand_1…parand_6 are preserved for tariff compatibility.
+   Boundaries are a visual trace of the black outlines, not cadastral GIS. */
 const PARAND=[
-{id:'parand_1',name:'فاز ۱ پرند',zone:'فاز ۱',hoods:'محدوده شرقی پرند',path:'M735 430 L815 405 L860 435 L880 490 L850 545 L760 555 L735 510',x:805,y:475},
-{id:'parand_2',name:'فاز ۲ پرند',zone:'فاز ۲',hoods:'محدوده شرقی-میانی پرند',path:'M680 395 L735 430 L735 510 L760 555 L690 540 L615 525 L625 470',x:690,y:475},
-{id:'parand_3',name:'فاز ۳ پرند',zone:'فاز ۳',hoods:'محدوده جنوب‌شرقی و میانی پرند',path:'M565 415 L625 470 L615 525 L540 555 L465 535 L430 465 L480 405',x:535,y:480},
-{id:'parand_4',name:'فاز ۴ پرند',zone:'فاز ۴',hoods:'محدوده میانی و شمالی پرند',path:'M400 210 L455 240 L500 315 L480 405 L430 465 L395 370 L430 290',x:450,y:335},
-{id:'parand_5',name:'فاز ۵ پرند',zone:'فاز ۵',hoods:'محدوده شمال‌غربی و میانی پرند',path:'M150 165 L205 215 L275 250 L350 260 L400 210 L430 290 L395 370 L330 420 L245 400 L180 335 L135 250',x:285,y:330},
-{id:'parand_6',name:'فاز ۶ پرند',zone:'فاز ۶',hoods:'محدوده شمال‌غربی پرند',path:'M130 105 L255 65 L365 75 L425 135 L400 210 L350 260 L275 250 L205 215 L150 165',x:285,y:160}
+{id:'parand_0',name:'فاز ۰ پرند',zone:'فاز ۰',hoods:'محدوده غربی پرند',path:'M23 235 L62 170 L149 105 L214 86 L295 109 L324 128 L266 190 L285 242 L247 345 L247 449 L195 439 L107 404 L58 345 L23 281',x:155,y:270},
+{id:'parand_1',name:'فاز ۱ پرند',zone:'فاز ۱',hoods:'محدوده غربی-میانی پرند',path:'M324 128 L467 190 L493 281 L467 306 L402 475 L247 449 L247 345 L285 242 L266 190',x:370,y:315},
+{id:'parand_2',name:'فاز ۲ پرند',zone:'فاز ۲',hoods:'محدوده میانی پرند',path:'M467 306 L513 326 L519 475 L402 475',x:465,y:390},
+{id:'parand_3',name:'فاز ۳ پرند',zone:'فاز ۳',hoods:'محدوده میانی-شرقی پرند',path:'M513 326 L603 352 L597 469 L519 475',x:555,y:405},
+{id:'parand_4',name:'فاز ۴ پرند',zone:'فاز ۴',hoods:'محدوده شرقی-میانی پرند',path:'M603 352 L720 358 L720 443 L597 469',x:660,y:405},
+{id:'parand_5',name:'فاز ۵ پرند',zone:'فاز ۵',hoods:'محدوده شرقی پرند',path:'M720 358 L817 345 L843 410 L720 443',x:775,y:395},
+{id:'parand_6',name:'فاز ۶ پرند',zone:'فاز ۶',hoods:'محدوده شرقی پرند',path:'M817 345 L869 313 L889 365 L882 410 L843 410 L720 443 L720 358',x:850,y:380}
 ];
 const DEFAULT_ASSIGNMENTS={
 reg_north:['tehran_1'],
@@ -189,7 +190,7 @@ function startAreaSelectionFlow(target){
 }
 function renderZones(root){
  const bar=root.querySelector('.gym20-area-zones');if(!bar)return;
- const zones=city==='tehran'?['همه','شمال','غرب','مرکز','شرق','جنوب']:['همه','فاز ۱','فاز ۲','فاز ۳','فاز ۴','فاز ۵','فاز ۶'];
+ const zones=city==='tehran'?['همه','شمال','غرب','مرکز','شرق','جنوب']:['همه',...(city==='parand'?['فاز ۰']:[]),'فاز ۱','فاز ۲','فاز ۳','فاز ۴','فاز ۵','فاز ۶'];
  bar.innerHTML='';
  zones.forEach(z=>{
   const b=document.createElement('button');b.type='button';b.className='gym20-area-zone'+(activeZone===z?' active':'');b.textContent=z;b.dataset.zone=z;bar.appendChild(b);
@@ -284,7 +285,7 @@ function renderAreaPicker(){
  updateAreaChrome(root);renderMap(root);paintSelection();
 }
 function updateAreaChrome(root){
- const count=root.querySelector('.gym20-area-counter');if(count)count.textContent=city==='tehran'?'۲۲ منطقه':'۶ فاز';
+ const count=root.querySelector('.gym20-area-counter');if(count)count.textContent=city==='tehran'?'۲۲ منطقه':city==='parand'?'۷ فاز':'۶ فاز';
  const compass=root.querySelector('.gym20-area-compass');if(compass)compass.textContent=city==='tehran'?'N · شمال':cityLabel()+' · فازها';
  const hud=root.querySelector('.gym20-area-hud');const a=allAreas().find(x=>x.id===activeAreaId);
  if(hud){hud.querySelector('b').textContent=a?a.name:(city==='tehran'?'نقشه مناطق تهران':'نقشه فازهای '+cityLabel());hud.querySelector('span').textContent=a?a.hoods:'برای انتخاب، روی یکی از محدوده‌ها بزنید';}
