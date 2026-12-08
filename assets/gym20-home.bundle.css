@@ -2962,3 +2962,12 @@ html:not([data-theme="light"]) #adminModal .admin-workspace .sub-tab-btn.active{
 @media(prefers-reduced-motion:reduce){
   .top-channel-btn{will-change:auto}
 }
+
+
+/* GYM20 top channel shortcuts: stacking and drag behavior hardening. */
+.top-nav{position:relative!important;z-index:40!important;overflow:visible!important}
+.top-nav .nav-actions{position:relative!important;z-index:41!important;overflow:visible!important;isolation:isolate}
+.top-nav .nav-actions>.top-channel-btn{position:relative!important;z-index:1;overflow:hidden!important;transform-origin:center center;backface-visibility:hidden}
+.top-nav .nav-actions>.top-channel-btn.g20-channel-dragging{position:relative!important;z-index:999!important;overflow:hidden!important;filter:none!important;box-shadow:0 5px 18px rgba(0,0,0,.42)}
+.top-nav .nav-actions>.top-channel-btn img{pointer-events:none!important}
+@media(prefers-reduced-motion:reduce){.top-nav .nav-actions>.top-channel-btn{will-change:auto!important}}
