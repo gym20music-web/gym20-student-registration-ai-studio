@@ -37,7 +37,7 @@ const ANDISHEH=[
    Existing IDs parand_1…parand_6 remain the tariff keys; phase 0 has no tariff. */
 const PARAND=[
 {id:'parand_0',name:'فاز ۰ پرند',zone:'فاز ۰',hoods:'محدوده شرقی پرند',path:'M817 345 L869 313 L889 365 L882 410 L843 410 L720 443 L720 358',x:850,y:380},
-{id:'parand_1',name:'فاز ۱ پرند',zone:'فاز ۱',hoods:'محدوده شرقی پرند',path:'M720 358 L817 345 L843 410 L720 443 L597 469',x:775,y:395},
+{id:'parand_1',name:'فاز ۱ پرند',zone:'فاز ۱',hoods:'محدوده شرقی پرند',path:'M720 358 L817 345 L843 410 L720 443',x:775,y:395},
 {id:'parand_2',name:'فاز ۲ پرند',zone:'فاز ۲',hoods:'محدوده شرقی-میانی پرند',path:'M603 352 L720 358 L720 443 L597 469',x:660,y:405},
 {id:'parand_3',name:'فاز ۳ پرند',zone:'فاز ۳',hoods:'محدوده میانی-شرقی پرند',path:'M513 326 L603 352 L597 469 L519 475',x:555,y:405},
 {id:'parand_4',name:'فاز ۴ پرند',zone:'فاز ۴',hoods:'محدوده میانی پرند',path:'M467 306 L513 326 L519 475 L402 475',x:465,y:390},
