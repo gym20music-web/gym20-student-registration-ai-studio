@@ -700,6 +700,7 @@ html[data-theme="light"] #adminModal .gym20-admin-area-option :is(span,small){co
 #gym20AreaPickerHost .gym20-area-picker.is-parand .gym20-map-node.active .gym20-map-label{fill:#17191a;stroke:#f4dfb2;stroke-width:1.2px}
 
 
+#gym20AreaPickerHost .gym20-area-picker.is-parand .gym20-area-map{filter:drop-shadow(0 18px 15px #000e) drop-shadow(0 3px 2px #0009)}
 /* PARAND refinement — black seams, neutral graphite relief, subtle irregular phase spacing */
 #gym20AreaPickerHost .gym20-area-picker.is-parand .gym20-map-node{filter:drop-shadow(0 8px 5px #000f) drop-shadow(0 2px 1px #000b);transition:transform .3s cubic-bezier(.2,.8,.2,1),filter .3s ease,opacity .2s ease}
 #gym20AreaPickerHost .gym20-area-picker.is-parand .gym20-map-under{fill:#050708;stroke:#020304;stroke-width:5.2;stroke-linejoin:round}
