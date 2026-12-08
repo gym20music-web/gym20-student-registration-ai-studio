@@ -32,18 +32,17 @@ const ANDISHEH=[
 {id:'andisheh_5',name:'فاز ۵ اندیشه',zone:'فاز ۵',hoods:'فاز پنج، محدوده کوچک شمالی و شمال‌شرقی',path:'M600 82 L730 105 L810 170 L790 245 L735 275 L650 235 L565 220 L575 145',x:700,y:185},
 {id:'andisheh_6',name:'فاز ۶ اندیشه',zone:'فاز ۶',hoods:'فاز شش، محدوده شمالی و شمال‌غربی شهر جدید',path:'M150 95 L300 58 L455 62 L600 82 L575 145 L565 220 L475 245 L410 300 L330 330 L275 265 L185 225 L125 175',x:365,y:165}
 ];
-/* Parand phase boundaries traced from the user's supplied map image.
-   Seven selectable areas are shown: phases 0–6, left to right.
-   Existing IDs parand_1…parand_6 are preserved for tariff compatibility.
-   Boundaries are a visual trace of the black outlines, not cadastral GIS. */
+/* Parand phase boundaries follow the supplied map without mirroring its geometry.
+   Phase 0 is the rightmost polygon; numbering proceeds right-to-left through phase 6.
+   Existing IDs parand_1…parand_6 remain the tariff keys; phase 0 has no tariff. */
 const PARAND=[
-{id:'parand_0',name:'فاز ۰ پرند',zone:'فاز ۰',hoods:'محدوده غربی پرند',path:'M23 235 L62 170 L149 105 L214 86 L295 109 L324 128 L266 190 L285 242 L247 345 L247 449 L195 439 L107 404 L58 345 L23 281',x:155,y:270},
-{id:'parand_1',name:'فاز ۱ پرند',zone:'فاز ۱',hoods:'محدوده غربی-میانی پرند',path:'M324 128 L467 190 L493 281 L467 306 L402 475 L247 449 L247 345 L285 242 L266 190',x:370,y:315},
-{id:'parand_2',name:'فاز ۲ پرند',zone:'فاز ۲',hoods:'محدوده میانی پرند',path:'M467 306 L513 326 L519 475 L402 475',x:465,y:390},
+{id:'parand_0',name:'فاز ۰ پرند',zone:'فاز ۰',hoods:'محدوده شرقی پرند',path:'M817 345 L869 313 L889 365 L882 410 L843 410 L720 443 L720 358',x:850,y:380},
+{id:'parand_1',name:'فاز ۱ پرند',zone:'فاز ۱',hoods:'محدوده شرقی پرند',path:'M720 358 L817 345 L843 410 L720 443 L597 469',x:775,y:395},
+{id:'parand_2',name:'فاز ۲ پرند',zone:'فاز ۲',hoods:'محدوده شرقی-میانی پرند',path:'M603 352 L720 358 L720 443 L597 469',x:660,y:405},
 {id:'parand_3',name:'فاز ۳ پرند',zone:'فاز ۳',hoods:'محدوده میانی-شرقی پرند',path:'M513 326 L603 352 L597 469 L519 475',x:555,y:405},
-{id:'parand_4',name:'فاز ۴ پرند',zone:'فاز ۴',hoods:'محدوده شرقی-میانی پرند',path:'M603 352 L720 358 L720 443 L597 469',x:660,y:405},
-{id:'parand_5',name:'فاز ۵ پرند',zone:'فاز ۵',hoods:'محدوده شرقی پرند',path:'M720 358 L817 345 L843 410 L720 443',x:775,y:395},
-{id:'parand_6',name:'فاز ۶ پرند',zone:'فاز ۶',hoods:'محدوده شرقی پرند',path:'M817 345 L869 313 L889 365 L882 410 L843 410 L720 443 L720 358',x:850,y:380}
+{id:'parand_4',name:'فاز ۴ پرند',zone:'فاز ۴',hoods:'محدوده میانی پرند',path:'M467 306 L513 326 L519 475 L402 475',x:465,y:390},
+{id:'parand_5',name:'فاز ۵ پرند',zone:'فاز ۵',hoods:'محدوده غربی-میانی پرند',path:'M324 128 L467 190 L493 281 L467 306 L402 475 L247 449 L247 345 L285 242 L266 190',x:370,y:315},
+{id:'parand_6',name:'فاز ۶ پرند',zone:'فاز ۶',hoods:'محدوده غربی پرند',path:'M23 235 L62 170 L149 105 L214 86 L295 109 L324 128 L266 190 L285 242 L247 345 L247 449 L195 439 L107 404 L58 345 L23 281',x:155,y:270}
 ];
 const DEFAULT_ASSIGNMENTS={
 reg_north:['tehran_1'],
