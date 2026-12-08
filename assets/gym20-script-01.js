@@ -682,7 +682,8 @@ function calculatePrice(){
         const onlineBaseByType={
             normal:{"8":2000000,"10":2500000,"12":2800000},
             semi:{"8":2500000,"10":3000000,"12":3200000},
-            private:{"8":3000000,"10":3800000,"12":4000000}
+            private:{"8":3000000,"10":3800000,"12":4000000},
+            vip:{"8":4000000,"10":4800000,"12":5000000}
         };
         const onlineBase=onlineBaseByType[currentClassType]&&onlineBaseByType[currentClassType][currentSessions];
         if(onlineBase){
@@ -743,11 +744,6 @@ setupPills('classMode',v=>{
     if(ageGroup)ageGroup.style.display=v==='in_person'?'flex':'none';
     if(classTypeLabel)classTypeLabel.style.display='block';
     if(classType)classType.style.display='flex';
-    if(vipButton)vipButton.style.display=v==='online'?'none':'';
-    if(v==='online'&&currentClassType==='vip'){
-        currentClassType='normal';
-        classType.querySelectorAll('.pill-btn').forEach(button=>button.classList.toggle('active',button.getAttribute('data-val')==='normal'));
-    }
     updateClassStatusAndStylesFlow();
 });
 setupPills('ageGroup',v=>{currentAge=v;calculatePrice();});
