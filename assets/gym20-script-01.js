@@ -2081,3 +2081,107 @@ loadDataAndInit().then(()=>{
   if(gym20OwnerAuthorized)openAuthorizedAdminPanel();
 }).catch(err=>console.error('GYM20 initial configuration failed:',err));
 resumeGym20AdminSession();
+
+
+/* GYM20 top channel shortcuts — pointer drag anywhere, then settle with soft ball-like bounces. */
+(function initTopChannelDragBounce(){
+  const selectors=['#topMeowxChannelLink','#topMusicChannelLink'];
+  const reduceMotion=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function returnToRest(el,dx,dy){
+    el.classList.remove('g20-channel-dragging');
+    if(el._g20ReturnAnimation){el._g20ReturnAnimation.cancel();el._g20ReturnAnimation=null;}
+    if(reduceMotion()){
+      el.style.transition='transform 180ms ease-out';
+      el.style.transform='translate3d(0,0,0)';
+      window.setTimeout(()=>{el.style.transition='';},220);
+      return;
+    }
+    const points=[
+      [0,1,0],
+      [.19,.66,11],
+      [.36,.39,-6.5],
+      [.52,.22,4.2],
+      [.66,.12,-2.7],
+      [.78,.055,1.55],
+      [.88,.022,-.8],
+      [.95,.006,.35],
+      [1,0,0]
+    ];
+    const keyframes=points.map(([offset,remaining,bounce])=>({
+      offset,
+      transform:'translate3d('+((dx*remaining).toFixed(2))+'px,'+((dy*remaining+bounce).toFixed(2))+'px,0)'
+    }));
+    el.style.transition='none';
+    el._g20ReturnAnimation=el.animate(keyframes,{
+      duration:820,
+      easing:'cubic-bezier(.18,.72,.24,1)',
+      fill:'forwards'
+    });
+    el._g20ReturnAnimation.onfinish=()=>{
+      el.style.transform='';
+      el._g20ReturnAnimation=null;
+    };
+  }
+  selectors.forEach(selector=>{
+    const el=document.querySelector(selector);
+    if(!el||el.dataset.g20DragBounceReady==='1')return;
+    el.dataset.g20DragBounceReady='1';
+    let active=null;
+    let suppressClickUntil=0;
+    el.addEventListener('pointerdown',event=>{
+      if(event.pointerType==='mouse'&&event.button!==0)return;
+      if(event.target.closest('button'))return;
+      if(el._g20ReturnAnimation){el._g20ReturnAnimation.cancel();el._g20ReturnAnimation=null;}
+      el.style.transition='none';
+      active={
+        id:event.pointerId,
+        startX:event.clientX,
+        startY:event.clientY,
+        dx:0,
+        dy:0,
+        moved:false
+      };
+      try{el.setPointerCapture(event.pointerId);}catch(_){}
+    });
+    el.addEventListener('pointermove',event=>{
+      if(!active||event.pointerId!==active.id)return;
+      const dx=event.clientX-active.startX;
+      const dy=event.clientY-active.startY;
+      if(!active.moved&&Math.hypot(dx,dy)<5)return;
+      active.moved=true;
+      active.dx=dx;
+      active.dy=dy;
+      event.preventDefault();
+      el.classList.add('g20-channel-dragging');
+      el.style.transform='translate3d('+dx+'px,'+dy+'px,0)';
+    },{passive:false});
+    const finish=event=>{
+      if(!active||event.pointerId!==active.id)return;
+      const drag=active;
+      active=null;
+      if(drag.moved){
+        event.preventDefault();
+        suppressClickUntil=Date.now()+650;
+        returnToRest(el,drag.dx,drag.dy);
+      }else{
+        el.classList.remove('g20-channel-dragging');
+        el.style.transition='';
+        el.style.transform='';
+      }
+      try{if(el.hasPointerCapture(event.pointerId))el.releasePointerCapture(event.pointerId);}catch(_){}
+    };
+    el.addEventListener('pointerup',finish);
+    el.addEventListener('pointercancel',event=>{
+      if(!active||event.pointerId!==active.id)return;
+      const drag=active;active=null;
+      returnToRest(el,drag.dx,drag.dy);
+    });
+    el.addEventListener('click',event=>{
+      if(Date.now()<suppressClickUntil){
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    },true);
+    el.addEventListener('dragstart',event=>event.preventDefault());
+  });
+})();
