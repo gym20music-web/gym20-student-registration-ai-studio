@@ -202,7 +202,7 @@ function renderMap(root){
   const g=document.createElementNS('http://www.w3.org/2000/svg','g');
   g.setAttribute('class','gym20-map-node'+(a.id===activeAreaId?' active':''));
   g.dataset.areaId=a.id;
-  [[17,'gym20-map-under'],[9,'gym20-map-wall'],[0,'gym20-map-top']].forEach(pair=>{
+  (city==='parand'?[[24,'gym20-map-under'],[13,'gym20-map-wall'],[0,'gym20-map-top']]:[[17,'gym20-map-under'],[9,'gym20-map-wall'],[0,'gym20-map-top']]).forEach(pair=>{
    const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',a.path);p.setAttribute('transform','translate(0 '+pair[0]+')');p.setAttribute('class',pair[1]);g.appendChild(p);
   });
   const t=document.createElementNS(svg.namespaceURI,'text');t.setAttribute('x',a.x);t.setAttribute('y',a.y);t.setAttribute('class','gym20-map-label');t.textContent=city==='tehran'?a.id.split('_')[1]:a.zone.replace('فاز ','');g.appendChild(t);
@@ -284,6 +284,7 @@ function renderAreaPicker(){
  updateAreaChrome(root);renderMap(root);paintSelection();
 }
 function updateAreaChrome(root){
+ root.classList.toggle('is-parand',city==='parand');
  const count=root.querySelector('.gym20-area-counter');if(count)count.textContent=city==='tehran'?'۲۲ منطقه':city==='parand'?'۷ فاز':'۶ فاز';
  const compass=root.querySelector('.gym20-area-compass');if(compass)compass.textContent=city==='tehran'?'N · شمال':cityLabel()+' · فازها';
  const hud=root.querySelector('.gym20-area-hud');const a=allAreas().find(x=>x.id===activeAreaId);
