@@ -1092,11 +1092,16 @@
       drag.originalStyle=drag.row.getAttribute('style');
       drag.offsetX=drag.startX-rect.left;
       drag.offsetY=drag.startY-rect.top;
-      drag.baseLeft=rect.left;
-      drag.baseTop=rect.top;
       drag.columnRect=list.getBoundingClientRect();
+      const sortableRows=Array.from(list.querySelectorAll('.gym20-ex-admin-row[data-exercise-sortable="true"]'));
+      const firstSortable=sortableRows[0]?.getBoundingClientRect();
+      const lastSortable=sortableRows[sortableRows.length-1]?.getBoundingClientRect();
+      drag.minTop=firstSortable?firstSortable.top:drag.columnRect.top;
+      drag.maxBottom=lastSortable?lastSortable.bottom:drag.columnRect.bottom;
       drag.rowHeight=rect.height;
-      drag.rowWidth=rect.width;
+      drag.rowWidth=Math.min(rect.width,drag.columnRect.width);
+      drag.baseLeft=Math.max(drag.columnRect.left,Math.min(drag.columnRect.right-drag.rowWidth,rect.left));
+      drag.baseTop=rect.top;
       drag.row.parentNode.insertBefore(placeholder,drag.row);
       drag.row.style.setProperty('position','fixed','important');
       drag.row.style.setProperty('left',rect.left+'px','important');
@@ -1114,15 +1119,15 @@
     };
     const updateExerciseDrag=drag=>{
       if(!drag||!drag.active||exerciseDrag!==drag)return;
-      // Exercise cards move only on the column's vertical axis and stay fully inside its bounds.
-      const minTop=drag.columnRect.top;
-      const maxTop=Math.max(minTop,drag.columnRect.bottom-drag.rowHeight);
+      // Keep the full card inside the first/last sortable exercise rows; never translate horizontally.
+      const minTop=drag.minTop;
+      const maxTop=Math.max(minTop,drag.maxBottom-drag.rowHeight);
       const nextTop=Math.min(maxTop,Math.max(minTop,drag.lastY-drag.offsetY));
       const dy=nextTop-drag.baseTop;
       drag.row.style.transform='translate3d(0,'+dy+'px,0)';
       drag.moved=drag.moved||Math.abs(dy)>=5;
       const hitX=drag.baseLeft+(drag.rowWidth/2);
-      const hitY=Math.min(drag.columnRect.bottom-1,Math.max(drag.columnRect.top+1,nextTop+(drag.rowHeight/2)));
+      const hitY=Math.min(drag.maxBottom-1,Math.max(drag.minTop+1,nextTop+(drag.rowHeight/2)));
       const under=document.elementFromPoint(hitX,hitY);
       const target=under&&under.closest?under.closest('.gym20-ex-admin-row[data-exercise-sortable="true"]'):null;
       if(target&&target!==drag.row&&target.parentNode===list){
