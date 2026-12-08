@@ -1035,7 +1035,7 @@
     document.head.appendChild(catalogStyle);
     const orderStyle=document.createElement('style');
     orderStyle.id='gym20ExerciseOrderStyle';
-    orderStyle.textContent='#gym20ExerciseList .gym20-ex-admin-row[data-exercise-sortable="true"]{cursor:grab!important;touch-action:pan-x!important;user-select:none!important;-webkit-user-select:none!important}#gym20ExerciseList .gym20-exercise-drag-placeholder{box-sizing:border-box;border:1px dashed rgba(190,165,112,.55);border-radius:12px;background:rgba(190,165,112,.07);pointer-events:none}#gym20ExerciseList .gym20-ex-admin-row[data-exercise-sortable="true"]:active{cursor:grabbing!important}#gym20ExerciseList .gym20-ex-admin-row.is-dragging{pointer-events:none!important;opacity:.38!important;transform:scale(.985)!important;border-color:rgba(96,165,250,.7)!important;cursor:grabbing!important}#gym20ExerciseList .gym20-ex-admin-row.is-drop-target{border-color:rgba(96,165,250,.75)!important;box-shadow:inset 0 0 0 1px rgba(96,165,250,.22)!important}';
+    orderStyle.textContent='#gym20ExerciseList .gym20-ex-admin-row[data-exercise-sortable="true"]{cursor:grab!important;touch-action:pan-x!important;user-select:none!important;-webkit-user-select:none!important}#gym20ExerciseList .gym20-exercise-drag-placeholder{box-sizing:border-box;border:1px dashed rgba(190,165,112,.55);border-radius:12px;background:rgba(190,165,112,.07);pointer-events:none}#gym20ExerciseList .gym20-ex-admin-row[data-exercise-sortable="true"]:active{cursor:grabbing!important}#gym20ExerciseList .gym20-ex-admin-row.is-dragging{pointer-events:none!important;opacity:1!important;border-color:rgba(190,165,112,.78)!important;box-shadow:0 14px 34px rgba(0,0,0,.38)!important;backface-visibility:hidden!important;cursor:grabbing!important}#gym20ExerciseList .gym20-ex-admin-row.is-drop-target{border-color:rgba(96,165,250,.75)!important;box-shadow:inset 0 0 0 1px rgba(96,165,250,.22)!important}';
     document.head.appendChild(orderStyle);
     window.loadExerciseStudents = loadExerciseStudents;
     window.loadStudentExercisesAdmin = loadStudentExercisesAdmin;
@@ -1070,6 +1070,7 @@
       if(!exerciseDrag)return null;
       const drag=exerciseDrag;
       if(drag.holdTimer)window.clearTimeout(drag.holdTimer);
+      if(drag.frame)window.cancelAnimationFrame(drag.frame);
       if(drag.placeholder&&drag.placeholder.isConnected)drag.placeholder.replaceWith(drag.row);
       if(drag.originalStyle===null)drag.row.removeAttribute('style');
       else if(drag.originalStyle!==undefined)drag.row.setAttribute('style',drag.originalStyle);
@@ -1092,9 +1093,45 @@
       drag.offsetX=drag.startX-rect.left;
       drag.offsetY=drag.startY-rect.top;
       drag.row.parentNode.insertBefore(placeholder,drag.row);
-      Object.assign(drag.row.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',margin:'0',zIndex:'99999',pointerEvents:'none',transform:'none',transition:'none'});
+      Object.assign(drag.row.style,{
+        position:'fixed',left:rect.left+'px',top:rect.top+'px',
+        width:rect.width+'px',height:rect.height+'px',margin:'0',
+        zIndex:'99999',pointerEvents:'none',transform:'translate3d(0,0,0)',
+        transition:'none',willChange:'transform'
+      });
       drag.row.classList.add('is-dragging');
       document.body.appendChild(drag.row);
+    };
+    const updateExerciseDrag=drag=>{
+      if(!drag||!drag.active||exerciseDrag!==drag)return;
+      const dx=drag.lastX-drag.startX,dy=drag.lastY-drag.startY;
+      drag.row.style.transform='translate3d('+dx+'px,'+dy+'px,0)';
+      drag.moved=drag.moved||Math.hypot(dx,dy)>=5;
+      const under=document.elementFromPoint(drag.lastX,drag.lastY);
+      const target=under&&under.closest?under.closest('.gym20-ex-admin-row[data-exercise-sortable="true"]'):null;
+      if(target&&target!==drag.row&&target.parentNode===list){
+        const rect=target.getBoundingClientRect();
+        const before=drag.lastY<rect.top+rect.height/2;
+        const next=before?target:target.nextSibling;
+        if(drag.placeholder!==next&&drag.placeholder!==target){
+          const siblings=Array.from(list.querySelectorAll('.gym20-ex-admin-row[data-exercise-sortable="true"]'));
+          const first=new Map(siblings.map(item=>[item,item.getBoundingClientRect()]));
+          // Freeze an in-flight FLIP at its current visual position before measuring the next move.
+          siblings.forEach(item=>item.getAnimations().forEach(animation=>animation.cancel()));
+          list.insertBefore(drag.placeholder,next);
+          siblings.forEach(item=>{
+            const a=first.get(item),b=item.getBoundingClientRect();
+            const dx=a.left-b.left,dy=a.top-b.top;
+            if(Math.abs(dx)+Math.abs(dy)>1){
+              item.animate(
+                [{transform:'translate3d('+dx+'px,'+dy+'px,0)'},{transform:'translate3d(0,0,0)'}],
+                {duration:240,easing:'cubic-bezier(.2,.8,.2,1)'}
+              );
+            }
+          });
+        }
+        list.querySelectorAll('.gym20-ex-admin-row').forEach(item=>item.classList.toggle('is-drop-target',item===target));
+      }
     };
     list.addEventListener('pointerdown',event=>{
       if(event.button!==undefined&&event.button!==0)return;
@@ -1102,7 +1139,12 @@
       const row=event.target.closest('.gym20-ex-admin-row[data-exercise-sortable="true"]');
       if(!row)return;
       const touch=event.pointerType==='touch';
-      const drag={id:row.dataset.exerciseId,row,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,moved:false,active:false,holdTimer:null,placeholder:null,originalStyle:undefined};
+      const drag={
+        id:row.dataset.exerciseId,row,pointerId:event.pointerId,
+        startX:event.clientX,startY:event.clientY,lastX:event.clientX,lastY:event.clientY,
+        moved:false,active:false,holdTimer:null,placeholder:null,
+        originalStyle:undefined,frame:0
+      };
       exerciseDrag=drag;
       if(touch)drag.holdTimer=window.setTimeout(()=>activateExerciseDrag(drag),280);
       else activateExerciseDrag(drag);
@@ -1114,30 +1156,12 @@
         if(Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>9)restoreExerciseDrag();
         return;
       }
-      drag.moved=drag.moved||Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>=5;
-      drag.row.style.left=(event.clientX-drag.offsetX)+'px';
-      drag.row.style.top=(event.clientY-drag.offsetY)+'px';
-      const under=document.elementFromPoint(event.clientX,event.clientY);
-      const target=under&&under.closest?under.closest('.gym20-ex-admin-row[data-exercise-sortable="true"]'):null;
-      if(target&&target!==drag.row&&target.parentNode===list){
-        const rect=target.getBoundingClientRect();
-        const before=event.clientY<rect.top+rect.height/2;
-        const next=before?target:target.nextSibling;
-        if(drag.placeholder!==next&&drag.placeholder!==target){
-          const siblings=Array.from(list.querySelectorAll('.gym20-ex-admin-row[data-exercise-sortable="true"]'));
-          const first=new Map(siblings.map(item=>[item,item.getBoundingClientRect()]));
-          list.insertBefore(drag.placeholder,next);
-          siblings.forEach(item=>{
-            const a=first.get(item),b=item.getBoundingClientRect();
-            const dx=a.left-b.left,dy=a.top-b.top;
-            if(Math.abs(dx)+Math.abs(dy)>1){
-              item.getAnimations().forEach(animation=>animation.cancel());
-              item.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'translate(0,0)'}],{duration:210,easing:'cubic-bezier(.22,.75,.25,1)'});
-            }
-          });
-        }
-        list.querySelectorAll('.gym20-ex-admin-row').forEach(item=>item.classList.toggle('is-drop-target',item===target));
-      }
+      drag.lastX=event.clientX;
+      drag.lastY=event.clientY;
+      if(!drag.frame)drag.frame=window.requestAnimationFrame(()=>{
+        drag.frame=0;
+        updateExerciseDrag(drag);
+      });
       event.preventDefault();
     },{passive:false});
     const finishExerciseDrag=async event=>{
@@ -1145,7 +1169,12 @@
       const drag=exerciseDrag;
       if(drag.holdTimer)window.clearTimeout(drag.holdTimer);
       if(!drag.active||!drag.moved){restoreExerciseDrag();return;}
-      const targetPosition=Array.from(list.children).indexOf(drag.placeholder);
+      drag.lastX=event.clientX;
+      drag.lastY=event.clientY;
+      if(drag.frame){window.cancelAnimationFrame(drag.frame);drag.frame=0;}
+      updateExerciseDrag(drag);
+      const sortableNodes=Array.from(list.querySelectorAll('.gym20-exercise-drag-placeholder,.gym20-ex-admin-row[data-exercise-sortable="true"]'));
+      const targetPosition=sortableNodes.indexOf(drag.placeholder);
       drag.placeholder.replaceWith(drag.row);
       if(drag.originalStyle===null)drag.row.removeAttribute('style');
       else if(drag.originalStyle!==undefined)drag.row.setAttribute('style',drag.originalStyle);
