@@ -280,12 +280,11 @@
       if(revision!==selectionRevision||String(select.value||'')!==requestedStudentId||String($('gym20ExerciseTermSelect')?.value||'')!==requestedTermId)return;
       const rows = data || [];
       const today = tehranDateKey(Date.now());
-      const nowMs = Date.now();
       const openDays = new Set(Array.from(list.querySelectorAll('details[data-exercise-day][open]')).map(node => node.dataset.exerciseDay || ''));
-      // Match the public student link: archive every individual exercise 24 hours after creation.
+      // Archive individual exercises as soon as their Tehran calendar date has passed.
       const isArchived = item => {
-        const stamp = Date.parse(item.created_at || '');
-        return Number.isFinite(stamp) && nowMs - stamp >= 24 * 60 * 60 * 1000;
+        const day = tehranDateKey(item.created_at);
+        return !!day && day < today;
       };
       const currentRows = rows.filter(item => !isArchived(item));
       currentRows.sort((a,b)=>Number(!!a.is_completed)-Number(!!b.is_completed)||Date.parse(b.created_at||0)-Date.parse(a.created_at||0));
