@@ -213,6 +213,7 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watchRegionContent,{once:true});
   else watchRegionContent();
   window.gym20GuidedFlowStart=startRegionGuide;
+  window.gym20GuidedFlowClear=clear;
   window.addEventListener('gym20:region-selected',startRegionGuide);
   // Capture the user's actual region-item tap before the region picker handler
   // stops propagation. Re-run after the selection handler updates the form.
