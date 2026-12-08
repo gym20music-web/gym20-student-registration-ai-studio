@@ -2098,7 +2098,7 @@ resumeGym20AdminSession();
     el.classList.remove('g20-channel-dragging');
     if(el._g20ReturnFrame)cancelAnimationFrame(el._g20ReturnFrame);
     if(reduceMotion()){
-      el.style.transition='transform 180ms ease-out';
+      el.style.setProperty('transition','transform 180ms ease-out','important');
       setTransform(el,0,0);
       window.setTimeout(()=>{clearTransform(el);},220);
       return;
@@ -2129,7 +2129,7 @@ resumeGym20AdminSession();
     el.dataset.g20DragBounceReady='2';
     let active=null;
     let suppressClickUntil=0;
-    const finish=(event,cancelled=false)=>{
+    const finish=event=>{
       if(!active||event.pointerId!==active.id)return;
       const drag=active;
       active=null;
@@ -2162,8 +2162,8 @@ resumeGym20AdminSession();
       el.classList.add('g20-channel-dragging');
       setTransform(el,dx,dy);
     },{capture:true,passive:false});
-    window.addEventListener('pointerup',event=>finish(event,false),{capture:true,passive:false});
-    window.addEventListener('pointercancel',event=>finish(event,true),{capture:true,passive:false});
+    window.addEventListener('pointerup',finish,{capture:true,passive:false});
+    window.addEventListener('pointercancel',finish,{capture:true,passive:false});
     el.addEventListener('click',event=>{
       if(Date.now()<suppressClickUntil){
         event.preventDefault();
