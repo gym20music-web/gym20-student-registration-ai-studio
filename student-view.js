@@ -72,15 +72,16 @@
     #exercisePanel #exerciseList::-webkit-scrollbar{width:5px}
     #exercisePanel #exerciseList::-webkit-scrollbar-track{background:rgba(255,255,255,.04);border-radius:8px}
     #exercisePanel #exerciseList::-webkit-scrollbar-thumb{background:rgba(210,177,105,.55);border-radius:8px}
-    #individualExerciseProgress{margin:0 0 10px;padding:10px 11px;border:1px solid rgba(201,173,120,.2);border-radius:11px;background:linear-gradient(135deg,rgba(201,173,120,.075),rgba(17,23,34,.78));box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+    #individualExerciseProgress{margin:0 0 10px;padding:11px 12px;border:1px solid rgba(0,210,255,.24);border-radius:13px;background:linear-gradient(145deg,rgba(13,28,43,.96),rgba(8,13,24,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.075),0 5px 14px rgba(0,0,0,.28),0 0 16px rgba(0,190,255,.055)}
     #individualExerciseProgress[hidden]{display:none!important}
     #individualExerciseProgress .g20-individual-progress-head,#individualExerciseProgress .g20-individual-progress-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
-    #individualExerciseProgress .g20-individual-progress-head{margin-bottom:8px;color:#aeb8c5;font:600 9px Vazirmatn,sans-serif}
-    #individualExerciseProgress .g20-individual-progress-head strong{color:#ead6a7;font:800 14px Montserrat,Vazirmatn,sans-serif;direction:ltr;font-variant-numeric:tabular-nums}
-    #individualExerciseProgress .g20-individual-progress-track{height:8px;overflow:hidden;border:1px solid rgba(201,173,120,.18);border-radius:99px;background:#0b1119;box-shadow:inset 0 2px 4px rgba(0,0,0,.55)}
-    #individualExerciseProgress .g20-individual-progress-fill{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#8c7041 0%,#c9ad78 58%,#f0dcae 100%);box-shadow:0 0 11px rgba(201,173,120,.34);transition:width .48s cubic-bezier(.2,.8,.25,1)}
-    #individualExerciseProgress .g20-individual-progress-foot{margin-top:7px;color:#8995a5;font:500 8px Vazirmatn,sans-serif}
-    #individualExerciseProgress .g20-individual-progress-foot [data-progress-remaining]{color:#cbb88f}
+    #individualExerciseProgress .g20-individual-progress-head{margin-bottom:9px;color:#b9cbd8;font:700 9px Vazirmatn,sans-serif;letter-spacing:.1px}
+    #individualExerciseProgress .g20-individual-progress-head strong{color:#55eaff;font:900 14px Montserrat,Vazirmatn,sans-serif;direction:ltr;font-variant-numeric:tabular-nums;text-shadow:0 0 9px rgba(35,220,255,.48)}
+    #individualExerciseProgress .g20-individual-progress-track{height:12px;overflow:hidden;border:1px solid rgba(69,205,255,.28);border-radius:99px;background:linear-gradient(180deg,#050a12,#111d2b);box-shadow:inset 0 3px 5px rgba(0,0,0,.82),inset 0 1px 1px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.07)}
+    #individualExerciseProgress .g20-individual-progress-fill{position:relative;display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(180deg,#9bffff 0%,#36e6ff 22%,#08aef2 62%,#1764db 100%);box-shadow:inset 0 1px 1px rgba(255,255,255,.72),inset 0 -2px 2px rgba(0,35,130,.48),0 0 7px rgba(0,213,255,.82),0 0 16px rgba(0,145,255,.48);transition:width .55s cubic-bezier(.2,.8,.25,1)}
+    #individualExerciseProgress .g20-individual-progress-fill:after{content:"";position:absolute;inset:1px 2px auto;height:42%;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,0));pointer-events:none}
+    #individualExerciseProgress .g20-individual-progress-foot{margin-top:8px;color:#8ea8ba;font:600 8px Vazirmatn,sans-serif}
+    #individualExerciseProgress .g20-individual-progress-foot [data-progress-remaining]{color:#52dfff;text-shadow:0 0 7px rgba(0,195,255,.28)}
     @media(prefers-reduced-motion:reduce){#individualExerciseProgress .g20-individual-progress-fill{transition:none}}
   `;
   document.head.appendChild(exerciseScrollStyle);
