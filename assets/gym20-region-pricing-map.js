@@ -32,18 +32,17 @@ const ANDISHEH=[
 {id:'andisheh_5',name:'فاز ۵ اندیشه',zone:'فاز ۵',hoods:'فاز پنج، محدوده کوچک شمالی و شمال‌شرقی',path:'M600 82 L730 105 L810 170 L790 245 L735 275 L650 235 L565 220 L575 145',x:700,y:185},
 {id:'andisheh_6',name:'فاز ۶ اندیشه',zone:'فاز ۶',hoods:'فاز شش، محدوده شمالی و شمال‌غربی شهر جدید',path:'M150 95 L300 58 L455 62 L600 82 L575 145 L565 220 L475 245 L410 300 L330 330 L275 265 L185 225 L125 175',x:365,y:165}
 ];
-/* Parand mirrors all six Andisheh phase choices and their tariff eligibility.
-   Its map is schematic and does not claim official cadastral boundaries. */
-const PARAND=ANDISHEH.map((area,index)=>{
- const phase=['۱','۲','۳','۴','۵','۶'][index];
- return {
-  ...area,
-  id:'parand_'+(index+1),
-  name:'فاز '+phase+' پرند',
-  zone:'فاز '+phase,
-  hoods:'فاز '+phase+' پرند؛ محدوده انتخابی'
- };
-});
+/* Parand: independent schematic layout based on the published citywide
+   master-plan overview. These are not cadastral/GIS boundary coordinates.
+   Keep the existing six selectable/tariff-linked phase IDs unchanged. */
+const PARAND=[
+{id:'parand_1',name:'فاز ۱ پرند',zone:'فاز ۱',hoods:'محدوده غربی پرند',path:'M85 150 L255 95 L355 135 L335 270 L245 325 L115 285 L55 220',x:205,y:215},
+{id:'parand_2',name:'فاز ۲ پرند',zone:'فاز ۲',hoods:'محدوده مرکزی پرند',path:'M355 135 L505 105 L625 155 L610 285 L500 330 L335 270',x:475,y:230},
+{id:'parand_3',name:'فاز ۳ پرند',zone:'فاز ۳',hoods:'محدوده جنوب‌غربی پرند',path:'M115 285 L245 325 L335 270 L365 390 L300 485 L165 470 L85 390',x:235,y:390},
+{id:'parand_4',name:'فاز ۴ پرند',zone:'فاز ۴',hoods:'محدوده جنوبی و جنوب‌مرکزی پرند',path:'M335 270 L500 330 L520 455 L435 525 L300 485 L365 390',x:420,y:420},
+{id:'parand_5',name:'فاز ۵ پرند',zone:'فاز ۵',hoods:'محدوده شرقی و شمال‌شرقی پرند',path:'M625 155 L755 105 L855 165 L830 295 L735 335 L610 285',x:745,y:220},
+{id:'parand_6',name:'فاز ۶ پرند',zone:'فاز ۶',hoods:'محدوده شرقی و جنوب‌شرقی پرند',path:'M610 285 L735 335 L830 295 L865 420 L790 510 L650 485 L520 455',x:735,y:405}
+];
 const DEFAULT_ASSIGNMENTS={
 reg_north:['tehran_1'],
 reg_northwest:['tehran_2'],
