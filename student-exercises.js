@@ -1035,7 +1035,7 @@
     document.head.appendChild(catalogStyle);
     const orderStyle=document.createElement('style');
     orderStyle.id='gym20ExerciseOrderStyle';
-    orderStyle.textContent='#gym20ExerciseList .gym20-ex-admin-row[data-exercise-sortable="true"]{cursor:grab!important;touch-action:pan-y!important;user-select:none!important;-webkit-user-select:none!important}#gym20ExerciseList .gym20-ex-admin-row[data-exercise-sortable="true"]:active{cursor:grabbing!important}#gym20ExerciseList .gym20-ex-admin-row.is-dragging{opacity:.38!important;transform:scale(.985)!important;border-color:rgba(96,165,250,.7)!important;cursor:grabbing!important}#gym20ExerciseList .gym20-ex-admin-row.is-drop-target{border-color:rgba(96,165,250,.75)!important;box-shadow:inset 0 0 0 1px rgba(96,165,250,.22)!important}';
+    orderStyle.textContent='#gym20ExerciseList .gym20-ex-admin-row[data-exercise-sortable="true"]{cursor:grab!important;touch-action:pan-x!important;user-select:none!important;-webkit-user-select:none!important}#gym20ExerciseList .gym20-ex-admin-row[data-exercise-sortable="true"]:active{cursor:grabbing!important}#gym20ExerciseList .gym20-ex-admin-row.is-dragging{opacity:.38!important;transform:scale(.985)!important;border-color:rgba(96,165,250,.7)!important;cursor:grabbing!important}#gym20ExerciseList .gym20-ex-admin-row.is-drop-target{border-color:rgba(96,165,250,.75)!important;box-shadow:inset 0 0 0 1px rgba(96,165,250,.22)!important}';
     document.head.appendChild(orderStyle);
     window.loadExerciseStudents = loadExerciseStudents;
     window.loadStudentExercisesAdmin = loadStudentExercisesAdmin;
