@@ -46,7 +46,8 @@ jobs:
             const missing = ids.filter(id => !source.includes("'" + id + "'"));
             if (missing.length) throw new Error(label + ' missing: ' + missing.join(', '));
           };
-          if (!map.includes("const PARAND=ANDISHEH.map")) throw new Error('Parand must expose all six Andisheh-matched phase choices');
+          if (!map.includes("const PARAND=[")) throw new Error('Parand phase map is missing');
+          hasAll(map.slice(map.indexOf('const PARAND=['), map.indexOf('const DEFAULT_ASSIGNMENTS')), 'Parand phase map');
           if (!map.includes('data-city="parand" class="gym20-city-btn">پرند</button>')) throw new Error('Parand city button is missing');
           if (!map.includes("city==='andisheh'?ANDISHEH:PARAND")) throw new Error('City switch does not load Parand phase data');
           if (!map.includes("['پرند',PARAND]")) throw new Error('Parand phases are missing from admin tariff assignment');
@@ -64,7 +65,7 @@ jobs:
               !pricing.includes('500000+(styleCount-2)*100000')) {
             throw new Error('Online VIP pricing or its style surcharge is missing');
           }
-          if (!html.includes('gym20-region-pricing-map.js?v=20261208-parand-city-v1') ||
+          if (!html.includes('gym20-region-pricing-map.js?v=20261208-parand-map-layout-v3') ||
               !html.includes('gym20-script-01.js?v=20261208-online-vip-parand-v2')) {
             throw new Error('Public asset cache keys were not refreshed');
           }
