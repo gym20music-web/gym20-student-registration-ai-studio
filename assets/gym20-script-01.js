@@ -882,16 +882,14 @@ function renderRegistrationRequests(){
   const container=document.getElementById('requestsTableContainer');
   if(!container)return;
   const search=toEnglishDigits((document.getElementById('requestsSearch')?.value||'').trim()).toLowerCase();
-  const status=document.getElementById('requestsStatusFilter')?.value||'all';
   const filtered=registrationRequestsCache.filter(r=>{
-    const matchesStatus=status==='all'||requestDisplayStatus(r)===status;
     const haystack=[r.full_name,r.phone].join(' ').toLowerCase();
-    return matchesStatus&&(!search||haystack.includes(search));
+    return !search||haystack.includes(search);
   });
   const pending=registrationRequestsCache.filter(r=>r.status==='pending'&&!r.converted_student_id).length;
   const converted=registrationRequestsCache.filter(r=>requestDisplayStatus(r)==='converted').length;
   const summary=document.getElementById('requestsSummary');
-  if(summary)summary.textContent='کل درخواست‌ها: '+registrationRequestsCache.length+' | در انتظار بررسی: '+pending+' | تبدیل‌شده به هنرجو: '+converted+' | نمایش فعلی: '+filtered.length;
+  if(summary)summary.innerHTML='<span>کل درخواست‌ها: '+registrationRequestsCache.length+'</span><span>در انتظار بررسی: '+pending+'</span><span>تبدیل‌شده به هنرجو: '+converted+'</span><span>نمایش فعلی: '+filtered.length+'</span>';
   if(!filtered.length){
     container.innerHTML='<div class="requests-empty">درخواستی با این فیلتر پیدا نشد.</div>';
     return;
@@ -966,8 +964,6 @@ async function deleteRegistrationRequest(id){
   }catch(err){setRequestsFeedback(err.message||'حذف درخواست ناموفق بود.',true);}
 }
 document.getElementById('requestsSearch').addEventListener('input',renderRegistrationRequests);
-document.getElementById('requestsStatusFilter').addEventListener('change',renderRegistrationRequests);
-document.getElementById('refreshRequestsBtn').addEventListener('click',loadRegistrationRequests);
 document.getElementById('requestsTableContainer').addEventListener('click',e=>{
   const btn=e.target.closest('button[data-request-action]');if(!btn)return;
   const id=btn.getAttribute('data-request-id'),action=btn.getAttribute('data-request-action');
