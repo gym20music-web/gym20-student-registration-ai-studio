@@ -290,11 +290,6 @@
       currentRows.sort((a,b)=>Number(a.sort_order)-Number(b.sort_order)||Date.parse(a.created_at||0)-Date.parse(b.created_at||0));
       const archivedRows = rows.filter(isArchived);
       const pendingCount = rows.filter(item => !item.is_completed).length;
-      const countLabel = pendingCount
-        ? pendingCount.toLocaleString('fa-IR') + ' تمرین باقی مانده برای انجام 💪🏻'
-        : rows.length ? 'همه تمرین‌ها انجام شده‌اند ✓' : 'هنوز تمرینی ثبت نشده است.';
-      const countHint = $('gym20ExerciseIndividualCount');
-      if (countHint) countHint.textContent = countLabel;
       const renderExercise = (x,index,total,allowMove=false) => {
         const completed = !!x.is_completed, stamp = completed ? formatCompletedAt(x.completed_at) : null;
         const overdue = !completed && !!x.created_at && tehranDateKey(x.created_at) < today;
@@ -758,6 +753,20 @@
       return;
     }
     mounted = true;
+    const exerciseInputField=input.closest('.admin-input-group');
+    let exerciseInputLabel=exerciseInputField?.querySelector('label[for="gym20ExerciseInput"]')||exerciseInputField?.querySelector('label');
+    if(exerciseInputField){
+      exerciseInputField.style.display='block';
+      if(!exerciseInputLabel){
+        exerciseInputLabel=document.createElement('label');
+        exerciseInputField.insertBefore(exerciseInputLabel,input);
+      }
+      exerciseInputLabel.htmlFor='gym20ExerciseInput';
+      exerciseInputLabel.textContent='عنوان تمرین';
+      exerciseInputLabel.style.display='block';
+      input.placeholder='مثلاً پوش‌آپ ۳۰ تکرار';
+      input.setAttribute('aria-label','عنوان تمرین');
+    }
     const pushBar=document.createElement('div');
     pushBar.id='gym20ExercisePushBar';
     pushBar.innerHTML='<button type="button" id="gym20ExercisePushToggle" aria-live="polite" data-active="0">اعلان خاموش</button>';
@@ -783,7 +792,7 @@
     const exerciseHost=embedded?$('gym20ExercisesTab'):panel;
     const exerciseCardsStyle=document.createElement('style');
     exerciseCardsStyle.id='gym20ExerciseCardsStyle';
-    exerciseCardsStyle.textContent='.gym20-exercise-card{--border:rgba(148,163,184,.20);--surface:#191c23;--surface-card:#232732;--text-primary:#f8fafc;--text-secondary:#94a3b8;--neon-blue:#e2e8f0;--neon-shadow:0 0 12px rgba(226,232,240,.15);--btn-active:linear-gradient(135deg,#cbd5e1,#64748b);box-sizing:border-box;display:flex;flex-direction:column;gap:8px;min-width:0;margin:0 0 10px;padding:10px;border:1px solid var(--border);border-radius:var(--radius-md,10px);background:var(--surface);box-shadow:0 5px 16px rgba(0,0,0,.10);color:var(--text-primary)}.gym20-exercise-card-title{margin:0;color:#e2e8f0;font:800 10px Vazirmatn,sans-serif;line-height:1.7}.gym20-exercise-notify-card{flex-direction:row;align-items:center;justify-content:space-between;gap:8px}.gym20-exercise-notify-card .admin-section-subhead{flex:1;min-width:0;margin:0!important}.gym20-exercise-group-card .gym20-group-toggle,.gym20-exercise-individual-card .gym20-group-toggle{box-sizing:border-box;display:flex;width:100%;height:32px;min-height:32px;margin:0;align-self:stretch;padding:0 10px;line-height:1.2}.gym20-exercise-individual-card .admin-grid-2{margin:0}.gym20-exercise-individual-card #gym20ExerciseList{width:calc(100% + 18px)!important;max-width:none!important;box-sizing:border-box!important;margin:2px -9px 0!important}.gym20-exercise-individual-card .gym20-group-panel{border:0!important;box-shadow:none!important}.gym20-exercise-individual-card #gym20ExerciseIndividualToggle{justify-content:space-between!important;text-align:right!important}.gym20-exercise-section-count{margin-inline-start:auto;color:#cbd5e1;font:700 8px Vazirmatn,sans-serif;white-space:nowrap}.gym20-exercise-panel-chevron{flex:0 0 auto;color:#d7c28e;font:700 13px Arial,sans-serif}#gym20ExerciseList .gym20-ex-archive-pending{color:#ff6262!important;font-weight:700!important}#gym20ExerciseList .gym20-ex-archive-list{max-height:238px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}';
+    exerciseCardsStyle.textContent='.gym20-exercise-card{--border:rgba(148,163,184,.20);--surface:#191c23;--surface-card:#232732;--text-primary:#f8fafc;--text-secondary:#94a3b8;--neon-blue:#e2e8f0;--neon-shadow:0 0 12px rgba(226,232,240,.15);--btn-active:linear-gradient(135deg,#cbd5e1,#64748b);box-sizing:border-box;display:flex;flex-direction:column;gap:8px;min-width:0;margin:0 0 10px;padding:10px;border:1px solid var(--border);border-radius:var(--radius-md,10px);background:var(--surface);box-shadow:0 5px 16px rgba(0,0,0,.10);color:var(--text-primary)}.gym20-exercise-card-title{margin:0;color:#e2e8f0;font:800 10px Vazirmatn,sans-serif;line-height:1.7}.gym20-exercise-notify-card{flex-direction:row;align-items:center;justify-content:space-between;gap:8px}.gym20-exercise-notify-card .admin-section-subhead{flex:1;min-width:0;margin:0!important}.gym20-exercise-group-card .gym20-group-toggle,.gym20-exercise-individual-card .gym20-group-toggle{box-sizing:border-box;display:flex;width:100%;height:32px;min-height:32px;margin:0;align-self:stretch;padding:0 10px;line-height:1.2}.gym20-exercise-individual-card .admin-grid-2{margin:0}.gym20-exercise-individual-card #gym20ExerciseList{width:calc(100% + 18px)!important;max-width:none!important;box-sizing:border-box!important;margin:2px -9px 0!important}.gym20-exercise-individual-card .gym20-group-panel{border:0!important;box-shadow:none!important}.gym20-exercise-individual-card #gym20ExerciseIndividualToggle{justify-content:space-between!important;text-align:right!important}.gym20-exercise-panel-chevron{flex:0 0 auto;color:#d7c28e;font:700 13px Arial,sans-serif}#gym20ExerciseList .gym20-ex-archive-pending{color:#ff6262!important;font-weight:700!important}#gym20ExerciseList .gym20-ex-archive-list{max-height:238px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}';
     document.head.appendChild(exerciseCardsStyle);
     const notifyCard=document.createElement('section');
     notifyCard.className='gym20-exercise-card gym20-exercise-notify-card';
@@ -793,7 +802,7 @@
     individualCard.className='gym20-exercise-card gym20-exercise-individual-card';
     const individualToggle=document.createElement('button');
     individualToggle.type='button';individualToggle.id='gym20ExerciseIndividualToggle';individualToggle.className='gym20-group-toggle';
-    individualToggle.setAttribute('aria-expanded','false');individualToggle.innerHTML='<span>🤸🏻‍♂️ تمرین‌های انفرادی</span><span id="gym20ExerciseIndividualCount" class="gym20-exercise-section-count">در حال دریافت…</span><span class="gym20-exercise-panel-chevron" aria-hidden="true">⌄</span>';
+    individualToggle.setAttribute('aria-expanded','false');individualToggle.innerHTML='<span>🤸🏻‍♂️ تمرین‌های انفرادی</span><span class="gym20-exercise-panel-chevron" aria-hidden="true">⌄</span>';
     const individualPanel=document.createElement('div');
     individualPanel.id='gym20ExerciseIndividualPanel';individualPanel.className='gym20-group-panel';individualPanel.hidden=true;
     const catalogHost=document.createElement('div');catalogHost.innerHTML=buildExerciseCatalogMarkup();
