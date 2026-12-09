@@ -43,7 +43,7 @@
 
 
 
-<link rel="preload" href="/assets/gym20-home.bundle.css?v=20261209-requests-rows-v1" as="style">
+<link rel="preload" href="/assets/gym20-home.bundle.css?v=20261209-requests-cleanup-v2" as="style">
 <link rel="stylesheet" href="/assets/gym20-home.bundle.css?v=20261209-requests-rows-v1">
 
 <style id="gym20-birth-calendar-style">
@@ -854,19 +854,11 @@
         </div>
         <div class="admin-panel-tab" id="requestsTab">
           <div class="admin-section-subhead">📥 مدیریت درخواست‌های ثبت‌نام</div>
-          <p class="hint">برای مشاهده اطلاعات کامل هر درخواست، دکمه «جزئیات» را انتخاب کنید.</p>
-          <div class="request-summary" id="requestsSummary">برای دریافت درخواست‌ها، ابتدا با حساب مدیر وارد شوید.</div>
+          <div class="request-summary" id="requestsSummary">
+            <span>برای دریافت درخواست‌ها، ابتدا با حساب مدیر وارد شوید.</span>
+          </div>
           <div class="requests-toolbar">
             <input id="requestsSearch" type="search" placeholder="جست‌وجو بر اساس نام یا شماره تماس…" autocomplete="off">
-            <select id="requestsStatusFilter" aria-label="فیلتر وضعیت">
-              <option value="all">همه وضعیت‌ها</option>
-              <option value="pending">در انتظار بررسی</option>
-              <option value="approved">تأییدشده</option>
-              <option value="rejected">ردشده</option>
-              <option value="converted">تبدیل‌شده به هنرجو</option>
-            </select>
-            <button type="button" id="refreshRequestsBtn">↻ بروزرسانی</button>
-            
           </div>
           <div class="request-feedback" id="requestsFeedback" role="status" aria-live="polite"></div>
           <div class="requests-table-wrap" id="requestsTableContainer">
@@ -930,7 +922,7 @@
 <script defer src="/assets/gym20-guided-flow.js?v=20261208-receipt-picker-clear-v39"></script>
 <script defer src="/assets/gym20-admin-tab-sort.js?v=20261119-3"></script>
 <script defer src="/supabase-auth.js?v=gym20-fast-js-20261120-v1"></script>
-<script defer src="/assets/gym20-script-01.js?v=20261209-requests-rows-v1"></script>
+<script defer src="/assets/gym20-script-01.js?v=20261209-requests-cleanup-v2"></script>
 <script defer src="/assets/gym20-region-pricing-map.js?v=20261208-parand-map-depth-v9"></script>
 <script defer src="/assets/gym20-script-02.js?v=gym20-fast-js-20261120-v1"></script>
 <script defer src="/assets/gym20-script-03.js?v=gym20-fast-js-20261120-v1"></script>
