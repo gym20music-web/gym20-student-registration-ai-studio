@@ -950,7 +950,7 @@ function showRegistrationRequestDetails(id){
   if(displayStatus==='converted'&&r.converted_at)details+='<div><b>تاریخ تبدیل:</b> '+escapeRequestHtml(formatRequestDate(r.converted_at))+'</div>';
   details+='<div class="request-detail-notes"><b>توضیحات و محدوده انتخابی:</b><p>'+escapeRequestHtml(r.notes||'بدون توضیح').replace(/\n/g,'<br>')+'</p></div></div>';
   panel.innerHTML=details;panel.hidden=false;
-  const trigger=document.querySelector('[data-request-action="details"][data-request-id="'+id+'"]');
+  const trigger=Array.from(document.querySelectorAll('[data-request-action="details"]')).find(el=>el.getAttribute('data-request-id')===String(id));
   if(trigger)trigger.setAttribute('aria-expanded','true');
 }
 async function deleteRegistrationRequest(id){
