@@ -852,6 +852,41 @@ function switchAdminTab(tId){
 
 /* Owner-only registration request management */
 let registrationRequestsCache=[];
+let registrationRequestsLinkedCount=0;
+let registrationRequestsLinkCheck=0;
+function renderRequestsSummary(){
+  const summary=document.getElementById('requestsSummary');
+  if(!summary)return;
+  const total=registrationRequestsCache.length;
+  const linked=Math.min(registrationRequestsLinkedCount,total);
+  const percent=total?Math.round(linked/total*100):0;
+  if(!document.getElementById('requests-summary-ring-style')){
+    const style=document.createElement('style');
+    style.id='requests-summary-ring-style';
+    style.textContent='.request-summary{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:58px;padding:6px 9px}.request-summary-ring{--request-link-progress:0%;position:relative;display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;border-radius:50%;background:conic-gradient(#20d6d0 var(--request-link-progress),rgba(255,255,255,.10) 0);box-shadow:0 0 8px rgba(32,214,208,.12)}.request-summary-ring:before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--surface-card,#202124);border:1px solid rgba(255,255,255,.07)}.request-summary-ring span{position:relative;z-index:1;font-size:12px;font-weight:850;line-height:1;color:var(--text-primary);font-variant-numeric:tabular-nums}.request-summary-copy{display:flex;flex-direction:column;gap:2px;min-width:0}.request-summary-copy strong{font-size:10px;font-weight:800;color:var(--text-primary)}.request-summary-copy span{font-size:8px;line-height:1.5;color:var(--text-secondary)}';
+    document.head.appendChild(style);
+  }
+  summary.innerHTML='<div class="request-summary-ring" style="--request-link-progress:'+percent+'%" role="img" aria-label="'+linked+' لینک خروجی از '+total+' درخواست"><span>'+total+'</span></div><div class="request-summary-copy"><strong>کل درخواست‌ها</strong><span>حلقه فیروزه‌ای: لینک خروجی ساخته‌شده</span></div>';
+}
+async function refreshRequestsLinkedCount(){
+  const checkId=++registrationRequestsLinkCheck;
+  const studentIds=Array.from(new Set(registrationRequestsCache.map(r=>r.converted_student_id).filter(Boolean).map(String)));
+  let count=0;
+  for(let i=0;i<studentIds.length;i+=8){
+    const results=await Promise.all(studentIds.slice(i,i+8).map(async studentId=>{
+      try{
+        const {data,error}=await gym20AdminClient.schema('gym20').rpc('get_student_public_link',{p_student_id:studentId});
+        if(error)return false;
+        const code=typeof data==='string'?data:Array.isArray(data)?data[0]:data?.get_student_public_link;
+        return typeof code==='string'&&/^[0-9a-f]{12}$/i.test(code);
+      }catch(_){return false;}
+    }));
+    count+=results.filter(Boolean).length;
+  }
+  if(checkId!==registrationRequestsLinkCheck)return;
+  registrationRequestsLinkedCount=count;
+  renderRequestsSummary();
+}
 const requestStatusLabels={pending:'در انتظار بررسی',approved:'تأییدشده',rejected:'ردشده',converted:'تبدیل‌شده به هنرجو'};
 function escapeRequestHtml(value){
   return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -886,8 +921,7 @@ function renderRegistrationRequests(){
     const haystack=[r.full_name,r.phone].join(' ').toLowerCase();
     return !search||haystack.includes(search);
   });
-  const summary=document.getElementById('requestsSummary');
-  if(summary)summary.innerHTML='<span>کل درخواست‌ها: '+registrationRequestsCache.length+'</span>';
+  renderRequestsSummary();
   if(!filtered.length){
     container.innerHTML='<div class="requests-empty">درخواستی با این فیلتر پیدا نشد.</div>';
     return;
@@ -918,7 +952,9 @@ async function loadRegistrationRequests(){
       .order('created_at',{ascending:false});
     if(error)throw error;
     registrationRequestsCache=data||[];
+    registrationRequestsLinkedCount=0;
     renderRegistrationRequests();
+    refreshRequestsLinkedCount();
     setRequestsFeedback('اطلاعات درخواست‌ها با موفقیت دریافت شد.');
   }catch(err){
     container.innerHTML='<div style="padding:16px;text-align:center;color:#fb7185;">بارگذاری درخواست‌ها ناموفق بود.</div>';
