@@ -619,11 +619,13 @@
       const isGroupArchived=item=>{const stamp=Date.parse(item.created_at||'');return Number.isFinite(stamp)&&nowMs-stamp>=24*60*60*1000;};
       const todayGroupItems=groupItems.filter(item=>!isGroupArchived(item));
       const numberFa=value=>new Intl.NumberFormat('fa-IR').format(value);
-      const individualDone=mainItems.filter(item=>!!item.is_completed).length;
-      const individualPending=mainItems.length-individualDone;
+      const individualDone=items.filter(item=>!!item.is_completed).length;
+      const individualPending=items.length-individualDone;
       const individualCountHint=$('individualExerciseCount');
       if(individualCountHint){
-        individualCountHint.textContent=individualPending?numberFa(individualPending)+' تمرین باقی مانده برای انجام 💪🏻':'همه تمرین‌ها انجام شده‌اند ✓';
+        individualCountHint.textContent=individualPending
+          ?numberFa(individualPending)+' تمرین باقی مانده برای انجام 💪🏻'
+          :(items.length?'همه تمرین‌ها انجام شده‌اند ✓':'۰ تمرین ثبت‌شده');
       }
       const ownGroupItems=groupItems.filter(item=>(Array.isArray(item.members)?item.members:[]).some(member=>member.is_self));
       const groupDone=ownGroupItems.filter(item=>(item.members||[]).some(member=>member.is_self&&member.is_completed)).length;
