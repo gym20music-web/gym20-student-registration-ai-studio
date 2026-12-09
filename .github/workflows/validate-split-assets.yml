@@ -84,7 +84,8 @@ jobs:
             'assets/gym20-real-style-01c.css','assets/gym20-real-style-02.css',
             'assets/gym20-real-style-03.css','assets/gym20-real-style-04.css',
             'assets/gym20-real-style-05.css','assets/gym20-real-style-06.css',
-            'assets/gym20-real-style-07a.css','assets/gym20-real-style-07b.css'
+            'assets/gym20-real-style-07a.css'
+          // 07b is maintained as curated overrides, not a verbatim bundle segment.
           ];
           const scripts = [
             'supabase-auth.js','assets/gym20-script-01.js','assets/gym20-script-02.js',
