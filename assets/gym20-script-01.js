@@ -877,8 +877,8 @@ async function refreshRequestsLinkedCount(){
       try{
         const {data,error}=await gym20AdminClient.schema('gym20').rpc('get_student_public_link',{p_student_id:studentId});
         if(error)return false;
-        const code=typeof data==='string'?data:Array.isArray(data)?data[0]:data?.get_student_public_link;
-        return typeof code==='string'&&/^[0-9a-f]{12}$/i.test(code);
+        // The database RPC contract is RETURNS text (a 12-char lowercase hex code), or null when no link exists.
+        return typeof data==='string'&&/^[0-9a-f]{12}$/.test(data);
       }catch(_){return false;}
     }));
     count+=results.filter(Boolean).length;
