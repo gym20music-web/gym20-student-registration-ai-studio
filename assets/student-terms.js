@@ -1182,7 +1182,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
         db().from('student_terms').select('id,term_name,start_date,end_date,total_sessions,duration_minutes,default_venue,schedule_mode,status,published_version_id,created_at').eq('student_id',id).order('created_at',{ascending:false})
       ]);
       if(er.error)throw er.error;if(tr.error)throw tr.error;S.enrollments=er.data||[];S.terms=tr.data||[];const publishedVersionIds=Array.from(new Set(S.terms.map(t=>t.published_version_id).filter(Boolean)));S.allPublishedSessions=[];if(publishedVersionIds.length){const allPublished=await db().from('class_sessions').select('id,session_number,starts_at,ends_at,schedule_version_id').in('schedule_version_id',publishedVersionIds).order('starts_at');if(allPublished.error)throw allPublished.error;S.allPublishedSessions=allPublished.data||[];}const activeCounts=S.enrollments.filter(e=>e.status==='active').map(e=>Number(e.total_sessions)||0).filter(n=>n>0);if(activeCounts.length)
-      $('stSummary').innerHTML='<div id="stPublicLinkBox" class="st-public-link"><div class="st-actions"><button type="button" class="st-btn primary" id="stPublicLinkBtn" '+(S.allPublishedSessions.length?'':'disabled')+'>🔗 ساخت لینک اختصاصی</button><span id="stPublicLinkStatus" class="st-muted">'+(S.allPublishedSessions.length?'در حال بررسی لینک…':'پس از ثبت نهایی برنامه جلسات، لینک خروجی فعال می‌شود.')+'</span></div></div>';
+      $('stSummary').innerHTML='<div id="stPublicLinkBox" class="st-public-link"><div class="st-actions"><button type="button" class="st-btn primary" id="stPublicLinkBtn" '++'>🔗 ساخت لینک اختصاصی</button><span id="stPublicLinkStatus" class="st-muted">'+'در حال بررسی لینک…'+'</span></div></div>';
       loadStudentPublicLink();loadStudentPushCount(id);
       $('stTerm').innerHTML='<option value="">انتخاب ترم…</option>'+S.terms.map(t=>'<option value="'+t.id+'">'+esc(String(t.term_name||'').replace(/^ترم\s*/,''))+'</option>').join('');
       // Open the active term automatically; otherwise use the newest saved term.
@@ -1220,7 +1220,6 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     const btn=$('stPublicLinkBtn')||$('stRenewPublicLinkBtn');
     const status=$('stPublicLinkStatus');
     if(!S.studentId||!btn)return;
-    if(!S.allPublishedSessions.length){if(status)status.textContent='پس از ثبت نهایی برنامه جلسات، لینک خروجی فعال می‌شود.';btn.disabled=true;return;}
     btn.disabled=true;if(status)status.textContent='در حال ساخت لینک امن…';
     try{
       const {data,error}=await db().rpc('create_student_public_link',{p_student_id:S.studentId});
