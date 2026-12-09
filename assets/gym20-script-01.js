@@ -886,10 +886,8 @@ function renderRegistrationRequests(){
     const haystack=[r.full_name,r.phone].join(' ').toLowerCase();
     return !search||haystack.includes(search);
   });
-  const pending=registrationRequestsCache.filter(r=>r.status==='pending'&&!r.converted_student_id).length;
-  const converted=registrationRequestsCache.filter(r=>requestDisplayStatus(r)==='converted').length;
   const summary=document.getElementById('requestsSummary');
-  if(summary)summary.innerHTML='<span>کل درخواست‌ها: '+registrationRequestsCache.length+'</span><span>در انتظار بررسی: '+pending+'</span><span>تبدیل‌شده به هنرجو: '+converted+'</span><span>نمایش فعلی: '+filtered.length+'</span>';
+  if(summary)summary.innerHTML='<span>کل درخواست‌ها: '+registrationRequestsCache.length+'</span>';
   if(!filtered.length){
     container.innerHTML='<div class="requests-empty">درخواستی با این فیلتر پیدا نشد.</div>';
     return;

@@ -67,8 +67,8 @@ jobs:
             throw new Error('Online VIP pricing or its style surcharge is missing');
           }
           if (!html.includes('gym20-region-pricing-map.js?v=20261208-parand-map-depth-v9') ||
-              !html.includes('gym20-script-01.js?v=20261209-requests-cleanup-v2') ||
-              !html.includes('gym20-home.bundle.css?v=20261209-requests-cleanup-v2')) {
+              !html.includes('gym20-script-01.js?v=20261209-requests-minimal-v3') ||
+              !html.includes('gym20-home.bundle.css?v=20261209-requests-minimal-v3')) {
             throw new Error('Public asset cache keys were not refreshed');
           }
           console.log('Verified seven Parand selectable areas (0–6), city selector, admin assignments, shared Andisheh tariffs, online VIP pricing, and cache keys.');
