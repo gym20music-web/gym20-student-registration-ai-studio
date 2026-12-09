@@ -852,7 +852,6 @@ function switchAdminTab(tId){
 
 /* Owner-only registration request management */
 let registrationRequestsCache=[];
-const selectedRegistrationRequestIds=new Set();
 const requestStatusLabels={pending:'در انتظار بررسی',approved:'تأییدشده',rejected:'ردشده',converted:'تبدیل‌شده به هنرجو'};
 function escapeRequestHtml(value){
   return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -862,58 +861,55 @@ function formatRequestDate(value){
   const d=new Date(value);
   return Number.isNaN(d.getTime())?'—':d.toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'});
 }
+function formatRequestBirthDate(value){
+  if(!value)return '—';
+  const raw=String(value).trim(),match=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!match)return raw;
+  const date=new Date(Number(match[1]),Number(match[2])-1,Number(match[3]),12);
+  return Number.isNaN(date.getTime())?raw:new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
+}
+function requestClassTypeLabel(value){
+  return ({normal:'عمومی',semi:'نیمه‌خصوصی',private:'خصوصی',vip:'VIP',online:'آنلاین'})[value]||value||'—';
+}
+function requestDisplayStatus(r){
+  return r.converted_student_id||r.status==='converted'?'converted':r.status;
+}
 function setRequestsFeedback(message,isError=false){
   const el=document.getElementById('requestsFeedback');
   if(el){el.textContent=message||'';el.style.color=isError?'#fb7185':'var(--text-secondary)';}
 }
 function renderRegistrationRequests(){
   const container=document.getElementById('requestsTableContainer');
+  if(!container)return;
   const search=toEnglishDigits((document.getElementById('requestsSearch')?.value||'').trim()).toLowerCase();
   const status=document.getElementById('requestsStatusFilter')?.value||'all';
   const filtered=registrationRequestsCache.filter(r=>{
-    const matchesStatus=status==='all'||r.status===status;
+    const matchesStatus=status==='all'||requestDisplayStatus(r)===status;
     const haystack=[r.full_name,r.phone].join(' ').toLowerCase();
     return matchesStatus&&(!search||haystack.includes(search));
   });
-  const pending=registrationRequestsCache.filter(r=>r.status==='pending').length;
-  const converted=registrationRequestsCache.filter(r=>r.status==='converted'||r.converted_student_id).length;
-  document.getElementById('requestsSummary').textContent=
-    'کل درخواست‌ها: '+registrationRequestsCache.length+' | در انتظار بررسی: '+pending+' | تبدیل‌شده به هنرجو: '+converted+' | نمایش فعلی: '+filtered.length;
-  const bulkBtn=document.getElementById('bulkDeleteRequestsBtn');
-  const deletableSelected=[...selectedRegistrationRequestIds].filter(id=>{
-    const r=registrationRequestsCache.find(x=>x.id===id);return r&&!r.converted_student_id&&r.status!=='converted';
-  });
-  bulkBtn.disabled=!deletableSelected.length;
+  const pending=registrationRequestsCache.filter(r=>r.status==='pending'&&!r.converted_student_id).length;
+  const converted=registrationRequestsCache.filter(r=>requestDisplayStatus(r)==='converted').length;
+  const summary=document.getElementById('requestsSummary');
+  if(summary)summary.textContent='کل درخواست‌ها: '+registrationRequestsCache.length+' | در انتظار بررسی: '+pending+' | تبدیل‌شده به هنرجو: '+converted+' | نمایش فعلی: '+filtered.length;
   if(!filtered.length){
     container.innerHTML='<div class="requests-empty">درخواستی با این فیلتر پیدا نشد.</div>';
     return;
   }
-  const cards=filtered.map(r=>{
-    const isConverted=!!r.converted_student_id||r.status==='converted';
-    const displayStatus=isConverted?'converted':r.status;
-    const styles=(r.selected_styles||[]).join('، ');
-    const statusClass=['pending','approved','rejected','converted'].includes(displayStatus)?displayStatus:'';
-    const canReview=!isConverted&&r.status!=='rejected';
-    return `<article class="request-card">
-      <div class="request-card-top">
-        <input type="checkbox" data-request-select="${escapeRequestHtml(r.id)}" ${selectedRegistrationRequestIds.has(r.id)?'checked':''} ${isConverted?'disabled':''} aria-label="انتخاب درخواست">
-        <span class="request-status ${statusClass}">${escapeRequestHtml(requestStatusLabels[displayStatus]||displayStatus)}</span>
-        <time>${escapeRequestHtml(formatRequestDate(r.created_at))}</time>
-      </div>
-      <div class="request-card-name">${escapeRequestHtml(r.full_name)}</div>
-      <a class="request-card-phone" href="tel:${escapeRequestHtml(r.phone)}">${escapeRequestHtml(r.phone)}</a>
-      <div class="request-card-info"><span>سبک‌ها</span><b>${escapeRequestHtml(styles||'—')}</b></div>
-      <div class="request-card-meta"><span>تعداد جلسات: <b>${escapeRequestHtml(r.total_sessions)} جلسه</b></span><span>نوع کلاس: <b>${escapeRequestHtml(r.class_type||'—')}</b></span></div>
-      <div class="request-card-actions">
-        <button type="button" class="request-action-btn" data-request-action="details" data-request-id="${escapeRequestHtml(r.id)}">جزئیات</button>
-        ${canReview?'<button type="button" class="request-action-btn approve" data-request-action="approve" data-request-id="'+escapeRequestHtml(r.id)+'">تأیید</button>':''}
-        ${canReview?'<button type="button" class="request-action-btn reject" data-request-action="reject" data-request-id="'+escapeRequestHtml(r.id)+'">رد</button>':''}
-        <button type="button" class="request-action-btn primary" data-request-action="convert" data-request-id="${escapeRequestHtml(r.id)}" ${isConverted?'disabled':''}>تبدیل به هنرجو</button>
-        <button type="button" class="request-action-btn danger" data-request-action="delete" data-request-id="${escapeRequestHtml(r.id)}" ${isConverted?'disabled':''}>حذف</button>
-      </div>
-    </article>`;
+  const rows=filtered.map(r=>{
+    const isConverted=requestDisplayStatus(r)==='converted',id=escapeRequestHtml(r.id);
+    return '<article class="request-row">'+
+      '<div class="request-row-field request-row-name"><span>نام و نام خانوادگی</span><strong>'+escapeRequestHtml(r.full_name||'—')+'</strong></div>'+
+      '<div class="request-row-field request-row-phone"><span>شماره تماس</span><a href="tel:'+escapeRequestHtml(r.phone)+'" dir="ltr">'+escapeRequestHtml(r.phone||'—')+'</a></div>'+
+      '<div class="request-row-field request-row-birth"><span>تاریخ تولد</span><strong>'+escapeRequestHtml(formatRequestBirthDate(r.birth_date))+'</strong></div>'+
+      '<div class="request-row-actions">'+
+        '<button type="button" class="request-action-btn" data-request-action="details" data-request-id="'+id+'" aria-expanded="false">جزئیات</button>'+
+        '<button type="button" class="request-action-btn danger" data-request-action="delete" data-request-id="'+id+'" '+(isConverted?'disabled title="درخواست تبدیل‌شده برای حفظ سابقه حذف نمی‌شود."':'')+'>حذف</button>'+
+      '</div>'+
+      '<div class="request-row-details" id="request-details-'+id+'" hidden></div>'+
+    '</article>';
   }).join('');
-  container.innerHTML='<div class="requests-select-all"><label><input type="checkbox" id="selectAllVisibleRequests"> انتخاب همه درخواست‌های قابل حذف</label></div><div class="requests-cards-grid">'+cards+'</div>';
+  container.innerHTML='<div class="requests-rows">'+rows+'</div>';
 }
 async function loadRegistrationRequests(){
   if(!gym20OwnerAuthorized||!gym20AdminClient){setRequestsFeedback('دسترسی مدیر تأیید نشده است.',true);return;}
@@ -926,7 +922,6 @@ async function loadRegistrationRequests(){
       .order('created_at',{ascending:false});
     if(error)throw error;
     registrationRequestsCache=data||[];
-    selectedRegistrationRequestIds.clear();
     renderRegistrationRequests();
     setRequestsFeedback('اطلاعات درخواست‌ها با موفقیت دریافت شد.');
   }catch(err){
@@ -936,99 +931,48 @@ async function loadRegistrationRequests(){
 }
 function showRegistrationRequestDetails(id){
   const r=registrationRequestsCache.find(x=>x.id===id);if(!r)return;
-  const panel=document.getElementById('requestDetailsPanel');
-  const styles=(r.selected_styles||[]).join('، ')||'—';
-  panel.innerHTML=`<div class="request-detail-head"><span>جزئیات درخواست · ${escapeRequestHtml(r.full_name)}</span><button type="button" class="request-action-btn" id="closeRequestDetailsBtn">بستن</button></div>
-    <div class="request-detail-grid">
-      <div><b>شماره تماس:</b> ${escapeRequestHtml(r.phone)}</div>
-      <div><b>تاریخ درخواست:</b> ${escapeRequestHtml(formatRequestDate(r.created_at))}</div>
-      <div><b>تاریخ تولد:</b> ${escapeRequestHtml(r.birth_date||'ثبت نشده')}</div>
-      <div><b>رده سنی:</b> ${r.age_group==='kids'?'کودک':'بزرگسال'}</div>
-      <div><b>نوع کلاس:</b> ${escapeRequestHtml(r.class_type)}</div>
-      <div><b>تعداد جلسات:</b> ${escapeRequestHtml(r.total_sessions)}</div>
-      <div><b>نوع بسته:</b> ${escapeRequestHtml(r.package_type)}</div>
-      <div><b>تأیید پرداخت:</b> ${r.payment_confirmed?'بله':'خیر'}</div>
-      <div><b>سبک‌ها:</b> ${escapeRequestHtml(styles)}</div>
-      <div><b>وضعیت:</b> ${escapeRequestHtml(requestStatusLabels[r.status]||r.status)}</div>
-      <div style="grid-column:1/-1"><b>توضیحات:</b><br>${escapeRequestHtml(r.notes||'بدون توضیح').replace(/\n/g,'<br>')}</div>
-      ${r.converted_student_id?`<div style="grid-column:1/-1"><b>شناسه هنرجوی ایجادشده:</b> ${escapeRequestHtml(r.converted_student_id)}</div>`:''}
-    </div>`;
-  panel.hidden=false;
-  document.getElementById('closeRequestDetailsBtn').onclick=()=>{panel.hidden=true;};
+  const panel=document.getElementById('request-details-'+id);if(!panel)return;
+  const wasOpen=!panel.hidden;
+  document.querySelectorAll('.request-row-details').forEach(el=>{el.hidden=true;});
+  document.querySelectorAll('[data-request-action="details"]').forEach(el=>el.setAttribute('aria-expanded','false'));
+  if(wasOpen)return;
+  const styles=(r.selected_styles||[]).join('، ')||'—',displayStatus=requestDisplayStatus(r);
+  let details='<div class="request-detail-head"><strong>جزئیات درخواست</strong><span class="request-status '+escapeRequestHtml(displayStatus)+'">'+escapeRequestHtml(requestStatusLabels[displayStatus]||displayStatus||'—')+'</span></div>'+
+    '<div class="request-detail-grid">'+
+      '<div><b>تاریخ ثبت درخواست:</b> '+escapeRequestHtml(formatRequestDate(r.created_at))+'</div>'+
+      '<div><b>تاریخ تولد:</b> '+escapeRequestHtml(formatRequestBirthDate(r.birth_date))+'</div>'+
+      '<div><b>رده سنی:</b> '+(r.age_group==='kids'?'کودک':'بزرگسال')+'</div>'+
+      '<div><b>نوع کلاس:</b> '+escapeRequestHtml(requestClassTypeLabel(r.class_type))+'</div>'+
+      '<div><b>تعداد جلسات:</b> '+escapeRequestHtml(r.total_sessions||'—')+' جلسه</div>'+
+      '<div><b>نوع بسته:</b> '+escapeRequestHtml(r.package_type||'—')+'</div>'+
+      '<div><b>تأیید پرداخت:</b> '+(r.payment_confirmed?'بله':'خیر')+'</div>'+
+      '<div><b>سبک‌های انتخابی:</b> '+escapeRequestHtml(styles)+'</div>';
+  if(displayStatus==='converted'&&r.converted_at)details+='<div><b>تاریخ تبدیل:</b> '+escapeRequestHtml(formatRequestDate(r.converted_at))+'</div>';
+  details+='<div class="request-detail-notes"><b>توضیحات و محدوده انتخابی:</b><p>'+escapeRequestHtml(r.notes||'بدون توضیح').replace(/\n/g,'<br>')+'</p></div></div>';
+  panel.innerHTML=details;panel.hidden=false;
+  const trigger=Array.from(document.querySelectorAll('[data-request-action="details"]')).find(el=>el.getAttribute('data-request-id')===String(id));
+  if(trigger)trigger.setAttribute('aria-expanded','true');
 }
 async function deleteRegistrationRequest(id){
-  const r=registrationRequestsCache.find(x=>x.id===id);if(!r||r.converted_student_id)return;
+  const r=registrationRequestsCache.find(x=>x.id===id);
+  if(!r||r.converted_student_id||r.status==='converted')return;
   if(!confirm('این درخواست ثبت‌نام حذف شود؟ این کار قابل بازگشت نیست.'))return;
   try{
     const {error}=await gym20AdminClient.schema('gym20').from('public_registration_requests')
       .delete().eq('id',id).is('converted_student_id',null);
     if(error)throw error;
-    selectedRegistrationRequestIds.delete(id);
     await loadRegistrationRequests();
     setRequestsFeedback('درخواست حذف شد.');
   }catch(err){setRequestsFeedback(err.message||'حذف درخواست ناموفق بود.',true);}
 }
-async function bulkDeleteRegistrationRequests(){
-  const ids=[...selectedRegistrationRequestIds].filter(id=>{
-    const r=registrationRequestsCache.find(x=>x.id===id);return r&&!r.converted_student_id;
-  });
-  if(!ids.length)return;
-  if(!confirm('تعداد '+ids.length+' درخواست انتخاب‌شده حذف شوند؟ این کار قابل بازگشت نیست.'))return;
-  try{
-    const {error}=await gym20AdminClient.schema('gym20').from('public_registration_requests')
-      .delete().in('id',ids).is('converted_student_id',null);
-    if(error)throw error;
-    selectedRegistrationRequestIds.clear();
-    await loadRegistrationRequests();
-    setRequestsFeedback(ids.length+' درخواست حذف شد.');
-  }catch(err){setRequestsFeedback(err.message||'حذف گروهی ناموفق بود.',true);}
-}
-async function updateRegistrationRequestStatus(id,status){
-  try{
-    const {error}=await gym20AdminClient.schema('gym20').rpc('update_registration_request_status',{p_request_id:id,p_status:status});
-    if(error)throw error;
-    await loadRegistrationRequests();
-    setRequestsFeedback('وضعیت درخواست بروزرسانی شد.');
-  }catch(err){setRequestsFeedback(err.message||'تغییر وضعیت ناموفق بود.',true);await loadRegistrationRequests();}
-}
-async function convertRegistrationRequest(id){
-  const r=registrationRequestsCache.find(x=>x.id===id);if(!r||r.converted_student_id)return;
-  if(!confirm('درخواست «'+r.full_name+'» به هنرجوی فعال تبدیل شود؟ برای هر سبک انتخابی یک ثبت‌نام فعال ایجاد می‌شود.'))return;
-  try{
-    const {data,error}=await gym20AdminClient.schema('gym20').rpc('convert_registration_request',{p_request_id:id});
-    if(error)throw error;
-    const result=Array.isArray(data)?data[0]:data;
-    await loadRegistrationRequests();
-    setRequestsFeedback('درخواست با موفقیت تبدیل شد؛ '+(result?.enrollment_count??'')+' ثبت‌نام برای هنرجو ایجاد شد.');
-  }catch(err){setRequestsFeedback(err.message||'تبدیل درخواست ناموفق بود.',true);}
-}
 document.getElementById('requestsSearch').addEventListener('input',renderRegistrationRequests);
 document.getElementById('requestsStatusFilter').addEventListener('change',renderRegistrationRequests);
 document.getElementById('refreshRequestsBtn').addEventListener('click',loadRegistrationRequests);
-document.getElementById('bulkDeleteRequestsBtn').addEventListener('click',bulkDeleteRegistrationRequests);
 document.getElementById('requestsTableContainer').addEventListener('click',e=>{
   const btn=e.target.closest('button[data-request-action]');if(!btn)return;
   const id=btn.getAttribute('data-request-id'),action=btn.getAttribute('data-request-action');
   if(action==='details')showRegistrationRequestDetails(id);
   if(action==='delete')deleteRegistrationRequest(id);
-  if(action==='convert')convertRegistrationRequest(id);
-  if(action==='approve')updateRegistrationRequestStatus(id,'approved');
-  if(action==='reject')updateRegistrationRequestStatus(id,'rejected');
-});
-document.getElementById('requestsTableContainer').addEventListener('change',e=>{
-  const target=e.target;
-  if(target.matches('[data-request-select]')){
-    const id=target.getAttribute('data-request-select');
-    if(target.checked)selectedRegistrationRequestIds.add(id);else selectedRegistrationRequestIds.delete(id);
-    renderRegistrationRequests();
-  }else if(target.id==='selectAllVisibleRequests'){
-    const search=toEnglishDigits((document.getElementById('requestsSearch').value||'').trim()).toLowerCase();
-    const status=document.getElementById('requestsStatusFilter').value;
-    const visible=registrationRequestsCache.filter(r=>(status==='all'||r.status===status)&&(!search||[r.full_name,r.phone].join(' ').toLowerCase().includes(search))&&!r.converted_student_id);
-    if(target.checked)visible.forEach(r=>selectedRegistrationRequestIds.add(r.id));
-    else visible.forEach(r=>selectedRegistrationRequestIds.delete(r.id));
-    renderRegistrationRequests();
-  }
 });
 
 function normalizeRuleText(value){return String(value==null?'':value).replace(/\r\n?/g,'\n').replace(/\\+r\\+n/g,'\n').replace(/\\+n/g,'\n').replace(/\\+r/g,'\n');}
