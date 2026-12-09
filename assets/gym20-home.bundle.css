@@ -2941,3 +2941,19 @@ html:not([data-theme="light"]) #adminModal .admin-workspace .sub-tab-btn.active{
 #gym20AreaPickerHost .gym20-area-picker.is-parand .gym20-map-node.parand-phase-2.active,
 #gym20AreaPickerHost .gym20-area-picker.is-parand .gym20-map-node.parand-phase-3.active,
 #gym20AreaPickerHost .gym20-area-picker.is-parand .gym20-map-node.parand-phase-4.active{transform:translate(0,-10px)}
+
+/* Requests tab cleanup: stacked summary and search-only toolbar */
+#adminModal .admin-workspace .request-summary{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;
+ line-height:1.9!important;padding:7px 10px!important;
+}
+#adminModal .admin-workspace .requests-toolbar,
+.admin-content .admin-workspace .requests-toolbar{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:6px!important;
+}
+#adminModal .admin-workspace .requests-toolbar>*,
+.admin-content .admin-workspace .requests-toolbar>*{grid-column:1!important;min-width:0!important}
+@media(max-width:720px){
+ #adminModal .admin-workspace .requests-toolbar,
+ .admin-content .admin-workspace .requests-toolbar{grid-template-columns:minmax(0,1fr)!important}
+}
