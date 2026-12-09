@@ -327,7 +327,9 @@
         return '<details class="gym20-ex-archive-day" data-exercise-day="' + esc(day) + '"' + opened + '><summary>تمرینات من ـ ' + esc(tehranDayLabel(items[0].created_at)) + pendingLabel + '</summary><div class="gym20-ex-archive-list">' + items.map(renderExercise).join('') + '</div></details>';
       }).join('');
       list.innerHTML = rows.length
-        ? '<div class="gym20-ex-count"><strong>' + esc(countLabel) + '</strong><small>مجموع این ترم: ' + rows.length.toLocaleString('fa-IR') + ' تمرین</small></div>' +
+        ? '<div class="gym20-ex-count" style="display:flex;flex-direction:column;align-items:center;gap:5px"><small>مجموع این ترم: ' + rows.length.toLocaleString('fa-IR') + ' تمرین</small>' +
+          (!pendingCount ? '<strong style="display:block;margin-top:2px;color:#22c55e;font-size:10px">همه تمرین‌ها انجام شده‌اند ✓</strong>' : '') +
+          '</div>' +
           (currentRows.length ? currentRows.map((item,index)=>renderExercise(item,index,currentRows.length,true)).join('') : '<p class="hint">برای امروز تمرین در انتظاری ندارید.</p>') +
           (groups.size ? '<div class="gym20-ex-archive-days">' + archiveMarkup + '</div>' : '')
         : '<p class="hint">برای این هنرجو هنوز تمرینی ثبت نشده است.</p>';
