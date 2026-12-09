@@ -948,14 +948,13 @@ async function loadRegistrationRequests(){
   setRequestsFeedback('');
   try{
     const {data,error}=await gym20AdminClient.schema('gym20').from('public_registration_requests')
-      .select('id,full_name,phone,birth_date,notes,course_id,class_type,total_sessions,package_type,status,created_at,selected_styles,age_group,payment_confirmed,student_id,converted_student_id,converted_at,converted_by')
+      .select('id,full_name,phone,birth_date,notes,course_id,class_type,total_sessions,status,created_at,selected_styles,age_group,payment_confirmed,student_id,converted_student_id,converted_at,converted_by')
       .order('created_at',{ascending:false});
     if(error)throw error;
     registrationRequestsCache=data||[];
     registrationRequestsLinkedCount=0;
     renderRegistrationRequests();
     refreshRequestsLinkedCount();
-    setRequestsFeedback('اطلاعات درخواست‌ها با موفقیت دریافت شد.');
   }catch(err){
     container.innerHTML='<div style="padding:16px;text-align:center;color:#fb7185;">بارگذاری درخواست‌ها ناموفق بود.</div>';
     setRequestsFeedback(err.message||'خطا در دریافت درخواست‌ها.',true);
@@ -976,7 +975,6 @@ function showRegistrationRequestDetails(id){
       '<div><b>رده سنی:</b> '+(r.age_group==='kids'?'کودک':'بزرگسال')+'</div>'+
       '<div><b>نوع کلاس:</b> '+escapeRequestHtml(requestClassTypeLabel(r.class_type))+'</div>'+
       '<div><b>تعداد جلسات:</b> '+escapeRequestHtml(r.total_sessions||'—')+' جلسه</div>'+
-      '<div><b>نوع بسته:</b> '+escapeRequestHtml(r.package_type||'—')+'</div>'+
       '<div><b>تأیید پرداخت:</b> '+(r.payment_confirmed?'بله':'خیر')+'</div>'+
       '<div><b>سبک‌های انتخابی:</b> '+escapeRequestHtml(styles)+'</div>';
   if(displayStatus==='converted'&&r.converted_at)details+='<div><b>تاریخ تبدیل:</b> '+escapeRequestHtml(formatRequestDate(r.converted_at))+'</div>';
