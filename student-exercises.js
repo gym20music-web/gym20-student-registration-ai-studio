@@ -323,7 +323,7 @@
         return '<details class="gym20-ex-archive-day" data-exercise-day="' + esc(day) + '"' + opened + '><summary>تمرینات من ـ ' + esc(tehranDayLabel(items[0].created_at)) + pendingLabel + '</summary><div class="gym20-ex-archive-list">' + items.map(renderExercise).join('') + '</div></details>';
       }).join('');
       list.innerHTML = rows.length
-        ? '<div class="gym20-ex-count" dir="ltr" style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:14px;margin:5px 0 12px;padding:2px 0">' +
+        ? '<div class="gym20-ex-term-progress" dir="ltr" style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:14px;margin:5px 0 12px;padding:2px 0">' +
           '<div dir="rtl" style="min-width:118px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;text-align:right">' +
           '<small style="font-size:10px;font-weight:900;color:#174c3d">مجموع این ترم</small>' +
           '<strong style="display:block;color:#174c3d;font-size:12px;font-weight:900;line-height:1.5">' + rows.length.toLocaleString('fa-IR') + ' · کل تمرین</strong>' +
