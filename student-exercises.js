@@ -290,6 +290,7 @@
       currentRows.sort((a,b)=>Number(a.sort_order)-Number(b.sort_order)||Date.parse(a.created_at||0)-Date.parse(b.created_at||0));
       const archivedRows = rows.filter(isArchived);
       const pendingCount = rows.filter(item => !item.is_completed).length;
+      const completedCount = rows.length - pendingCount;
       const renderExercise = (x,index,total,allowMove=false) => {
         const completed = !!x.is_completed, stamp = completed ? formatCompletedAt(x.completed_at) : null;
         const overdue = !completed && !!x.created_at && tehranDateKey(x.created_at) < today;
@@ -322,8 +323,12 @@
         return '<details class="gym20-ex-archive-day" data-exercise-day="' + esc(day) + '"' + opened + '><summary>تمرینات من ـ ' + esc(tehranDayLabel(items[0].created_at)) + pendingLabel + '</summary><div class="gym20-ex-archive-list">' + items.map(renderExercise).join('') + '</div></details>';
       }).join('');
       list.innerHTML = rows.length
-        ? '<div class="gym20-ex-count" style="display:flex;flex-direction:column;align-items:center;gap:5px"><small>مجموع این ترم: ' + rows.length.toLocaleString('fa-IR') + ' تمرین</small>' +
-          (!pendingCount ? '<strong style="display:block;margin-top:2px;color:#22c55e;font-size:10px">همه تمرین‌ها انجام شده‌اند ✓</strong>' : '') +
+        ? '<div class="gym20-ex-count" style="display:flex;flex-direction:column;align-items:center;gap:5px;margin:2px 0 9px">' +
+          '<small style="font-size:9px;font-weight:800;color:#cbd5e1">مجموع این ترم</small>' +
+          '<div style="width:42px;height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;background:#123d32;border:1px solid #236b55;color:#e5fff3;box-shadow:inset 0 1px 3px rgba(0,0,0,.28)">' +
+          '<strong style="font-size:15px;line-height:1.1;font-weight:900">' + rows.length.toLocaleString('fa-IR') + '</strong><span style="font-size:7px;line-height:1.2;font-weight:800">کل تمرین</span></div>' +
+          '<strong style="display:block;color:#9cff35;font-size:10px;font-weight:850">✓ انجام‌شده: ' + completedCount.toLocaleString('fa-IR') + '</strong>' +
+          '<strong style="display:block;color:#ff626f;font-size:10px;font-weight:850">● تمرین مانده: ' + pendingCount.toLocaleString('fa-IR') + '</strong>' +
           '</div>' +
           (currentRows.length ? currentRows.map((item,index)=>renderExercise(item,index,currentRows.length,true)).join('') : '<p class="hint">برای امروز تمرین در انتظاری ندارید.</p>') +
           (groups.size ? '<div class="gym20-ex-archive-days">' + archiveMarkup + '</div>' : '')
