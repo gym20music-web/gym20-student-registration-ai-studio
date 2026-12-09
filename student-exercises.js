@@ -323,15 +323,14 @@
         return '<details class="gym20-ex-archive-day" data-exercise-day="' + esc(day) + '"' + opened + '><summary>تمرینات من ـ ' + esc(tehranDayLabel(items[0].created_at)) + pendingLabel + '</summary><div class="gym20-ex-archive-list">' + items.map(renderExercise).join('') + '</div></details>';
       }).join('');
       list.innerHTML = rows.length
-        ? '<div class="gym20-ex-count" dir="ltr" style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:14px;margin:5px 0 12px;padding:2px 0">' +
+        ? '<div class="gym20-ex-term-progress" dir="ltr" style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:14px;margin:5px 0 12px;padding:2px 0">' +
           '<div dir="rtl" style="min-width:118px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;text-align:right">' +
-          '<small style="font-size:10px;font-weight:900;color:#174c3d">مجموع این ترم</small>' +
           '<strong style="display:block;color:#174c3d;font-size:12px;font-weight:900;line-height:1.5">' + rows.length.toLocaleString('fa-IR') + ' · کل تمرین</strong>' +
           '<strong style="display:block;color:#9cff35;font-size:11px;font-weight:900;line-height:1.5">✓ انجام‌شده: ' + completedCount.toLocaleString('fa-IR') + '</strong>' +
           '<strong style="display:block;color:#ff454f;font-size:11px;font-weight:900;line-height:1.5">● تمرین مانده: ' + pendingCount.toLocaleString('fa-IR') + '</strong>' +
           '</div>' +
-          '<div aria-hidden="true" style="flex:0 0 76px;width:76px;height:76px;box-sizing:border-box;border-radius:50%;background:conic-gradient(from -90deg,#00d9df 0deg 270deg,#050708 270deg 360deg);box-shadow:0 0 9px rgba(0,217,223,.35),inset 0 0 2px rgba(0,217,223,.25);display:grid;place-items:center">' +
-          '<div style="width:60px;height:60px;border-radius:50%;background:#202020;box-shadow:inset 0 1px 4px rgba(0,0,0,.55)"></div>' +
+          '<div aria-hidden="true" style="flex:0 0 76px;width:76px;height:76px;box-sizing:border-box;border:5px solid #00d9df;border-radius:50%;background:transparent;box-shadow:0 0 7px rgba(0,217,223,.22);display:grid;place-items:center">' +
+          '<div style="width:60px;height:60px;border-radius:50%;background:transparent"></div>' +
           '</div>' +
           '</div>' +
           (currentRows.length ? currentRows.map((item,index)=>renderExercise(item,index,currentRows.length,true)).join('') : '<p class="hint">برای امروز تمرین در انتظاری ندارید.</p>') +
