@@ -4,6 +4,7 @@
 
 create table if not exists gym20.public_registration_requests (
   id uuid primary key default gen_random_uuid(),
+  student_id uuid references gym20.students(id) on delete set null,
   full_name text not null check (char_length(btrim(full_name)) between 2 and 120),
   phone text not null check (char_length(regexp_replace(phone, '[^0-9+]', '', 'g')) between 8 and 16),
   birth_date date,
@@ -21,7 +22,12 @@ create table if not exists gym20.public_registration_requests (
 
 -- Safely migrate an existing table created by the previous registration version.
 alter table gym20.public_registration_requests
-  alter column course_id drop not null;
+  alter column course_id drop not null,
+  add column if not exists student_id uuid references gym20.students(id) on delete set null;
+
+create unique index if not exists public_registration_requests_student_uidx
+  on gym20.public_registration_requests(student_id)
+  where student_id is not null;
 
 alter table gym20.public_registration_requests
   add column if not exists selected_styles text[] not null default '{}',
@@ -66,7 +72,9 @@ set search_path = ''
 as $$
 declare
   v_id uuid;
+  v_student_id uuid;
   v_styles text[];
+  v_phone text;
 begin
   if p_full_name is null or char_length(btrim(p_full_name)) < 2
      or char_length(btrim(p_full_name)) > 120 then
@@ -123,12 +131,25 @@ begin
     into v_styles
   from unnest(p_selected_styles) with ordinality as t(style_name, ord);
 
+  v_phone := regexp_replace(btrim(p_phone), '[[:space:]]+', '', 'g');
+
+  -- Register the person in the student drawer only. Scheduling remains manual.
+  insert into gym20.students(full_name, phone, birth_date, notes, is_active)
+  values (
+    btrim(p_full_name),
+    v_phone,
+    p_birth_date,
+    nullif(btrim(coalesce(p_notes, '')), ''),
+    true
+  )
+  returning id into v_student_id;
+
   insert into gym20.public_registration_requests
     (full_name, phone, birth_date, notes, course_id, selected_styles, age_group,
-     class_type, total_sessions, package_type, payment_confirmed)
+     class_type, total_sessions, package_type, payment_confirmed, student_id)
   values
     (btrim(p_full_name),
-     regexp_replace(btrim(p_phone), '[[:space:]]+', '', 'g'),
+     v_phone,
      p_birth_date,
      nullif(btrim(coalesce(p_notes, '')), ''),
      null,
@@ -137,7 +158,8 @@ begin
      p_class_type,
      p_total_sessions,
      'sessions',
-     true)
+     true,
+     v_student_id)
   returning id into v_id;
 
   return v_id;
