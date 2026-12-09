@@ -4,6 +4,7 @@
 
 create table if not exists gym20.public_registration_requests (
   id uuid primary key default gen_random_uuid(),
+  student_id uuid references gym20.students(id) on delete set null,
   full_name text not null check (char_length(btrim(full_name)) between 2 and 120),
   phone text not null check (char_length(regexp_replace(phone, '[^0-9+]', '', 'g')) between 8 and 16),
   birth_date date,
@@ -21,7 +22,12 @@ create table if not exists gym20.public_registration_requests (
 
 -- Safely migrate an existing table created by the previous registration version.
 alter table gym20.public_registration_requests
-  alter column course_id drop not null;
+  alter column course_id drop not null,
+  add column if not exists student_id uuid references gym20.students(id) on delete set null;
+
+create unique index if not exists public_registration_requests_student_uidx
+  on gym20.public_registration_requests(student_id)
+  where student_id is not null;
 
 alter table gym20.public_registration_requests
   add column if not exists selected_styles text[] not null default '{}',
@@ -66,7 +72,12 @@ set search_path = ''
 as $$
 declare
   v_id uuid;
+  v_student_id uuid;
   v_styles text[];
+  v_phone text;
+  v_style text;
+  v_course_name text;
+  v_course_id uuid;
 begin
   if p_full_name is null or char_length(btrim(p_full_name)) < 2
      or char_length(btrim(p_full_name)) > 120 then
@@ -123,21 +134,58 @@ begin
     into v_styles
   from unnest(p_selected_styles) with ordinality as t(style_name, ord);
 
+  v_phone := regexp_replace(btrim(p_phone), '[[:space:]]+', '', 'g');
+
+  insert into gym20.students(full_name, phone, birth_date, notes, is_active)
+  values (btrim(p_full_name), v_phone, p_birth_date,
+          nullif(btrim(coalesce(p_notes, '')), ''), true)
+  returning id into v_student_id;
+
+  -- Save the selected styles as active enrollments; leave all term/session scheduling manual.
+  for v_style in
+    select distinct btrim(s.style_name)
+      from unnest(v_styles) as s(style_name)
+     order by 1
+  loop
+    v_course_name := case
+      when v_style ilike '%بریک%دنس%' or v_style ilike '%break%dance%' then 'بریک‌دنس'
+      when v_style ilike '%بوکس%' or v_style ilike '%boxing%' then 'بوکس'
+      when v_style ilike '%پارکور%' or v_style ilike '%parkour%' then 'پارکور'
+      when v_style ilike '%کلیستنیکس%' or v_style ilike '%کالیستنیکس%' or v_style ilike '%calisthenics%' then 'کلیستنیکس'
+      when v_style ilike '%کیوکوشین%' or v_style ilike '%kyokushin%' then 'کاراته کیوکوشین'
+      when v_style ilike '%نینجوتسو%' or v_style ilike '%ninjutsu%' then 'نینجوتسو'
+      when v_style ilike '%یوگا%' or v_style ilike '%yoga%' then 'یوگا'
+      when v_style ilike '%دنس%' or v_style ilike '%dance%' or v_style ilike '%shuffle%' then 'دنس'
+      else null
+    end;
+
+    select c.id into v_course_id
+      from gym20.courses c
+     where c.is_active = true
+       and (c.name = v_course_name or c.name = btrim(v_style))
+     limit 1;
+
+    if v_course_id is null then
+      raise exception 'سبک «%» با دوره فعالی در GYM20 تطبیق داده نشد؛ ثبت درخواست انجام نشد.', v_style;
+    end if;
+
+    insert into gym20.enrollments(
+      student_id, course_id, package_type, total_sessions, start_date,
+      status, class_type, age_group
+    )
+    values (
+      v_student_id, v_course_id, 'sessions', p_total_sessions, current_date,
+      'active', p_class_type, p_age_group
+    );
+  end loop;
+
   insert into gym20.public_registration_requests
     (full_name, phone, birth_date, notes, course_id, selected_styles, age_group,
-     class_type, total_sessions, package_type, payment_confirmed)
+     class_type, total_sessions, package_type, payment_confirmed, student_id)
   values
-    (btrim(p_full_name),
-     regexp_replace(btrim(p_phone), '[[:space:]]+', '', 'g'),
-     p_birth_date,
-     nullif(btrim(coalesce(p_notes, '')), ''),
-     null,
-     v_styles,
-     p_age_group,
-     p_class_type,
-     p_total_sessions,
-     'sessions',
-     true)
+    (btrim(p_full_name), v_phone, p_birth_date,
+     nullif(btrim(coalesce(p_notes, '')), ''), null, v_styles, p_age_group,
+     p_class_type, p_total_sessions, 'sessions', true, v_student_id)
   returning id into v_id;
 
   return v_id;

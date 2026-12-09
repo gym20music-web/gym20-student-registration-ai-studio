@@ -870,7 +870,7 @@ function renderRequestsSummary(){
 }
 async function refreshRequestsLinkedCount(){
   const checkId=++registrationRequestsLinkCheck;
-  const studentIds=Array.from(new Set(registrationRequestsCache.map(r=>r.converted_student_id).filter(Boolean).map(String)));
+  const studentIds=Array.from(new Set(registrationRequestsCache.map(r=>r.student_id||r.converted_student_id).filter(Boolean).map(String)));
   let count=0;
   for(let i=0;i<studentIds.length;i+=8){
     const results=await Promise.all(studentIds.slice(i,i+8).map(async studentId=>{
@@ -934,7 +934,7 @@ function renderRegistrationRequests(){
       '<div class="request-row-field request-row-birth"><span>تاریخ تولد</span><strong>'+escapeRequestHtml(formatRequestBirthDate(r.birth_date))+'</strong></div>'+
       '<div class="request-row-actions">'+
         '<button type="button" class="request-action-btn" data-request-action="details" data-request-id="'+id+'" aria-expanded="false">جزئیات</button>'+
-        '<button type="button" class="request-action-btn danger" data-request-action="delete" data-request-id="'+id+'" '+(isConverted?'disabled title="درخواست تبدیل‌شده برای حفظ سابقه حذف نمی‌شود."':'')+'>حذف</button>'+
+        '<button type="button" class="request-action-btn danger" data-request-action="delete" data-request-id="'+id+'" '+(isConverted||r.student_id?'disabled title="این درخواست به پرونده هنرجو متصل است و برای حفظ سابقه حذف نمی‌شود."':'')+'>حذف</button>'+
       '</div>'+
       '<div class="request-row-details" id="request-details-'+id+'" hidden></div>'+
     '</article>';
@@ -948,14 +948,13 @@ async function loadRegistrationRequests(){
   setRequestsFeedback('');
   try{
     const {data,error}=await gym20AdminClient.schema('gym20').from('public_registration_requests')
-      .select('id,full_name,phone,birth_date,notes,course_id,class_type,total_sessions,package_type,status,created_at,selected_styles,age_group,payment_confirmed,converted_student_id,converted_at,converted_by')
+      .select('id,full_name,phone,birth_date,notes,course_id,class_type,total_sessions,status,created_at,selected_styles,age_group,payment_confirmed,student_id,converted_student_id,converted_at,converted_by')
       .order('created_at',{ascending:false});
     if(error)throw error;
     registrationRequestsCache=data||[];
     registrationRequestsLinkedCount=0;
     renderRegistrationRequests();
     refreshRequestsLinkedCount();
-    setRequestsFeedback('اطلاعات درخواست‌ها با موفقیت دریافت شد.');
   }catch(err){
     container.innerHTML='<div style="padding:16px;text-align:center;color:#fb7185;">بارگذاری درخواست‌ها ناموفق بود.</div>';
     setRequestsFeedback(err.message||'خطا در دریافت درخواست‌ها.',true);
@@ -976,7 +975,6 @@ function showRegistrationRequestDetails(id){
       '<div><b>رده سنی:</b> '+(r.age_group==='kids'?'کودک':'بزرگسال')+'</div>'+
       '<div><b>نوع کلاس:</b> '+escapeRequestHtml(requestClassTypeLabel(r.class_type))+'</div>'+
       '<div><b>تعداد جلسات:</b> '+escapeRequestHtml(r.total_sessions||'—')+' جلسه</div>'+
-      '<div><b>نوع بسته:</b> '+escapeRequestHtml(r.package_type||'—')+'</div>'+
       '<div><b>تأیید پرداخت:</b> '+(r.payment_confirmed?'بله':'خیر')+'</div>'+
       '<div><b>سبک‌های انتخابی:</b> '+escapeRequestHtml(styles)+'</div>';
   if(displayStatus==='converted'&&r.converted_at)details+='<div><b>تاریخ تبدیل:</b> '+escapeRequestHtml(formatRequestDate(r.converted_at))+'</div>';
@@ -987,7 +985,7 @@ function showRegistrationRequestDetails(id){
 }
 async function deleteRegistrationRequest(id){
   const r=registrationRequestsCache.find(x=>x.id===id);
-  if(!r||r.converted_student_id||r.status==='converted')return;
+  if(!r||r.student_id||r.converted_student_id||r.status==='converted')return;
   if(!confirm('این درخواست ثبت‌نام حذف شود؟ این کار قابل بازگشت نیست.'))return;
   try{
     const {error}=await gym20AdminClient.schema('gym20').from('public_registration_requests')
@@ -1159,7 +1157,7 @@ function loadGym20AdminModules(){
     // Keep the student/term tab independent. Exercise tools are mounted lazily
     // after the student workspace is visible, so they cannot delay this tab.
     const requiredModules=[
-      '/student-terms.js?v=20261208-modern-term-icons-v2'
+      '/student-terms.js?v=20261209-student-intake-link-gate-v1'
     ];
     const optionalModules=[
       '/student-push-admin.js?v=20261125-push-independent-v1'
