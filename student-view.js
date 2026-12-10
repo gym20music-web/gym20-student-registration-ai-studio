@@ -573,30 +573,6 @@
     progress.dataset.total=String(total);
     updateIndividualExerciseProgress(progress,total,done);
   }
-  function applyTrainingGoalProgress(report){
-    const progress=$('individualExerciseProgress');if(!progress||!report?.configured)return;
-    const percent=Math.max(0,Math.min(100,Number(report.overall_percent)||0));
-    const fa=value=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:1}).format(value);
-    const head=progress.querySelector('.g20-individual-progress-head span');
-    const percentNode=progress.querySelector('[data-progress-percent]');
-    const fill=progress.querySelector('[data-progress-fill]');
-    const track=progress.querySelector('.g20-individual-progress-track');
-    const count=progress.querySelector('[data-progress-count]');
-    const remaining=progress.querySelector('[data-progress-remaining]');
-    if(head)head.textContent='مسیر پیشرفت';
-    if(percentNode)percentNode.textContent=fa(percent)+'٪';
-    if(fill)fill.style.width=percent+'%';
-    if(track){track.setAttribute('aria-valuenow',String(percent));track.setAttribute('aria-label','پیشرفت تمرین‌های انفرادی');}
-    if(count)count.textContent=fa(Number(progress.dataset.total)||0)+' تمرین';
-    if(remaining)remaining.textContent='';
-  }
-  function trainingRemainingLabel(report){
-    const seconds=Math.max(0,Number(report?.remaining_seconds)||0);
-    if(!seconds)return 'مهلت به پایان رسیده است';
-    const days=Math.floor(seconds/86400),hours=Math.floor((seconds%86400)/3600),minutes=Math.floor((seconds%3600)/60);
-    const fa=value=>new Intl.NumberFormat('fa-IR').format(value);
-    return (days?fa(days)+' روز و ':'')+fa(hours)+' ساعت و '+fa(minutes)+' دقیقه باقی‌مانده';
-  }
   function openTrainingReport(){
     const old=$('g20TrainingReport');if(old)old.remove();
     const overlay=document.createElement('div');overlay.id='g20TrainingReport';overlay.className='g20-training-report-overlay';
