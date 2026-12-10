@@ -873,6 +873,8 @@
       }
       integratedSection.replaceChildren(notifyCard,groupCard,individualCard);
       integratedTab.appendChild(integratedSection);
+      const goalsCard=$('stTrainingGoalsCard');
+      if(goalsCard)integratedTab.appendChild(goalsCard);
       // Re-apply visibility after the cards reach their final DOM location. The
       // student-selected event can arrive before this lazy integration is attached.
       syncGroupExerciseCardVisibility(String($('stStudentSelected')?.dataset.studentId||''));
