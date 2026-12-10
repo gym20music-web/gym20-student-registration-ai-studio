@@ -330,7 +330,11 @@
           '<strong style="display:block;color:#9cff35;font-size:9px;font-weight:900;line-height:1.35;text-shadow:0 0 7px rgba(156,255,53,.38)">✓ انجام‌شده: ' + completedCount.toLocaleString('fa-IR') + '</strong>' +
           '<strong style="display:block;color:#ff1744;font-size:9px;font-weight:900;line-height:1.35;text-shadow:0 0 7px rgba(255,23,68,.5)">● تمرین مانده: ' + pendingCount.toLocaleString('fa-IR') + '</strong>' +
           '</div>' +
-          '<div role="img" aria-label="' + completedCount.toLocaleString('fa-IR') + ' تمرین انجام‌شده، ' + pendingCount.toLocaleString('fa-IR') + ' تمرین مانده" style="flex:0 0 45px;width:45px;height:45px;box-sizing:border-box;border-radius:50%;background:' + (completedRatio<=0?'conic-gradient(from -90deg,#f0445d 0%,#f0445d 100%)':completedRatio>=100?'conic-gradient(from -90deg,#16cfc5 0%,#16cfc5 100%)':'conic-gradient(from -90deg,#16cfc5 0%,#16cfc5 '+Math.max(0,completedRatio-0.45)+'%,#f0445d '+Math.min(100,completedRatio+0.45)+'%,#f0445d 100%)') + ';-webkit-mask:radial-gradient(circle,transparent 0 80%,#000 83% 100%);mask:radial-gradient(circle,transparent 0 80%,#000 83% 100%);box-shadow:inset 0 0 0 0.6px rgba(255,255,255,.18),0 1px 2px rgba(0,0,0,.32);"></div>' +
+          '<svg role="img" aria-label="' + completedCount.toLocaleString('fa-IR') + ' تمرین انجام‌شده، ' + pendingCount.toLocaleString('fa-IR') + ' تمرین مانده" viewBox="0 0 45 45" width="45" height="45" style="flex:0 0 45px;display:block;overflow:visible;filter:drop-shadow(0 1px 1px rgba(0,0,0,.28))">' +
+          '<circle cx="22.5" cy="22.5" r="19" fill="none" stroke="#f0445d" stroke-width="3.8" opacity=".96"/>' +
+          (completedRatio>0 ? '<circle cx="22.5" cy="22.5" r="19" fill="none" stroke="#16cfc5" stroke-width="3.8" stroke-linecap="round" stroke-dasharray="' + (119.381*completedRatio/100).toFixed(3) + ' 119.381" transform="rotate(-90 22.5 22.5)"/>' : '') +
+          '<circle cx="22.5" cy="22.5" r="16.7" fill="none" stroke="rgba(255,255,255,.10)" stroke-width=".45"/>' +
+          '</svg>' +
           '</div>' +
           (currentRows.length ? currentRows.map((item,index)=>renderExercise(item,index,currentRows.length,true)).join('') : '<p class="hint">برای امروز تمرین در انتظاری ندارید.</p>') +
           (groups.size ? '<div class="gym20-ex-archive-days">' + archiveMarkup + '</div>' : '')
