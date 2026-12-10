@@ -269,19 +269,27 @@
     box.innerHTML='<section class="g20-term-indicator"><div class="g20-term-indicator-title">تمرین‌ها</div>'+exerciseOrbitSvg(exercises.length,exerciseDone)+'<div class="g20-term-indicator-legend"><span><i class="pending"></i>تمرینات انجام نشده</span></div></section>'+
       '<section class="g20-term-indicator"><div class="g20-term-indicator-title">جلسات</div>'+sessionOrbitSvg(sessions,now)+'<div class="g20-term-indicator-legend"><span><i class="pending"></i>برگزارشده</span><span><i class="done"></i>باقی‌مانده</span></div></section>'+
       '<section class="g20-term-indicator"><div class="g20-term-indicator-title">زمان</div>'+countdownOrbitSvg(nextSession,now)+'<div class="g20-term-indicator-legend"><span><i class="left"></i>باقی‌مانده</span><span><i class="elapsed"></i>سپری‌شده</span></div></section>';
-    if(exerciseWalkerTimer!==null){window.clearInterval(exerciseWalkerTimer);exerciseWalkerTimer=null;}
     const pendingDots=Array.from(box.querySelectorAll('.g20-pending-exercise-dot'));
-    if(pendingDots.length>1){
-      const walkerPath=Array.from({length:pendingDots.length},(_,i)=>i)
-        .concat(Array.from({length:pendingDots.length-1},(_,i)=>pendingDots.length-2-i));
-      let walkerStep=0;
-      pendingDots[walkerPath[walkerStep]].classList.add('g20-dot-walker-active');
-      exerciseWalkerTimer=window.setInterval(()=>{
-        pendingDots.forEach(dot=>dot.classList.remove('g20-dot-walker-active'));
-        walkerStep=(walkerStep+1)%walkerPath.length;
-        pendingDots[walkerPath[walkerStep]].classList.add('g20-dot-walker-active');
-      },560);
-    }else if(pendingDots.length===1){pendingDots[0].classList.add('g20-dot-walker-active');}
+    if(!pendingDots.length){
+      if(exerciseWalkerTimer!==null){window.clearInterval(exerciseWalkerTimer);exerciseWalkerTimer=null;}
+      exerciseWalkerIndex=0;exerciseWalkerDirection=1;
+    }else{
+      exerciseWalkerIndex=Math.min(exerciseWalkerIndex,pendingDots.length-1);
+      pendingDots[exerciseWalkerIndex].classList.add('g20-dot-walker-active');
+      if(pendingDots.length>1&&exerciseWalkerTimer===null){
+        exerciseWalkerTimer=window.setInterval(()=>{
+          const currentBox=ensureTermIndicators();
+          const dots=currentBox?Array.from(currentBox.querySelectorAll('.g20-pending-exercise-dot')):[];
+          if(dots.length<2)return;
+          dots.forEach(dot=>dot.classList.remove('g20-dot-walker-active'));
+          const last=dots.length-1;
+          if(exerciseWalkerIndex>=last)exerciseWalkerDirection=-1;
+          else if(exerciseWalkerIndex<=0)exerciseWalkerDirection=1;
+          exerciseWalkerIndex+=exerciseWalkerDirection;
+          dots[exerciseWalkerIndex].classList.add('g20-dot-walker-active');
+        },560);
+      }
+    }
     if(termIndicatorTimer===null)termIndicatorTimer=window.setInterval(renderTermIndicators,30000);
   }
 
@@ -386,6 +394,8 @@
   let terms=[];
   let termIndicatorTimer=null;
   let exerciseWalkerTimer=null;
+  let exerciseWalkerIndex=0;
+  let exerciseWalkerDirection=1;
   let activeIndicatorTerm=null;
   let activeIndicatorExercises=[];
   const termExerciseStats=new Map();
