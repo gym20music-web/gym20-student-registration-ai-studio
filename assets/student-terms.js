@@ -1256,9 +1256,11 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     try{
       const restartDeadline=!!$('stTrainingRestartDeadline')?.checked||!S.trainingStartedAt;
       const savePayload={student_id:S.studentId,goals,deadline_days:days,updated_at:new Date().toISOString()};
-      if(restartDeadline){savePayload.started_at=new Date().toISOString();S.trainingStartedAt=savePayload.started_at;}
+      const newStartedAt=restartDeadline?new Date().toISOString():null;
+      if(newStartedAt)savePayload.started_at=newStartedAt;
       const {error}=await db().from('student_training_goals').upsert(savePayload,{onConflict:'student_id'});
       if(error)throw error;
+      if(newStartedAt)S.trainingStartedAt=newStartedAt;
       $('stTrainingRestartDeadline').checked=false;
       S.trainingGoals=goals;S.trainingDeadlineDays=days;
       if(status)status.textContent='اهداف و مهلت این هنرجو ذخیره شد ✓';
