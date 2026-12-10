@@ -617,23 +617,6 @@
           ?numberFa(individualPending)+' تمرین باقی مانده برای انجام 💪🏻'
           :numberFa(items.length)+' تمرین';
       }
-      const renderIndividualTermSummary=(total,pending)=>{
-        let summary=$('individualExerciseTermSummary');
-        if(!summary){
-          summary=document.createElement('div');
-          summary.id='individualExerciseTermSummary';
-          summary.style.cssText='margin:0 0 10px;padding:9px 11px;border:1px solid rgba(210,177,105,.2);border-radius:11px;background:linear-gradient(145deg,rgba(218,184,103,.07),rgba(255,255,255,.018));text-align:center;font-family:Vazirmatn,sans-serif;';
-          const progress=$('individualExerciseProgress');
-          if(progress&&progress.parentNode)progress.insertAdjacentElement('afterend',summary);
-          else list.parentNode.insertBefore(summary,list);
-        }
-        const totalText='مجموع این ترم: '+numberFa(total)+' تمرین';
-        const completionText=total>0&&pending===0
-          ?'<div style="margin-top:5px;color:#62d99a;font-size:10px;font-weight:800">همه تمرین‌ها انجام شده‌اند ✓</div>'
-          :'';
-        summary.innerHTML='<div style="color:#d8c18c;font-size:10px;font-weight:800">'+totalText+'</div>'+completionText;
-      };
-      renderIndividualTermSummary(items.length,individualPending);
       const ownGroupItems=groupItems.filter(item=>(Array.isArray(item.members)?item.members:[]).some(member=>member.is_self));
       const groupDone=ownGroupItems.filter(item=>(item.members||[]).some(member=>member.is_self&&member.is_completed)).length;
       const groupPending=Math.max(0,ownGroupItems.length-groupDone);
