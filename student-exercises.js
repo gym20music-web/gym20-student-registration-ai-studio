@@ -167,16 +167,26 @@
       }
     }
   }
+  function syncGroupExerciseCardVisibility(studentId) {
+    const groupCard=$('gym20ExerciseGroupToggle')?.closest('.gym20-exercise-group-card');
+    const groupPanel=$('gym20ExerciseGroupPanel'),groupToggle=$('gym20ExerciseGroupToggle');
+    const hasStudent=!!String(studentId||'');
+    if(groupCard)groupCard.hidden=hasStudent;
+    if(hasStudent&&groupPanel){groupPanel.hidden=true;if(groupToggle)groupToggle.setAttribute('aria-expanded','false');}
+  }
+
   async function syncIntegratedStudent(detail={}) {
     const select=$('gym20ExerciseStudentSelect'),termSelect=$('gym20ExerciseTermSelect'),list=$('gym20ExerciseList');
     if(!select||!termSelect||!list)return;
     const studentId=String(detail.studentId||''),termId=String(detail.termId||'');
+    syncGroupExerciseCardVisibility(studentId);
     const revision=++selectionRevision;
     currentStudentId=studentId;
     ensureExerciseStudentOption(select,studentId,detail.studentName);
     if(revision!==selectionRevision)return;
     currentTermId='';
     if(!studentId){
+      syncGroupExerciseCardVisibility('');
       select.value='';
       termSelect.innerHTML='<option value="">ابتدا هنرجو را از بخش بالا انتخاب کنید</option>';
       termSelect.disabled=true;list.innerHTML='';say('');
@@ -816,7 +826,7 @@
     const exerciseHost=embedded?$('gym20ExercisesTab'):panel;
     const exerciseCardsStyle=document.createElement('style');
     exerciseCardsStyle.id='gym20ExerciseCardsStyle';
-    exerciseCardsStyle.textContent='.gym20-exercise-individual-card[hidden]{display:none!important}.gym20-exercise-card{--border:rgba(148,163,184,.20);--surface:#191c23;--surface-card:#232732;--text-primary:#f8fafc;--text-secondary:#94a3b8;--neon-blue:#e2e8f0;--neon-shadow:0 0 12px rgba(226,232,240,.15);--btn-active:linear-gradient(135deg,#cbd5e1,#64748b);box-sizing:border-box;display:flex;flex-direction:column;gap:8px;min-width:0;margin:0 0 10px;padding:10px;border:1px solid var(--border);border-radius:var(--radius-md,10px);background:var(--surface);box-shadow:0 5px 16px rgba(0,0,0,.10);color:var(--text-primary)}.gym20-exercise-card-title{margin:0;color:#e2e8f0;font:800 10px Vazirmatn,sans-serif;line-height:1.7}.gym20-exercise-notify-card{flex-direction:row;align-items:center;justify-content:space-between;gap:8px}.gym20-exercise-notify-card .admin-section-subhead{flex:1;min-width:0;margin:0!important}.gym20-exercise-group-card .gym20-group-toggle,.gym20-exercise-individual-card .gym20-group-toggle{box-sizing:border-box;display:flex;width:100%;height:32px;min-height:32px;margin:0;align-self:stretch;padding:0 10px;line-height:1.2}.gym20-exercise-individual-card .admin-grid-2{margin:0}.gym20-exercise-individual-card #gym20ExerciseList{width:calc(100% + 18px)!important;max-width:none!important;box-sizing:border-box!important;margin:2px -9px 0!important}.gym20-exercise-individual-card .gym20-group-panel{border:0!important;box-shadow:none!important}.gym20-exercise-individual-card #gym20ExerciseIndividualToggle{justify-content:space-between!important;text-align:right!important}.gym20-exercise-panel-chevron{flex:0 0 auto;color:#d7c28e;font:700 13px Arial,sans-serif}#gym20ExerciseList .gym20-ex-archive-pending{color:#ff6262!important;font-weight:700!important}#gym20ExerciseList .gym20-ex-archive-list{max-height:238px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}';
+    exerciseCardsStyle.textContent='.gym20-exercise-individual-card[hidden],.gym20-exercise-group-card[hidden]{display:none!important}.gym20-exercise-card{--border:rgba(148,163,184,.20);--surface:#191c23;--surface-card:#232732;--text-primary:#f8fafc;--text-secondary:#94a3b8;--neon-blue:#e2e8f0;--neon-shadow:0 0 12px rgba(226,232,240,.15);--btn-active:linear-gradient(135deg,#cbd5e1,#64748b);box-sizing:border-box;display:flex;flex-direction:column;gap:8px;min-width:0;margin:0 0 10px;padding:10px;border:1px solid var(--border);border-radius:var(--radius-md,10px);background:var(--surface);box-shadow:0 5px 16px rgba(0,0,0,.10);color:var(--text-primary)}.gym20-exercise-card-title{margin:0;color:#e2e8f0;font:800 10px Vazirmatn,sans-serif;line-height:1.7}.gym20-exercise-notify-card{flex-direction:row;align-items:center;justify-content:space-between;gap:8px}.gym20-exercise-notify-card .admin-section-subhead{flex:1;min-width:0;margin:0!important}.gym20-exercise-group-card .gym20-group-toggle,.gym20-exercise-individual-card .gym20-group-toggle{box-sizing:border-box;display:flex;width:100%;height:32px;min-height:32px;margin:0;align-self:stretch;padding:0 10px;line-height:1.2}.gym20-exercise-individual-card .admin-grid-2{margin:0}.gym20-exercise-individual-card #gym20ExerciseList{width:calc(100% + 18px)!important;max-width:none!important;box-sizing:border-box!important;margin:2px -9px 0!important}.gym20-exercise-individual-card .gym20-group-panel{border:0!important;box-shadow:none!important}.gym20-exercise-individual-card #gym20ExerciseIndividualToggle{justify-content:space-between!important;text-align:right!important}.gym20-exercise-panel-chevron{flex:0 0 auto;color:#d7c28e;font:700 13px Arial,sans-serif}#gym20ExerciseList .gym20-ex-archive-pending{color:#ff6262!important;font-weight:700!important}#gym20ExerciseList .gym20-ex-archive-list{max-height:238px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}';
     document.head.appendChild(exerciseCardsStyle);
     const notifyCard=document.createElement('section');
     notifyCard.className='gym20-exercise-card gym20-exercise-notify-card';
