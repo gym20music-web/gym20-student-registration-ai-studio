@@ -212,6 +212,61 @@
     select._gym20RenderWheel=render;
     render();
   }
+  function installTermIndicatorStyles(){
+    if(document.getElementById('g20TermIndicatorStyles'))return;
+    const style=document.createElement('style');style.id='g20TermIndicatorStyles';
+    style.textContent='      .g20-term-indicators{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%;margin:9px 0 2px;direction:rtl}      .g20-term-indicator{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:7px 3px 6px;border:1px solid rgba(150,170,190,.13);border-radius:11px;background:linear-gradient(145deg,rgba(30,39,49,.92),rgba(17,23,31,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 5px 13px rgba(0,0,0,.13)}      .g20-term-indicator-title{font:800 9px Vazirmatn,sans-serif;color:#dce4e9;white-space:nowrap}      .g20-term-indicator svg{display:block;width:min(100%,108px);height:auto;overflow:visible}      .g20-term-indicator-legend{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 6px;min-height:17px;color:#aab6c0;font:600 7px Vazirmatn,sans-serif;line-height:1.5;text-align:center}      .g20-term-indicator-legend span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}      .g20-term-indicator-legend i{display:inline-block;width:5px;height:5px;border-radius:50%;box-shadow:0 0 5px currentColor}      .g20-term-indicator-legend .done{color:#43f59a;background:#43f59a}.g20-term-indicator-legend .pending{color:#ff405c;background:#ff405c}      .g20-term-indicator-legend .elapsed{color:#43f59a;background:#43f59a}.g20-term-indicator-legend .left{color:#39c8ff;background:#39c8ff}      @media(max-width:380px){.g20-term-indicators{gap:5px;margin-top:7px}.g20-term-indicator{padding:6px 2px 5px;border-radius:9px}.g20-term-indicator-title{font-size:8px}.g20-term-indicator svg{width:min(100%,88px)}.g20-term-indicator-legend{font-size:6.5px;gap:2px 4px}}      @media(prefers-reduced-motion:reduce){.g20-term-indicator svg *{transition:none!important}}';
+    document.head.appendChild(style);
+  }
+  function ensureTermIndicators(){
+    const panel=$('termPanel');if(!panel)return null;
+    let box=$('g20TermIndicators');
+    if(!box){
+      box=document.createElement('div');box.id='g20TermIndicators';box.className='g20-term-indicators';
+      const anchor=panel.querySelector('.term-select-wrap')||$('termSelect');
+      if(anchor&&anchor.parentNode)anchor.insertAdjacentElement('afterend',box);else panel.appendChild(box);
+    }
+    installTermIndicatorStyles();
+    return box;
+  }
+  function termFa(value){return Number(value||0).toLocaleString('fa-IR');}
+  function exerciseOrbitSvg(total,completed){
+    const count=Math.max(0,Number(total)||0),done=Math.max(0,Math.min(count,Number(completed)||0));
+    const dots=[];
+    if(count){
+      const spacing=(Math.PI*2*36)/count,rad=Math.max(.85,Math.min(3.1,spacing*.29));
+      for(let i=0;i<count;i++){const angle=(i/count)*Math.PI*2-Math.PI/2,x=55+36*Math.cos(angle),y=55+36*Math.sin(angle);dots.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+rad.toFixed(2)+'" fill="'+(i<done?'#43F59A':'#FF405C')+'"/>');}
+    }
+    const mainSize=count>99?12:16;
+    return '<svg viewBox="0 0 110 110" role="img" aria-label="'+termFa(done)+' تمرین انجام‌شده از '+termFa(count)+' تمرین"><circle cx="55" cy="55" r="36" fill="none" stroke="#34404A" stroke-width="1" opacity=".8"/>'+dots.join('')+'<circle cx="55" cy="55" r="24" fill="#17212A"/><text x="55" y="53" fill="#55F5A3" font-size="'+mainSize+'" font-weight="800" text-anchor="middle">'+termFa(done)+'</text><text x="55" y="66" fill="#AEBBC3" font-size="8" text-anchor="middle">از '+termFa(count)+'</text></svg>';
+  }
+  function sessionOrbitSvg(sessions,now){
+    const rows=Array.isArray(sessions)?sessions:[],count=rows.length,doneRows=rows.filter(s=>['present','absent','excused','makeup','cancelled'].includes(s.attendance)||((Number.isFinite(Date.parse(s.ends_at||'')))&&Date.parse(s.ends_at)<=now));
+    const done=doneRows.length,r=37,circ=2*Math.PI*r,step=count?circ/count:0,gap=count?Math.min(5,step*.2):0,parts=[];
+    if(count){
+      rows.forEach((s,i)=>{const completed=['present','absent','excused','makeup','cancelled'].includes(s.attendance)||(Number.isFinite(Date.parse(s.ends_at||''))&&Date.parse(s.ends_at)<=now);parts.push('<circle cx="55" cy="55" r="'+r+'" fill="none" stroke="'+(completed?'#FF3455':'#39F99A')+'" stroke-width="7" stroke-dasharray="'+Math.max(0,step-gap).toFixed(2)+' '+Math.max(0,circ-(step-gap)).toFixed(2)+'" stroke-dashoffset="'+(-i*step).toFixed(2)+'" transform="rotate(-90 55 55)"/>');});
+    }
+    return '<svg viewBox="0 0 110 110" role="img" aria-label="'+termFa(done)+' جلسه از '+termFa(count)+' جلسه برگزارشده"><circle cx="55" cy="55" r="37" fill="none" stroke="#34404A" stroke-width="7"/>'+parts.join('')+'<circle cx="55" cy="55" r="27" fill="#17212A"/><text x="55" y="54" fill="#F5F8F9" font-size="17" font-weight="800" text-anchor="middle">'+termFa(done)+'/'+termFa(count)+'</text><text x="55" y="66" fill="#AEBBC3" font-size="7.5" text-anchor="middle">جلسه</text></svg>';
+  }
+  function countdownOrbitSvg(nextSession,now){
+    const start=nextSession?Date.parse(nextSession.starts_at||''):NaN,remaining=Number.isFinite(start)?Math.max(0,start-now):0;
+    const hoursLeft=Number.isFinite(start)&&remaining>0?Math.ceil(remaining/3600000):0,passed=nextSession?Math.max(0,12-Math.min(12,hoursLeft)):0,dots=[];
+    for(let i=0;i<12;i++){const angle=(i/12)*Math.PI*2-Math.PI/2,x=55+36*Math.cos(angle),y=55+36*Math.sin(angle),color=!nextSession?'#35424D':(i<passed?'#43F59A':'#39C8FF');dots.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="3.1" fill="'+color+'"/>');}
+    if(!nextSession)return '<svg viewBox="0 0 110 110" role="img" aria-label="جلسه آینده مشخص نشده"><circle cx="55" cy="55" r="36" fill="none" stroke="#34404A" stroke-width="1"/>'+dots.join('')+'<circle cx="55" cy="55" r="24" fill="#17212A"/><text x="55" y="58" fill="#AEBBC3" font-size="17" font-weight="800" text-anchor="middle">—</text></svg>';
+    const days=Math.floor(remaining/86400000),hours=Math.floor((remaining%86400000)/3600000),minutes=Math.floor((remaining%3600000)/60000),clock=String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0');
+    return '<svg viewBox="0 0 110 110" role="img" aria-label="'+termFa(days)+' روز و '+termFa(hours)+' ساعت و '+termFa(minutes)+' دقیقه تا جلسه بعدی"><circle cx="55" cy="55" r="36" fill="none" stroke="#34404A" stroke-width="1"/>'+dots.join('')+'<circle cx="55" cy="55" r="24" fill="#17212A"/><text x="55" y="48" fill="#F2F7F9" font-size="15" font-weight="800" text-anchor="middle">'+termFa(days)+'</text><text x="55" y="59" fill="#AEBBC3" font-size="7" text-anchor="middle">روز مانده</text><text x="55" y="70" fill="#39C8FF" font-size="9" font-weight="800" text-anchor="middle">'+termFa(clock)+'</text></svg>';
+  }
+  function renderTermIndicators(){
+    const box=ensureTermIndicators();if(!box)return;
+    const term=activeIndicatorTerm,sessions=Array.isArray(term?.sessions)?term.sessions:[],now=Date.now();
+    const exercises=Array.isArray(activeIndicatorExercises)?activeIndicatorExercises:[],exerciseDone=exercises.filter(item=>!!item.is_completed).length;
+    const nextSession=sessions.map(session=>({session,start:Date.parse(session.starts_at||'')})).filter(item=>Number.isFinite(item.start)&&item.start>now).sort((a,b)=>a.start-b.start)[0]?.session||null;
+    box.innerHTML='<section class="g20-term-indicator"><div class="g20-term-indicator-title">تمرین‌ها</div>'+exerciseOrbitSvg(exercises.length,exerciseDone)+'<div class="g20-term-indicator-legend"><span><i class="done"></i>انجام‌شده</span><span><i class="pending"></i>باقی‌مانده</span></div></section>'+
+      '<section class="g20-term-indicator"><div class="g20-term-indicator-title">جلسات</div>'+sessionOrbitSvg(sessions,now)+'<div class="g20-term-indicator-legend"><span><i class="pending"></i>برگزارشده</span><span><i class="done"></i>باقی‌مانده</span></div></section>'+
+      '<section class="g20-term-indicator"><div class="g20-term-indicator-title">زمان</div>'+countdownOrbitSvg(nextSession,now)+'<div class="g20-term-indicator-legend"><span><i class="left"></i>باقی‌مانده</span><span><i class="elapsed"></i>سپری‌شده</span></div></section>';
+    if(termIndicatorTimer===null)termIndicatorTimer=window.setInterval(renderTermIndicators,30000);
+  }
+
   async function setupPush(shortCode,client){
     const box=$("pushControls"),button=$("pushToggle"),status=$("pushStatus");
     if(!box||!button||!status||!shortCode)return;
@@ -311,12 +366,19 @@
     }catch(error){configReady=true;button.disabled=false;paint(false);button.textContent="تلاش دوباره برای فعال‌سازی اعلان";status.textContent=friendlyError(error);box.classList.remove("hide");}
   }
   let terms=[];
+  let termIndicatorTimer=null;
+  let activeIndicatorTerm=null;
+  let activeIndicatorExercises=[];
+  const termExerciseStats=new Map();
   let activeView="grid";
   let viewStorageKey="gym20-session-view";
   function showTerm(id){
     const t=terms.find(x=>x.id===id)||terms[0];if(!t)return;
     $('termMeta').textContent='';
     const sessions=t.sessions||[];
+    activeIndicatorTerm=t;
+    activeIndicatorExercises=termExerciseStats.get(String(t.id||''))||[];
+    renderTermIndicators();
     if(!sessions.length){$('schedule').innerHTML='<div class="empty">برای این ترم هنوز جلسه منتشرشده‌ای ثبت نشده است.</div>';return;}
     const done=sessions.filter(s=>['present','absent','excused','makeup','cancelled'].includes(s.attendance)).length;
     const now=Date.now();
@@ -469,6 +531,8 @@
       if(error)throw error;
       const allItems=Array.isArray(data)?data:[];
       const items=selectedTermId?allItems.filter(item=>item.kind!=='group'&&String(item.term_id||'')===String(selectedTermId)):[];
+      termExerciseStats.set(String(selectedTermId),items);
+      if(String(activeIndicatorTerm?.id||'')===String(selectedTermId)){activeIndicatorExercises=items;renderTermIndicators();}
       const termStart=selectedTerm?.start_date?String(selectedTerm.start_date).slice(0,10):'';
       const termEnd=selectedTerm?.end_date?String(selectedTerm.end_date).slice(0,10):'';
       const groupItems=selectedTermId?allItems.filter(item=>{if(item.kind!=='group')return false;const day=tehranDateKey(item.created_at);return !!day&&(!termStart||day>=termStart)&&(!termEnd||day<=termEnd);}):[];
