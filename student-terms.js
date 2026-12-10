@@ -811,7 +811,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       '<div id="stSchedule" class="st-hide">'+
       '<div class="st-card">'+
       '<div id="stDraftTable" class="st-table-wrap"></div><div class="st-actions"><button class="st-btn primary" type="button" id="stPublish">ثبت نهایی</button></div></div>'+
-      '</div><section id="stTrainingGoalsCard" class="st-card st-training-goals" hidden><div class="st-title">🎯 اهداف عملکرد اختصاصی هنرجو</div><p class="st-muted">مقدار هدف فقط در پنل مدیریت نمایش داده می‌شود؛ هنرجو درصد پیشرفت را می‌بیند.</p><div id="stTrainingGoalsList" class="st-training-goals-list"></div><div class="st-training-deadline"><label for="stTrainingDeadline">مهلت انجام اهداف (روز)</label><input id="stTrainingDeadline" type="number" min="1" max="365" step="1" value="10"></div><div class="st-actions"><button type="button" class="st-btn" id="stTrainingGoalAdd">＋ افزودن هدف جدید</button><button type="button" class="st-btn primary" id="stTrainingGoalSave">ذخیره اهداف و مهلت</button></div><div id="stTrainingGoalStatus" class="st-muted" role="status" aria-live="polite"></div></section></div>'+
+      '</div><section id="stTrainingGoalsCard" class="st-card st-training-goals" hidden><div class="st-title">🎯 اهداف عملکرد اختصاصی هنرجو</div><p class="st-muted">مقدار هدف فقط در پنل مدیریت نمایش داده می‌شود؛ هنرجو درصد پیشرفت را می‌بیند.</p><div id="stTrainingGoalsList" class="st-training-goals-list"></div><div class="st-training-deadline"><label for="stTrainingDeadline">مهلت انجام اهداف (روز)</label><input id="stTrainingDeadline" type="number" min="1" max="365" step="1" value="10"></div><label class="st-training-restart"><input id="stTrainingRestartDeadline" type="checkbox"> شروع مجدد مهلت از امروز</label><div class="st-actions"><button type="button" class="st-btn" id="stTrainingGoalAdd">＋ افزودن هدف جدید</button><button type="button" class="st-btn primary" id="stTrainingGoalSave">ذخیره اهداف و مهلت</button></div><div id="stTrainingGoalStatus" class="st-muted" role="status" aria-live="polite"></div></section></div>'+
       '<div id="stFeedback" class="request-feedback" role="status" aria-live="polite"></div>';
     const save=$('autoCommitBtn');work.insertBefore(p,save||null);
     /* Student menu stays inside its picker so its position and theme remain scoped to the admin panel. */
@@ -939,6 +939,8 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       #studentTermsTab .st-training-goal-remove{height:34px;min-width:34px;border:1px solid rgba(248,113,113,.35);border-radius:8px;background:rgba(127,29,29,.18);color:#fb7185;font-size:16px}
       #studentTermsTab .st-training-deadline{max-width:180px;margin:12px 0}
       #studentTermsTab #stTrainingGoalStatus{min-height:18px;margin-top:7px}
+      #studentTermsTab .st-training-restart{display:flex;align-items:center;gap:7px;margin:8px 0;color:#c5d0dc;font:600 9px Vazirmatn,sans-serif}
+      #studentTermsTab .st-training-restart input{width:14px;height:14px;accent-color:#e8c46b}
       @media(max-width:520px){#studentTermsTab .st-training-goal-row{grid-template-columns:minmax(0,1fr) minmax(95px,.8fr);gap:7px}#studentTermsTab .st-training-goal-row .st-training-goal-unit{grid-column:1}#studentTermsTab .st-training-goal-remove{grid-column:2;grid-row:2;justify-self:end;width:34px}}
       html[data-theme="light"] #studentTermsTab .st-training-goals{background:#fff!important;border-color:#dce3eb!important}
       html[data-theme="light"] #studentTermsTab .st-training-goal-row{background:#f8fafc!important;border-color:#dce3eb!important}
@@ -1252,8 +1254,12 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     if(!Number.isInteger(days)||days<1||days>365){if(status)status.textContent='مهلت باید بین ۱ تا ۳۶۵ روز باشد.';return;}
     const oldText=button?.textContent;if(button){button.disabled=true;button.textContent='در حال ذخیره…';}
     try{
-      const {error}=await db().from('student_training_goals').upsert({student_id:S.studentId,goals,deadline_days:days,updated_at:new Date().toISOString()},{onConflict:'student_id'});
+      const restartDeadline=!!$('stTrainingRestartDeadline')?.checked||!S.trainingStartedAt;
+      const savePayload={student_id:S.studentId,goals,deadline_days:days,updated_at:new Date().toISOString()};
+      if(restartDeadline){savePayload.started_at=new Date().toISOString();S.trainingStartedAt=savePayload.started_at;}
+      const {error}=await db().from('student_training_goals').upsert(savePayload,{onConflict:'student_id'});
       if(error)throw error;
+      $('stTrainingRestartDeadline').checked=false;
       S.trainingGoals=goals;S.trainingDeadlineDays=days;
       if(status)status.textContent='اهداف و مهلت این هنرجو ذخیره شد ✓';
     }catch(error){if(status)status.textContent='ذخیره انجام نشد: '+(error.message||'خطای اتصال');}
