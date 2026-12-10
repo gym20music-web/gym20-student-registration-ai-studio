@@ -1216,6 +1216,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     try{
       const {data,error}=await db().from('student_training_goals').select('goals,deadline_days,started_at').eq('student_id',studentId).maybeSingle();
       if(error)throw error;
+      if(S.studentId!==studentId)return;
       S.trainingGoals=Array.isArray(data?.goals)?data.goals:DEFAULT_TRAINING_GOALS.map(x=>({...x,keywords:[...x.keywords]}));
       S.trainingDeadlineDays=Math.min(365,Math.max(1,Number(data?.deadline_days)||10));
       S.trainingStartedAt=data?.started_at||null;
@@ -1224,6 +1225,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       renderTrainingGoals();
       if(status)status.textContent=data?.started_at?'اهداف ذخیره‌شده این هنرجو':'اهداف پیش‌فرض آماده‌اند؛ پس از ذخیره، مهلت شروع می‌شود.';
     }catch(error){
+      if(S.studentId!==studentId)return;
       S.trainingGoals=DEFAULT_TRAINING_GOALS.map(x=>({...x,keywords:[...x.keywords]}));
       S.trainingDeadlineDays=10;S.trainingGoalsStudentId=studentId;
       $('stTrainingDeadline').value='10';renderTrainingGoals();
