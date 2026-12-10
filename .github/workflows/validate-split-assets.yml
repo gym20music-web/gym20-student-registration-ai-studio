@@ -67,7 +67,7 @@ jobs:
             throw new Error('Online VIP pricing or its style surcharge is missing');
           }
           if (!html.includes('gym20-region-pricing-map.js?v=20261208-parand-map-depth-v9') ||
-              !html.includes('gym20-script-01.js?v=20261209-student-intake-v1') ||
+              !html.includes('gym20-script-01.js?v=20261210-exercise-loader-v14') ||
               !html.includes('gym20-home.bundle.css?v=20261209-requests-minimal-v3')) {
             throw new Error('JavaScript cache key was not refreshed or unchanged CSS cache key drifted');
           }

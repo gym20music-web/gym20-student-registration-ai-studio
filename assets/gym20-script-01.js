@@ -1126,7 +1126,7 @@ function waitForGym20StudentTab(){
 let gym20ExerciseModulePromise=null;
 function loadGym20ExerciseAdminModule(){
   if(!gym20ExerciseModulePromise){
-    const src='/student-exercises.js?v=20261210-term-progress-v17';
+    const src='/student-exercises.js?v=20261210-term-progress-v18';
     gym20ExerciseModulePromise=loadGym20Module(src)
       .then(()=>new Promise((resolve,reject)=>{
         const started=Date.now();
@@ -1157,7 +1157,7 @@ function loadGym20AdminModules(){
     // Keep the student/term tab independent. Exercise tools are mounted lazily
     // after the student workspace is visible, so they cannot delay this tab.
     const requiredModules=[
-      '/student-terms.js?v=20261209-student-intake-link-gate-v1'
+      '/student-terms.js?v=20261210-student-selection-cache-v2'
     ];
     const optionalModules=[
       '/student-push-admin.js?v=20261125-push-independent-v1'
