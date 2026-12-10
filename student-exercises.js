@@ -325,12 +325,12 @@
       const completedRatio = rows.length ? Math.max(0, Math.min(100, completedCount / rows.length * 100)) : 0;
       list.innerHTML = rows.length
         ? '<div class="gym20-ex-term-progress" dir="ltr" style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:14px;margin:5px 0 12px;padding:2px 0">' +
-          '<div dir="rtl" style="min-width:118px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;text-align:right">' +
-          '<strong style="display:block;color:#c7cdd2;font-size:12px;font-weight:900;line-height:1.5">' + rows.length.toLocaleString('fa-IR') + ' · کل تمرین</strong>' +
-          '<strong style="display:block;color:#9cff35;font-size:11px;font-weight:900;line-height:1.5;text-shadow:0 0 7px rgba(156,255,53,.38)">✓ انجام‌شده: ' + completedCount.toLocaleString('fa-IR') + '</strong>' +
+          '<div dir="rtl" style="min-width:102px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;text-align:right">' +
+          '<strong style="display:block;color:#c7cdd2;font-size:10px;font-weight:900;line-height:1.35">' + rows.length.toLocaleString('fa-IR') + ' · کل تمرین</strong>' +
+          '<strong style="display:block;color:#9cff35;font-size:9px;font-weight:900;line-height:1.35;text-shadow:0 0 7px rgba(156,255,53,.38)">✓ انجام‌شده: ' + completedCount.toLocaleString('fa-IR') + '</strong>' +
           '<strong style="display:block;color:#ff1744;font-size:11px;font-weight:900;line-height:1.5;text-shadow:0 0 7px rgba(255,23,68,.5)">● تمرین مانده: ' + pendingCount.toLocaleString('fa-IR') + '</strong>' +
           '</div>' +
-          '<div role="img" aria-label="' + completedCount.toLocaleString('fa-IR') + ' تمرین انجام‌شده، ' + pendingCount.toLocaleString('fa-IR') + ' تمرین مانده" style="flex:0 0 66px;width:66px;height:66px;box-sizing:border-box;border-radius:50%;background:conic-gradient(from -90deg,#00f5e8 0% ' + completedRatio + '%,#ff1744 ' + completedRatio + '% 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));filter:drop-shadow(0 0 3px rgba(0,245,232,.78)) drop-shadow(0 0 6px rgba(255,23,68,.48))"></div>' +
+          '<div role="img" aria-label="' + completedCount.toLocaleString('fa-IR') + ' تمرین انجام‌شده، ' + pendingCount.toLocaleString('fa-IR') + ' تمرین مانده" style="flex:0 0 45px;width:45px;height:45px;box-sizing:border-box;border-radius:50%;background:conic-gradient(from -90deg,#00f5e8 0% ' + completedRatio + '%,#ff1744 ' + completedRatio + '% 100%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));filter:drop-shadow(0 0 3px rgba(0,245,232,.78)) drop-shadow(0 0 6px rgba(255,23,68,.48))"></div>' +
           '</div>' +
           (currentRows.length ? currentRows.map((item,index)=>renderExercise(item,index,currentRows.length,true)).join('') : '<p class="hint">برای امروز تمرین در انتظاری ندارید.</p>') +
           (groups.size ? '<div class="gym20-ex-archive-days">' + archiveMarkup + '</div>' : '')
