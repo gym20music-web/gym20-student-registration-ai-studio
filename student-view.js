@@ -229,7 +229,7 @@
     installTermIndicatorStyles();
     return box;
   }
-  function termFa(value){return Number(value||0).toLocaleString('fa-IR');}
+  function termFa(value){return Number(value||0).toLocaleString('en-US');}
   function exerciseOrbitSvg(total,completed){
     const count=Math.max(0,Number(total)||0),done=Math.max(0,Math.min(count,Number(completed)||0)),pending=Math.max(0,count-done);
     const dots=[];
