@@ -64,26 +64,27 @@
   const trainingReportStyle=document.createElement('style');
   trainingReportStyle.id='g20TrainingReportStyle';
   trainingReportStyle.textContent=`
-    .g20-term-indicator[data-training-report-trigger]{cursor:pointer;outline:none;transition:border-color .18s,transform .18s,box-shadow .18s}
+    .g20-term-indicator[data-training-report-trigger]{cursor:pointer;outline:none;transition:transform .18s,filter .18s}
     .g20-term-indicator[data-training-report-trigger]:active{transform:scale(.985)}
-    .g20-term-indicator[data-training-report-trigger]:focus-visible{border-color:rgba(78,225,255,.75);box-shadow:0 0 0 2px rgba(39,194,255,.16),0 0 18px rgba(39,194,255,.12)}
-    .g20-training-report-overlay{position:fixed;inset:0;z-index:100500;display:grid;place-items:center;padding:14px;background:rgba(3,8,6,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-    .g20-training-report-card{box-sizing:border-box;width:min(100%,410px);max-height:min(88dvh,700px);overflow:auto;padding:17px;border:1px solid rgba(185,243,107,.17);border-radius:23px;background:radial-gradient(ellipse at 85% 0%,rgba(185,243,107,.09),transparent 38%),linear-gradient(150deg,#1b251f,#101713 72%);box-shadow:0 28px 80px rgba(0,0,0,.66),inset 0 1px rgba(255,255,255,.055);color:#f4f7f3}
-    .g20-report-kicker{color:#a7b5aa;font:800 8px Montserrat,sans-serif;letter-spacing:1.3px;text-align:center}
+    .g20-term-indicator[data-training-report-trigger]:focus-visible{outline:2px solid rgba(185,243,107,.8);outline-offset:3px}
+    .g20-training-report-overlay{position:fixed;inset:0;z-index:100500;display:grid;place-items:center;padding:12px;background:rgba(3,8,6,.84);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+    .g20-training-report-card{box-sizing:border-box;width:min(100%,390px);max-height:min(88dvh,680px);overflow:auto;padding:16px;border:1px solid rgba(185,243,107,.16);border-radius:24px;background:radial-gradient(ellipse at 82% 0%,rgba(185,243,107,.11),transparent 38%),linear-gradient(155deg,#19221d 0%,#101612 68%,#0d130f 100%);box-shadow:0 28px 90px rgba(0,0,0,.7),inset 0 1px rgba(255,255,255,.06);color:#f4f7f3;overscroll-behavior:contain}
+    .g20-report-kicker{color:#93a197;font:800 8px Montserrat,sans-serif;letter-spacing:1.2px;text-align:center}
     .g20-report-title-row{display:flex;align-items:center;justify-content:space-between;margin:9px 0 13px}
     .g20-report-title-row h2{margin:0;color:#f4f7f3;font:800 15px Vazirmatn,sans-serif}
     .g20-report-close{width:31px;height:31px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.045);color:#e5eee7;font-size:21px}
-    .g20-report-overall{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px;padding:14px;border:1px solid rgba(185,243,107,.15);border-radius:16px;background:linear-gradient(120deg,rgba(185,243,107,.075),rgba(255,255,255,.018))}
-    .g20-report-overall strong{grid-column:2;grid-row:1/3;color:#c6ff72;font:900 29px Montserrat,Vazirmatn,sans-serif}
+    .g20-report-overall{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px;padding:15px;border:1px solid rgba(185,243,107,.15);border-radius:17px;background:linear-gradient(120deg,rgba(185,243,107,.085),rgba(255,255,255,.018))}
+    .g20-report-overall strong{grid-column:2;grid-row:1/3;color:#c6ff72;font:900 31px Montserrat,Vazirmatn,sans-serif;letter-spacing:-1px}
     .g20-report-overall span{grid-column:1;grid-row:1;color:#e9f1e9;font:800 11px Vazirmatn,sans-serif}
-    .g20-report-overall small{grid-column:1;grid-row:2;color:#9eada2;font:600 9px Vazirmatn,sans-serif}
-    .g20-report-track{grid-column:1/-1;height:7px;overflow:hidden;border-radius:99px;background:#344137;margin-top:7px}
-    .g20-report-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8fc94d,#c6ff72);box-shadow:0 0 12px rgba(185,243,107,.24)}
+    .g20-report-overall small{grid-column:1;grid-row:2;color:#aab8ad;font:600 9px Vazirmatn,sans-serif}
+    .g20-report-track{grid-column:1/-1;height:7px;overflow:hidden;border-radius:99px;background:#344137;margin-top:8px}
+    .g20-report-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#83bb43,#c6ff72);box-shadow:0 0 13px rgba(185,243,107,.27)}
     .g20-report-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}
-    .g20-report-stat{padding:11px 12px;border:1px solid rgba(255,255,255,.07);border-radius:14px;background:rgba(255,255,255,.035)}
+    .g20-report-stat{position:relative;min-width:0;padding:11px 12px;border:1px solid rgba(255,255,255,.065);border-radius:14px;background:rgba(255,255,255,.035)}
     .g20-report-stat small{display:block;color:#9eada2;font:600 9px Vazirmatn,sans-serif}
     .g20-report-stat strong{display:block;margin-top:3px;color:#f4f7f3;font:900 18px Montserrat,Vazirmatn,sans-serif}
-    .g20-report-section-title{margin:14px 0 7px;color:#c6ff72;font:800 10px Vazirmatn,sans-serif}
+    .g20-report-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 7px;color:#dce8dd;font:800 10px Vazirmatn,sans-serif}
+    .g20-report-section-title small{color:#91a096;font:600 8px Vazirmatn,sans-serif}
     .g20-report-planche{margin:6px 0;padding:10px 11px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.025)}
     .g20-report-metric-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
     .g20-report-metric-head strong{color:#e7eee8;font:700 10px Vazirmatn,sans-serif}
@@ -91,13 +92,14 @@
     .g20-report-track.planche{height:5px;margin:0;background:#344137}
     .g20-report-track.planche span{background:linear-gradient(90deg,#8fc94d,#c6ff72)}
     .g20-report-planche small{display:block;margin-top:6px;color:#9eada2;font:600 8px Vazirmatn,sans-serif}
-    .g20-report-next{margin-top:9px;padding:12px;border:1px solid rgba(185,243,107,.13);border-radius:14px;background:rgba(185,243,107,.055)}
+    .g20-report-next{margin-top:11px;padding:12px;border:1px solid rgba(185,243,107,.14);border-radius:14px;background:linear-gradient(110deg,rgba(185,243,107,.075),rgba(185,243,107,.025))}
     .g20-report-next b{display:block;color:#c6ff72;font:800 10px Vazirmatn,sans-serif}
-    .g20-report-next span{display:block;margin-top:4px;color:#e5eee7;font:700 11px Vazirmatn,sans-serif}
+    .g20-report-next span{display:block;margin-top:4px;color:#e5eee7;font:700 11px Vazirmatn,sans-serif;line-height:1.9}
     .g20-report-empty{padding:10px;color:#aab8ad;font:600 10px Vazirmatn,sans-serif;text-align:center}
     .g20-report-done{width:100%;height:37px;margin-top:12px;border:1px solid rgba(185,243,107,.25);border-radius:11px;background:linear-gradient(110deg,#c6ff72,#8fc94d);color:#14200e;font:800 10px Vazirmatn,sans-serif}
     @media(prefers-reduced-motion:reduce){.g20-term-indicator[data-training-report-trigger]{transition:none}}
   `;
+
   document.head.appendChild(trainingReportStyle);
   const exerciseScrollStyle=document.createElement('style');
   exerciseScrollStyle.textContent=`
@@ -605,12 +607,12 @@
     const nextTarget=total&&percent<80?Math.max(0,Math.ceil(total*.8)-done):0;
     const nextText=total?(percent>=100?'تمام تمرین‌های این ترم را تکمیل کردی؛ فوق‌العاده‌ای!':percent>=80?'از ۸۰٪ عبور کردی؛ به همین قدرت ادامه بده.':'فقط '+fa(nextTarget)+' تمرین تا رسیدن به ۸۰٪ باقی مانده.'):'با ثبت تمرین‌ها، کارنامه‌ات ساخته می‌شود.';
     const card=document.createElement('section');card.className='g20-training-report-card';
-    card.innerHTML='<div class="g20-report-kicker">GYM20 · POWER · FOCUS · ENERGY</div><div class="g20-report-title-row"><h2>کارنامه عملکرد</h2><button type="button" class="g20-report-close" aria-label="بستن">×</button></div>'+
-      '<div class="g20-report-overall"><strong>'+fa(percent)+'٪</strong><span>پیشرفت تمرینات</span><small>'+fa(done)+' انجام‌شده · '+fa(pending)+' باقی‌مانده</small><div class="g20-report-track"><span style="width:'+percent+'%"></span></div></div>'+
-      (activeDays?'<div class="g20-report-stats"><div class="g20-report-stat"><small>روزهای فعال تمرینی</small><strong>'+fa(activeDays)+'</strong></div><div class="g20-report-stat"><small>بهترین استمرار</small><strong>'+fa(bestStreak)+' روز</strong></div></div>':'')+
-      (activePlancheGroups.length?'<div class="g20-report-section-title">عملکرد تخصصی · PLANCHE</div>'+plancheRows:'')+
+    card.innerHTML='<div class="g20-report-kicker">GYM20 · PERFORMANCE</div><div class="g20-report-title-row"><h2>کارنامه عملکرد</h2><button type="button" class="g20-report-close" aria-label="بستن">×</button></div>'+
+      '<div class="g20-report-overall"><strong>'+fa(percent)+'٪</strong><span>پیشرفت این ترم</span><small>'+fa(done)+' انجام‌شده · '+fa(pending)+' باقی‌مانده</small><div class="g20-report-track"><span style="width:'+percent+'%"></span></div></div>'+
+      '<div class="g20-report-stats"><div class="g20-report-stat"><small>روزهای تمرین</small><strong>'+fa(activeDays)+'</strong></div><div class="g20-report-stat"><small>بهترین استمرار</small><strong>'+fa(bestStreak)+' روز</strong></div></div>'+
+      (activePlancheGroups.length?'<div class="g20-report-section-title"><span>عملکرد تخصصی · PLANCHE</span><small>'+fa(activePlancheGroups.length)+' حرکت</small></div>'+plancheRows:'')+
       '<div class="g20-report-next"><b>هدف بعدی</b><span>'+nextText+'</span></div>'+
-      '<button type="button" class="g20-report-done">بستن کارنامه</button>';
+      '<button type="button" class="g20-report-done">ادامه مسیر قدرت</button>';
     overlay.appendChild(card);document.body.appendChild(overlay);
     const close=()=>{overlay.remove();document.removeEventListener('keydown',onKey);};
     const onKey=e=>{if(e.key==='Escape')close();};
