@@ -325,12 +325,12 @@
       list.innerHTML = rows.length
         ? '<div class="gym20-ex-term-progress" dir="ltr" style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:14px;margin:5px 0 12px;padding:2px 0">' +
           '<div dir="rtl" style="min-width:118px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;text-align:right">' +
-          '<strong style="display:block;color:#174c3d;font-size:12px;font-weight:900;line-height:1.5">' + rows.length.toLocaleString('fa-IR') + ' · کل تمرین</strong>' +
-          '<strong style="display:block;color:#9cff35;font-size:11px;font-weight:900;line-height:1.5">✓ انجام‌شده: ' + completedCount.toLocaleString('fa-IR') + '</strong>' +
-          '<strong style="display:block;color:#ff454f;font-size:11px;font-weight:900;line-height:1.5">● تمرین مانده: ' + pendingCount.toLocaleString('fa-IR') + '</strong>' +
+          '<strong style="display:block;color:#c7cdd2;font-size:12px;font-weight:900;line-height:1.5">' + rows.length.toLocaleString('fa-IR') + ' · کل تمرین</strong>' +
+          '<strong style="display:block;color:#78bfa2;font-size:11px;font-weight:900;line-height:1.5">✓ انجام‌شده: ' + completedCount.toLocaleString('fa-IR') + '</strong>' +
+          '<strong style="display:block;color:#e87979;font-size:11px;font-weight:900;line-height:1.5">● تمرین مانده: ' + pendingCount.toLocaleString('fa-IR') + '</strong>' +
           '</div>' +
-          '<div aria-hidden="true" style="flex:0 0 76px;width:76px;height:76px;box-sizing:border-box;border:5px solid #00d9df;border-radius:50%;background:transparent;box-shadow:0 0 7px rgba(0,217,223,.22);display:grid;place-items:center">' +
-          '<div style="width:60px;height:60px;border-radius:50%;background:transparent"></div>' +
+          '<div role="img" aria-label="' + pendingCount.toLocaleString('fa-IR') + ' تمرین مانده" style="flex:0 0 76px;width:76px;height:76px;box-sizing:border-box;border:5px solid #00d9df;border-radius:50%;background:transparent;display:grid;place-items:center;text-align:center">' +
+          '<div dir="rtl" style="display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15"><strong style="color:#e87979;font-size:22px;font-weight:900">' + pendingCount.toLocaleString('fa-IR') + '</strong><span style="color:#c7cdd2;font-size:9px;font-weight:800;margin-top:3px">مانده</span></div>' +
           '</div>' +
           '</div>' +
           (currentRows.length ? currentRows.map((item,index)=>renderExercise(item,index,currentRows.length,true)).join('') : '<p class="hint">برای امروز تمرین در انتظاری ندارید.</p>') +
