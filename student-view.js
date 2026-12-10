@@ -590,12 +590,11 @@
     const total=items.length,done=items.filter(item=>!!item.is_completed).length,pending=Math.max(0,total-done);
     const percent=total?Math.round(done/total*100):0;
     const fa=value=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:0}).format(Number(value)||0);
-    const completedDays=Array.from(new Set(items.filter(item=>item.is_completed).map(item=>tehranDateKey(item.created_at)).filter(Boolean))).sort();
+    const completedDays=Array.from(new Set(items.filter(item=>item.is_completed&&item.completed_at).map(item=>tehranDateKey(item.completed_at)).filter(Boolean))).sort();
     const activeDays=completedDays.length;
     let bestStreak=0,streak=0,previous=null;
     completedDays.forEach(day=>{
-      const current=new Date(day+'T12:00:00Z');
-      const serial=Math.floor(current.getTime()/86400000);
+      const serial=Math.floor(Date.parse(day+'T12:00:00Z')/86400000);
       streak=previous!==null&&serial===previous+1?streak+1:1;
       bestStreak=Math.max(bestStreak,streak);previous=serial;
     });
@@ -608,7 +607,7 @@
     const card=document.createElement('section');card.className='g20-training-report-card';
     card.innerHTML='<div class="g20-report-kicker">GYM20 · POWER · FOCUS · ENERGY</div><div class="g20-report-title-row"><h2>کارنامه عملکرد</h2><button type="button" class="g20-report-close" aria-label="بستن">×</button></div>'+
       '<div class="g20-report-overall"><strong>'+fa(percent)+'٪</strong><span>پیشرفت تمرینات</span><small>'+fa(done)+' انجام‌شده · '+fa(pending)+' باقی‌مانده</small><div class="g20-report-track"><span style="width:'+percent+'%"></span></div></div>'+
-      '<div class="g20-report-stats"><div class="g20-report-stat"><small>روزهای فعال تمرینی</small><strong>'+fa(activeDays)+'</strong></div><div class="g20-report-stat"><small>بهترین استمرار</small><strong>'+fa(bestStreak)+' روز</strong></div></div>'+
+      (activeDays?'<div class="g20-report-stats"><div class="g20-report-stat"><small>روزهای فعال تمرینی</small><strong>'+fa(activeDays)+'</strong></div><div class="g20-report-stat"><small>بهترین استمرار</small><strong>'+fa(bestStreak)+' روز</strong></div></div>':'')+
       (activePlancheGroups.length?'<div class="g20-report-section-title">عملکرد تخصصی · PLANCHE</div>'+plancheRows:'')+
       '<div class="g20-report-next"><b>هدف بعدی</b><span>'+nextText+'</span></div>'+
       '<button type="button" class="g20-report-done">بستن کارنامه</button>';
