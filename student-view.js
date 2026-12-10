@@ -2,6 +2,8 @@
   const SUPABASE_URL='https://ubrafxjpnqtjnjdaskba.supabase.co';
   const SUPABASE_KEY='sb_publishable_hqqbaInJ5kXtySlybUdwjA_i0QHxpV3';
   const $=id=>document.getElementById(id);
+  let activeTrainingReport=null;
+  let activePlancheGroups=[];
   function parseExerciseTitle(rawTitle){
     const normalizeDigits=value=>String(value??'').replace(/[۰-۹٠-٩]/g,ch=>{const fa='۰۱۲۳۴۵۶۷۸۹',ar='٠١٢٣٤٥٦٧٨٩';return String(fa.indexOf(ch)>=0?fa.indexOf(ch):ar.indexOf(ch));});
     let text=normalizeDigits(rawTitle).replace(/[–—]/g,' ').replace(/\s+/g,' ').trim();
@@ -58,6 +60,36 @@
       }
     };
   }
+  const trainingReportStyle=document.createElement('style');
+  trainingReportStyle.id='g20TrainingReportStyle';
+  trainingReportStyle.textContent=`
+    #individualExerciseProgress[role="button"]{cursor:pointer;outline:none;transition:border-color .18s,transform .18s}
+    #individualExerciseProgress[role="button"]:active{transform:scale(.995)}
+    #individualExerciseProgress[role="button"]:focus-visible{border-color:rgba(78,225,255,.75);box-shadow:0 0 0 2px rgba(39,194,255,.16)}
+    .g20-training-report-overlay{position:fixed;inset:0;z-index:100500;display:grid;place-items:center;padding:16px;background:rgba(2,6,12,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+    .g20-training-report-card{width:min(100%,440px);max-height:min(86dvh,720px);overflow:auto;padding:18px;border:1px solid rgba(232,196,107,.26);border-radius:20px;background:linear-gradient(145deg,#202a36,#0c121c 72%);box-shadow:0 28px 80px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.06);color:#f7f8fb}
+    .g20-report-kicker{color:#d8b96d;font:800 8px Montserrat,sans-serif;letter-spacing:1.2px;text-align:center}
+    .g20-report-title-row{display:flex;align-items:center;justify-content:space-between;margin:10px 0 14px}
+    .g20-report-title-row h2{margin:0;color:#f5e8c5;font:800 16px Vazirmatn,sans-serif}
+    .g20-report-close{width:32px;height:32px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.05);color:#e5e7eb;font-size:21px}
+    .g20-report-overall{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;border:1px solid rgba(49,214,244,.22);border-radius:13px;background:rgba(14,165,233,.07)}
+    .g20-report-overall strong{color:#54e6ff;font:900 25px Montserrat,Vazirmatn,sans-serif}
+    .g20-report-overall span{color:#b8c8d6;font:700 10px Vazirmatn,sans-serif}
+    .g20-report-deadline{margin:10px 0 14px;color:#e8c46b;font:700 10px Vazirmatn,sans-serif;text-align:center}
+    .g20-report-section-title{margin:15px 0 8px;color:#e8c46b;font:800 11px Vazirmatn,sans-serif}
+    .g20-report-metric,.g20-report-planche{margin:7px 0;padding:10px;border:1px solid rgba(148,163,184,.14);border-radius:11px;background:rgba(255,255,255,.025)}
+    .g20-report-metric-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+    .g20-report-metric-head strong{color:#e7edf4;font:700 10px Vazirmatn,sans-serif}
+    .g20-report-metric-head b{color:#52e6ff;font:900 11px Montserrat,Vazirmatn,sans-serif}
+    .g20-report-track{height:9px;overflow:hidden;border:1px solid rgba(73,209,255,.19);border-radius:99px;background:#080e17;box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
+    .g20-report-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0ea5e9,#52f2d0);box-shadow:0 0 10px rgba(56,224,255,.28)}
+    .g20-report-track.planche span{background:linear-gradient(90deg,#16a34a,#65f59b)}
+    .g20-report-planche small{display:block;margin-top:6px;color:#9eb0bf;font:600 8px Vazirmatn,sans-serif}
+    .g20-report-empty{padding:10px;color:#aab8c7;font:600 10px Vazirmatn,sans-serif;text-align:center}
+    .g20-report-done{width:100%;height:39px;margin-top:16px;border:1px solid rgba(232,196,107,.42);border-radius:11px;background:linear-gradient(120deg,#d9bd76,#a98543);color:#17140e;font:800 11px Vazirmatn,sans-serif}
+    @media(prefers-reduced-motion:reduce){#individualExerciseProgress[role="button"]{transition:none}}
+  `;
+  document.head.appendChild(trainingReportStyle);
   const exerciseScrollStyle=document.createElement('style');
   exerciseScrollStyle.textContent=`
     #exercisePanel #exerciseList{
@@ -525,13 +557,81 @@
       progress.innerHTML='<div class="g20-individual-progress-head"><span>مسیر پیشرفت</span><strong data-progress-percent>۰٪</strong></div><div class="g20-individual-progress-track" role="progressbar" aria-label="پیشرفت تمرین‌های انفرادی" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="g20-individual-progress-fill" data-progress-fill></span></div><div class="g20-individual-progress-foot"><span data-progress-count></span><span data-progress-remaining></span></div>';
       list.parentNode.insertBefore(progress,list);
     }
-    progress.hidden=!total;
+    progress.hidden=!total&&!activeTrainingReport?.configured;
     progress.dataset.total=String(total);
     updateIndividualExerciseProgress(progress,total,done);
+  }
+  function applyTrainingGoalProgress(report){
+    const progress=$('individualExerciseProgress');if(!progress||!report?.configured)return;
+    const percent=Math.max(0,Math.min(100,Number(report.overall_percent)||0));
+    const fa=value=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:1}).format(value);
+    const head=progress.querySelector('.g20-individual-progress-head span');
+    const percentNode=progress.querySelector('[data-progress-percent]');
+    const fill=progress.querySelector('[data-progress-fill]');
+    const track=progress.querySelector('.g20-individual-progress-track');
+    const count=progress.querySelector('[data-progress-count]');
+    const remaining=progress.querySelector('[data-progress-remaining]');
+    if(head)head.textContent='کارنامه عملکرد';
+    if(percentNode)percentNode.textContent=fa(percent)+'٪';
+    if(fill)fill.style.width=percent+'%';
+    if(track){track.setAttribute('aria-valuenow',String(percent));track.setAttribute('aria-label','درصد کلی پیشرفت اهداف');}
+    if(count)count.textContent='پیشرفت اهداف اختصاصی';
+    if(remaining)remaining.textContent='برای مشاهده جزئیات لمس کن';
+    progress.setAttribute('role','button');progress.setAttribute('tabindex','0');progress.setAttribute('aria-label','باز کردن کارنامه عملکرد');
+    if(!progress.dataset.reportBound){
+      progress.dataset.reportBound='1';
+      progress.addEventListener('click',openTrainingReport);
+      progress.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTrainingReport();}});
+    }
+  }
+  function trainingRemainingLabel(report){
+    const seconds=Math.max(0,Number(report?.remaining_seconds)||0);
+    if(!seconds)return 'مهلت به پایان رسیده است';
+    const days=Math.floor(seconds/86400),hours=Math.floor((seconds%86400)/3600),minutes=Math.floor((seconds%3600)/60);
+    const fa=value=>new Intl.NumberFormat('fa-IR').format(value);
+    return (days?fa(days)+' روز و ':'')+fa(hours)+' ساعت و '+fa(minutes)+' دقیقه باقی‌مانده';
+  }
+  function openTrainingReport(){
+    const old=$('g20TrainingReport');if(old)old.remove();
+    const overlay=document.createElement('div');overlay.id='g20TrainingReport';overlay.className='g20-training-report-overlay';
+    overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','کارنامه عملکرد');
+    const report=activeTrainingReport||{},metrics=Array.isArray(report.metrics)?report.metrics:[];
+    const fa=value=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:1}).format(Number(value)||0);
+    const metricRows=metrics.map(metric=>{
+      const percent=Math.max(0,Math.min(100,Number(metric.percent)||0));
+      return '<article class="g20-report-metric"><div class="g20-report-metric-head"><strong>'+esc(metric.name||'هدف')+'</strong><b>'+fa(percent)+'٪</b></div><div class="g20-report-track"><span style="width:'+percent+'%"></span></div></article>';
+    }).join('');
+    const plancheRows=activePlancheGroups.map(group=>{
+      const percent=group.total?Math.round(group.done/group.total*100):0;
+      return '<article class="g20-report-planche"><div class="g20-report-metric-head"><strong>'+esc(group.name)+'</strong><b>'+fa(percent)+'٪</b></div><div class="g20-report-track planche"><span style="width:'+percent+'%"></span></div><small>'+fa(group.done)+' از '+fa(group.total)+' تمرین انجام‌شده</small></article>';
+    }).join('');
+    const card=document.createElement('section');card.className='g20-training-report-card';
+    card.innerHTML='<div class="g20-report-kicker">GYM20 · POWER · FOCUS · ENERGY</div><div class="g20-report-title-row"><h2>کارنامه عملکرد</h2><button type="button" class="g20-report-close" aria-label="بستن">×</button></div>'+
+      (report.configured?'<div class="g20-report-overall"><strong>'+fa(report.overall_percent)+'٪</strong><span>پیشرفت کلی اهداف</span></div><div class="g20-report-deadline">⏳ '+esc(trainingRemainingLabel(report))+'</div><div class="g20-report-section-title">اهداف اختصاصی</div>'+(metricRows||'<p class="g20-report-empty">هنوز هدفی ثبت نشده است.</p>'):'<p class="g20-report-empty">اهداف اختصاصی هنوز توسط مربی تنظیم نشده‌اند.</p>')+
+      (activePlancheGroups.length?'<div class="g20-report-section-title">تخصصی پلنچ · PLANCHE</div>'+plancheRows:'')+
+      '<button type="button" class="g20-report-done">بستن کارنامه</button>';
+    overlay.appendChild(card);document.body.appendChild(overlay);
+    const close=()=>overlay.remove();
+    overlay.querySelectorAll('.g20-report-close,.g20-report-done').forEach(button=>button.addEventListener('click',close));
+    overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+    const onKey=e=>{if(e.key==='Escape'){close();document.removeEventListener('keydown',onKey);}};
+    document.addEventListener('keydown',onKey);
+    overlay.querySelector('.g20-report-close')?.focus({preventScroll:true});
+  }
+  function buildPlancheGroups(items){
+    const groups=new Map();
+    items.filter(item=>/planche|پلنچ/i.test(String(item.title||''))).forEach(item=>{
+      const movement=parseExerciseTitle(item.title).movement||'Planche';
+      const key=movement.toLocaleLowerCase();
+      if(!groups.has(key))groups.set(key,{name:movement,total:0,done:0});
+      const group=groups.get(key);group.total++;if(item.is_completed)group.done++;
+    });
+    return Array.from(groups.values()).sort((a,b)=>a.name.localeCompare(b.name));
   }
   function syncIndividualExerciseProgress(){
     const progress=$('individualExerciseProgress'),list=$('exerciseList');
     if(!progress||!list||progress.hidden)return;
+    if(activeTrainingReport?.configured){applyTrainingGoalProgress(activeTrainingReport);return;}
     const inputs=Array.from(list.querySelectorAll('input[data-exercise-id]'));
     updateIndividualExerciseProgress(progress,inputs.length,inputs.filter(input=>input.checked).length);
   }
@@ -563,6 +663,12 @@
       const {data,error}=exerciseResult;
       if(error)throw error;
       const allItems=Array.isArray(data)?data:[];
+      activeTrainingReport=null;
+      if(shortCode){
+        const goalResult=await client.rpc('get_student_training_goals_by_code',{p_code:shortCode});
+        if(!goalResult.error)activeTrainingReport=goalResult.data||null;
+        else console.warn('GYM20 training report unavailable:',goalResult.error);
+      }
       const items=selectedTermId?allItems.filter(item=>item.kind!=='group'&&String(item.term_id||'')===String(selectedTermId)):[];
       termExerciseStats.set(String(selectedTermId),items);
       if(String(activeIndicatorTerm?.id||'')===String(selectedTermId)){activeIndicatorExercises=items;renderTermIndicators();}
@@ -597,6 +703,8 @@
       }).join('');
       if(!items.length&&selectedTermId){list.innerHTML='<div class="empty">برای این ترم تمرینی ثبت نشده است.</div>';}
       renderIndividualExerciseProgress(mainItems.length,mainItems.filter(item=>!!item.is_completed).length);
+      activePlancheGroups=buildPlancheGroups(items);
+      if(activeTrainingReport?.configured)applyTrainingGoalProgress(activeTrainingReport);
       const mainRows=Array.from(list.querySelectorAll('.exercise-row'));
       list.style.display='flex';list.style.flexDirection='column';list.style.gap='7px';
       mainRows.forEach(row=>{row.style.flex='0 0 auto';});
@@ -648,8 +756,8 @@
         groupList.innerHTML=(todayGroupItems.length?'<div class="group-exercise-today">'+groupExerciseDayMarkup(todayGroupItems)+'</div>':'')+groupArchiveMarkup;
       }
       groupBox?.classList.toggle('hide',groupItems.length===0);
-      individualBox?.classList.toggle('hide',items.length===0);
-      panel.classList.toggle('hide',items.length===0&&groupItems.length===0);
+      individualBox?.classList.toggle('hide',items.length===0&&!activeTrainingReport?.configured);
+      panel.classList.toggle('hide',items.length===0&&groupItems.length===0&&!activeTrainingReport?.configured);
       list.dataset.loaded='1';if(feedback)feedback.textContent='';
       if(!panel.dataset.bound){
         panel.dataset.bound='1';
