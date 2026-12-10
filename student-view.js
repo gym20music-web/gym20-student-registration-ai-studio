@@ -272,14 +272,14 @@
     if(exerciseWalkerTimer!==null){window.clearInterval(exerciseWalkerTimer);exerciseWalkerTimer=null;}
     const pendingDots=Array.from(box.querySelectorAll('.g20-pending-exercise-dot'));
     if(pendingDots.length>1){
-      let walkerIndex=0,walkerDirection=1;
-      pendingDots[walkerIndex].classList.add('g20-dot-walker-active');
+      const walkerPath=Array.from({length:pendingDots.length},(_,i)=>i)
+        .concat(Array.from({length:Math.max(0,pendingDots.length-2)},(_,i)=>pendingDots.length-2-i));
+      let walkerStep=0;
+      pendingDots[walkerPath[walkerStep]].classList.add('g20-dot-walker-active');
       exerciseWalkerTimer=window.setInterval(()=>{
         pendingDots.forEach(dot=>dot.classList.remove('g20-dot-walker-active'));
-        walkerIndex+=walkerDirection;
-        if(walkerIndex>=pendingDots.length-1){walkerIndex=pendingDots.length-1;walkerDirection=-1;}
-        else if(walkerIndex<=0){walkerIndex=0;walkerDirection=1;}
-        pendingDots[walkerIndex].classList.add('g20-dot-walker-active');
+        walkerStep=(walkerStep+1)%walkerPath.length;
+        pendingDots[walkerPath[walkerStep]].classList.add('g20-dot-walker-active');
       },560);
     }else if(pendingDots.length===1){pendingDots[0].classList.add('g20-dot-walker-active');}
     if(termIndicatorTimer===null)termIndicatorTimer=window.setInterval(renderTermIndicators,30000);
