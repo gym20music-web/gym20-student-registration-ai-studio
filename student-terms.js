@@ -1243,7 +1243,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       const target=Number(row.querySelector('[data-goal-target]')?.value);
       const unit=custom?(row.querySelector('[data-goal-unit]')?.value==='seconds'?'seconds':'reps'):(existing.unit==='seconds'?'seconds':'reps');
       if(!name||!Number.isFinite(target)||target<1||target>10000000){if(status)status.textContent='نام و مقدار هدف باید معتبر و بیشتر از صفر باشند.';return;}
-      goals.push({id,name,target,unit,keywords:custom?[name]:(Array.isArray(existing.keywords)?existing.keywords:[name])});
+      goals.push({id,name,target,unit,keywords:custom?[name,name.replace(/[-_]/g,' ') ]:(Array.isArray(existing.keywords)?existing.keywords:[name])});
     }
     if(!goals.length){if(status)status.textContent='حداقل یک هدف لازم است.';return;}
     const days=Math.round(Number($('stTrainingDeadline')?.value)||10);
