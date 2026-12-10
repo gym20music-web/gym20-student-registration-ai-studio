@@ -4,6 +4,7 @@
   const $=id=>document.getElementById(id);
   let activeTrainingReport=null;
   let activePlancheGroups=[];
+  let activeTermReportItems=[];
   function parseExerciseTitle(rawTitle){
     const normalizeDigits=value=>String(value??'').replace(/[۰-۹٠-٩]/g,ch=>{const fa='۰۱۲۳۴۵۶۷۸۹',ar='٠١٢٣٤٥٦٧٨٩';return String(fa.indexOf(ch)>=0?fa.indexOf(ch):ar.indexOf(ch));});
     let text=normalizeDigits(rawTitle).replace(/[–—]/g,' ').replace(/\s+/g,' ').trim();
@@ -66,27 +67,35 @@
     .g20-term-indicator[data-training-report-trigger]{cursor:pointer;outline:none;transition:border-color .18s,transform .18s,box-shadow .18s}
     .g20-term-indicator[data-training-report-trigger]:active{transform:scale(.985)}
     .g20-term-indicator[data-training-report-trigger]:focus-visible{border-color:rgba(78,225,255,.75);box-shadow:0 0 0 2px rgba(39,194,255,.16),0 0 18px rgba(39,194,255,.12)}
-    .g20-training-report-overlay{position:fixed;inset:0;z-index:100500;display:grid;place-items:center;padding:16px;background:rgba(2,6,12,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-    .g20-training-report-card{width:min(100%,440px);max-height:min(86dvh,720px);overflow:auto;padding:18px;border:1px solid rgba(232,196,107,.26);border-radius:20px;background:linear-gradient(145deg,#202a36,#0c121c 72%);box-shadow:0 28px 80px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.06);color:#f7f8fb}
-    .g20-report-kicker{color:#d8b96d;font:800 8px Montserrat,sans-serif;letter-spacing:1.2px;text-align:center}
-    .g20-report-title-row{display:flex;align-items:center;justify-content:space-between;margin:10px 0 14px}
-    .g20-report-title-row h2{margin:0;color:#f5e8c5;font:800 16px Vazirmatn,sans-serif}
-    .g20-report-close{width:32px;height:32px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.05);color:#e5e7eb;font-size:21px}
-    .g20-report-overall{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;border:1px solid rgba(49,214,244,.22);border-radius:13px;background:rgba(14,165,233,.07)}
-    .g20-report-overall strong{color:#54e6ff;font:900 25px Montserrat,Vazirmatn,sans-serif}
-    .g20-report-overall span{color:#b8c8d6;font:700 10px Vazirmatn,sans-serif}
-    .g20-report-deadline{margin:10px 0 14px;color:#e8c46b;font:700 10px Vazirmatn,sans-serif;text-align:center}
-    .g20-report-section-title{margin:15px 0 8px;color:#e8c46b;font:800 11px Vazirmatn,sans-serif}
-    .g20-report-metric,.g20-report-planche{margin:7px 0;padding:10px;border:1px solid rgba(148,163,184,.14);border-radius:11px;background:rgba(255,255,255,.025)}
-    .g20-report-metric-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-    .g20-report-metric-head strong{color:#e7edf4;font:700 10px Vazirmatn,sans-serif}
-    .g20-report-metric-head b{color:#52e6ff;font:900 11px Montserrat,Vazirmatn,sans-serif}
-    .g20-report-track{height:9px;overflow:hidden;border:1px solid rgba(73,209,255,.19);border-radius:99px;background:#080e17;box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
-    .g20-report-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0ea5e9,#52f2d0);box-shadow:0 0 10px rgba(56,224,255,.28)}
-    .g20-report-track.planche span{background:linear-gradient(90deg,#16a34a,#65f59b)}
-    .g20-report-planche small{display:block;margin-top:6px;color:#9eb0bf;font:600 8px Vazirmatn,sans-serif}
-    .g20-report-empty{padding:10px;color:#aab8c7;font:600 10px Vazirmatn,sans-serif;text-align:center}
-    .g20-report-done{width:100%;height:39px;margin-top:16px;border:1px solid rgba(232,196,107,.42);border-radius:11px;background:linear-gradient(120deg,#d9bd76,#a98543);color:#17140e;font:800 11px Vazirmatn,sans-serif}
+    .g20-training-report-overlay{position:fixed;inset:0;z-index:100500;display:grid;place-items:center;padding:14px;background:rgba(3,8,6,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+    .g20-training-report-card{box-sizing:border-box;width:min(100%,410px);max-height:min(88dvh,700px);overflow:auto;padding:17px;border:1px solid rgba(185,243,107,.17);border-radius:23px;background:radial-gradient(ellipse at 85% 0%,rgba(185,243,107,.09),transparent 38%),linear-gradient(150deg,#1b251f,#101713 72%);box-shadow:0 28px 80px rgba(0,0,0,.66),inset 0 1px rgba(255,255,255,.055);color:#f4f7f3}
+    .g20-report-kicker{color:#a7b5aa;font:800 8px Montserrat,sans-serif;letter-spacing:1.3px;text-align:center}
+    .g20-report-title-row{display:flex;align-items:center;justify-content:space-between;margin:9px 0 13px}
+    .g20-report-title-row h2{margin:0;color:#f4f7f3;font:800 15px Vazirmatn,sans-serif}
+    .g20-report-close{width:31px;height:31px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.045);color:#e5eee7;font-size:21px}
+    .g20-report-overall{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px;padding:14px;border:1px solid rgba(185,243,107,.15);border-radius:16px;background:linear-gradient(120deg,rgba(185,243,107,.075),rgba(255,255,255,.018))}
+    .g20-report-overall strong{grid-column:2;grid-row:1/3;color:#c6ff72;font:900 29px Montserrat,Vazirmatn,sans-serif}
+    .g20-report-overall span{grid-column:1;grid-row:1;color:#e9f1e9;font:800 11px Vazirmatn,sans-serif}
+    .g20-report-overall small{grid-column:1;grid-row:2;color:#9eada2;font:600 9px Vazirmatn,sans-serif}
+    .g20-report-track{grid-column:1/-1;height:7px;overflow:hidden;border-radius:99px;background:#344137;margin-top:7px}
+    .g20-report-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8fc94d,#c6ff72);box-shadow:0 0 12px rgba(185,243,107,.24)}
+    .g20-report-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}
+    .g20-report-stat{padding:11px 12px;border:1px solid rgba(255,255,255,.07);border-radius:14px;background:rgba(255,255,255,.035)}
+    .g20-report-stat small{display:block;color:#9eada2;font:600 9px Vazirmatn,sans-serif}
+    .g20-report-stat strong{display:block;margin-top:3px;color:#f4f7f3;font:900 18px Montserrat,Vazirmatn,sans-serif}
+    .g20-report-section-title{margin:14px 0 7px;color:#c6ff72;font:800 10px Vazirmatn,sans-serif}
+    .g20-report-planche{margin:6px 0;padding:10px 11px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.025)}
+    .g20-report-metric-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+    .g20-report-metric-head strong{color:#e7eee8;font:700 10px Vazirmatn,sans-serif}
+    .g20-report-metric-head b{color:#c6ff72;font:900 10px Montserrat,Vazirmatn,sans-serif}
+    .g20-report-track.planche{height:5px;margin:0;background:#344137}
+    .g20-report-track.planche span{background:linear-gradient(90deg,#8fc94d,#c6ff72)}
+    .g20-report-planche small{display:block;margin-top:6px;color:#9eada2;font:600 8px Vazirmatn,sans-serif}
+    .g20-report-next{margin-top:9px;padding:12px;border:1px solid rgba(185,243,107,.13);border-radius:14px;background:rgba(185,243,107,.055)}
+    .g20-report-next b{display:block;color:#c6ff72;font:800 10px Vazirmatn,sans-serif}
+    .g20-report-next span{display:block;margin-top:4px;color:#e5eee7;font:700 11px Vazirmatn,sans-serif}
+    .g20-report-empty{padding:10px;color:#aab8ad;font:600 10px Vazirmatn,sans-serif;text-align:center}
+    .g20-report-done{width:100%;height:37px;margin-top:12px;border:1px solid rgba(185,243,107,.25);border-radius:11px;background:linear-gradient(110deg,#c6ff72,#8fc94d);color:#14200e;font:800 10px Vazirmatn,sans-serif}
     @media(prefers-reduced-motion:reduce){.g20-term-indicator[data-training-report-trigger]{transition:none}}
   `;
   document.head.appendChild(trainingReportStyle);
@@ -577,16 +586,30 @@
     const old=$('g20TrainingReport');if(old)old.remove();
     const overlay=document.createElement('div');overlay.id='g20TrainingReport';overlay.className='g20-training-report-overlay';
     overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','کارنامه عملکرد');
-    const report=activeTrainingReport||{};
-    const fa=value=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:1}).format(Number(value)||0);
+    const items=Array.isArray(activeTermReportItems)?activeTermReportItems:[];
+    const total=items.length,done=items.filter(item=>!!item.is_completed).length,pending=Math.max(0,total-done);
+    const percent=total?Math.round(done/total*100):0;
+    const fa=value=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:0}).format(Number(value)||0);
+    const completedDays=Array.from(new Set(items.filter(item=>item.is_completed&&item.completed_at).map(item=>tehranDateKey(item.completed_at)).filter(Boolean))).sort();
+    const activeDays=completedDays.length;
+    let bestStreak=0,streak=0,previous=null;
+    completedDays.forEach(day=>{
+      const serial=Math.floor(Date.parse(day+'T12:00:00Z')/86400000);
+      streak=previous!==null&&serial===previous+1?streak+1:1;
+      bestStreak=Math.max(bestStreak,streak);previous=serial;
+    });
     const plancheRows=activePlancheGroups.map(group=>{
-      const percent=group.total?Math.round(group.done/group.total*100):0;
-      return '<article class="g20-report-planche"><div class="g20-report-metric-head"><strong>'+esc(group.name)+'</strong><b>'+fa(percent)+'٪</b></div><div class="g20-report-track planche"><span style="width:'+percent+'%"></span></div><small>'+fa(group.done)+' از '+fa(group.total)+' تمرین انجام‌شده</small></article>';
+      const groupPercent=group.total?Math.round(group.done/group.total*100):0;
+      return '<article class="g20-report-planche"><div class="g20-report-metric-head"><strong>'+esc(group.name)+'</strong><b>'+fa(groupPercent)+'٪</b></div><div class="g20-report-track planche"><span style="width:'+groupPercent+'%"></span></div><small>'+fa(group.done)+' از '+fa(group.total)+' تمرین انجام‌شده</small></article>';
     }).join('');
+    const nextTarget=total&&percent<80?Math.max(0,Math.ceil(total*.8)-done):0;
+    const nextText=total?(percent>=100?'تمام تمرین‌های این ترم را تکمیل کردی؛ فوق‌العاده‌ای!':percent>=80?'از ۸۰٪ عبور کردی؛ به همین قدرت ادامه بده.':'فقط '+fa(nextTarget)+' تمرین تا رسیدن به ۸۰٪ باقی مانده.'):'با ثبت تمرین‌ها، کارنامه‌ات ساخته می‌شود.';
     const card=document.createElement('section');card.className='g20-training-report-card';
     card.innerHTML='<div class="g20-report-kicker">GYM20 · POWER · FOCUS · ENERGY</div><div class="g20-report-title-row"><h2>کارنامه عملکرد</h2><button type="button" class="g20-report-close" aria-label="بستن">×</button></div>'+
-      (report.configured?'<div class="g20-report-overall"><strong>'+fa(report.overall_percent)+'٪</strong><span>پیشرفت مسیر قدرت</span></div>':'<p class="g20-report-empty">مسیر پیشرفت هنوز توسط مربی تنظیم نشده است.</p>')+
-      (activePlancheGroups.length?'<div class="g20-report-section-title">تخصصی پلنچ · PLANCHE</div>'+plancheRows:'')+
+      '<div class="g20-report-overall"><strong>'+fa(percent)+'٪</strong><span>پیشرفت تمرینات</span><small>'+fa(done)+' انجام‌شده · '+fa(pending)+' باقی‌مانده</small><div class="g20-report-track"><span style="width:'+percent+'%"></span></div></div>'+
+      (activeDays?'<div class="g20-report-stats"><div class="g20-report-stat"><small>روزهای فعال تمرینی</small><strong>'+fa(activeDays)+'</strong></div><div class="g20-report-stat"><small>بهترین استمرار</small><strong>'+fa(bestStreak)+' روز</strong></div></div>':'')+
+      (activePlancheGroups.length?'<div class="g20-report-section-title">عملکرد تخصصی · PLANCHE</div>'+plancheRows:'')+
+      '<div class="g20-report-next"><b>هدف بعدی</b><span>'+nextText+'</span></div>'+
       '<button type="button" class="g20-report-done">بستن کارنامه</button>';
     overlay.appendChild(card);document.body.appendChild(overlay);
     const close=()=>{overlay.remove();document.removeEventListener('keydown',onKey);};
@@ -680,6 +703,7 @@
       }).join('');
       if(!items.length&&selectedTermId){list.innerHTML='<div class="empty">برای این ترم تمرینی ثبت نشده است.</div>';}
       renderIndividualExerciseProgress(mainItems.length,mainItems.filter(item=>!!item.is_completed).length);
+      activeTermReportItems=items.slice();
       activePlancheGroups=buildPlancheGroups(items);
       const mainRows=Array.from(list.querySelectorAll('.exercise-row'));
       list.style.display='flex';list.style.flexDirection='column';list.style.gap='7px';
