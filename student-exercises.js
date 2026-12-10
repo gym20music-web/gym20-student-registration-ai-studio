@@ -330,10 +330,15 @@
           '<strong style="display:block;color:#9cff35;font-size:9px;font-weight:900;line-height:1.35;text-shadow:0 0 7px rgba(156,255,53,.38)">✓ انجام‌شده: ' + completedCount.toLocaleString('fa-IR') + '</strong>' +
           '<strong style="display:block;color:#ff1744;font-size:9px;font-weight:900;line-height:1.35;text-shadow:0 0 7px rgba(255,23,68,.5)">● تمرین مانده: ' + pendingCount.toLocaleString('fa-IR') + '</strong>' +
           '</div>' +
-          '<svg role="img" aria-label="' + completedCount.toLocaleString('fa-IR') + ' تمرین انجام‌شده، ' + pendingCount.toLocaleString('fa-IR') + ' تمرین مانده" viewBox="0 0 45 45" width="45" height="45" style="flex:0 0 45px;display:block;overflow:visible;filter:drop-shadow(0 1px 1px rgba(0,0,0,.28))">' +
-          '<circle cx="22.5" cy="22.5" r="19" fill="none" stroke="#f0445d" stroke-width="3.8" opacity=".96"/>' +
-          (completedRatio>0 ? '<circle cx="22.5" cy="22.5" r="19" fill="none" stroke="#16cfc5" stroke-width="3.8" stroke-linecap="round" stroke-dasharray="' + (119.381*completedRatio/100).toFixed(3) + ' 119.381" transform="rotate(-90 22.5 22.5)"/>' : '') +
-          '<circle cx="22.5" cy="22.5" r="16.7" fill="none" stroke="rgba(255,255,255,.10)" stroke-width=".45"/>' +
+          '<svg role="img" aria-label="' + completedCount.toLocaleString('fa-IR') + ' تمرین انجام‌شده، ' + pendingCount.toLocaleString('fa-IR') + ' تمرین مانده" viewBox="0 0 45 45" width="45" height="45" style="flex:0 0 45px;display:block;overflow:visible">' +
+          '<defs>' +
+          '<linearGradient id="g20ProgressTeal" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0b9f9b"/><stop offset="52%" stop-color="#42ded2"/><stop offset="100%" stop-color="#16b9b2"/></linearGradient>' +
+          '<linearGradient id="g20ProgressRed" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#d9475e"/><stop offset="55%" stop-color="#f05b6e"/><stop offset="100%" stop-color="#c83c55"/></linearGradient>' +
+          '</defs>' +
+          '<circle cx="22.5" cy="22.5" r="19" fill="none" stroke="rgba(150,163,171,.19)" stroke-width="3.25"/>' +
+          (pendingCount>0 ? '<circle cx="22.5" cy="22.5" r="19" pathLength="100" fill="none" stroke="url(#g20ProgressRed)" stroke-width="3.25" stroke-linecap="round" stroke-dasharray="' + (100-completedRatio).toFixed(3) + ' 100" stroke-dashoffset="' + (-completedRatio).toFixed(3) + '" transform="rotate(-90 22.5 22.5)"/>' : '') +
+          (completedCount>0 ? '<circle cx="22.5" cy="22.5" r="19" pathLength="100" fill="none" stroke="url(#g20ProgressTeal)" stroke-width="3.25" stroke-linecap="round" stroke-dasharray="' + completedRatio.toFixed(3) + ' 100" transform="rotate(-90 22.5 22.5)"/>' : '') +
+          '<circle cx="22.5" cy="22.5" r="16.9" fill="none" stroke="rgba(255,255,255,.07)" stroke-width=".45"/>' +
           '</svg>' +
           '</div>' +
           (currentRows.length ? currentRows.map((item,index)=>renderExercise(item,index,currentRows.length,true)).join('') : '<p class="hint">برای امروز تمرین در انتظاری ندارید.</p>') +
