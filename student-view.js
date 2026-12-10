@@ -850,6 +850,11 @@
     };
     bindExerciseToggle('groupExerciseToggle','groupExerciseContent');
     bindExerciseToggle('individualExerciseToggle','individualExerciseContent');
+    const reportOpenButton=$('individualExerciseReportOpen');
+    if(reportOpenButton&&!reportOpenButton.dataset.bound){
+      reportOpenButton.dataset.bound='1';
+      reportOpenButton.addEventListener('click',openTrainingReport);
+    }
     const params=new URLSearchParams(location.search);
     const token=params.get('t');
     const pathCode=(location.pathname.match(/\/s\/([0-9a-f]{12})\/?$/i)||[])[1]||'';

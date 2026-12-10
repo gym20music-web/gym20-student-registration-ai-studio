@@ -7,7 +7,7 @@
 <title>برنامه کلاس‌های من | GYM20</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://ubrafxjpnqtjnjdaskba.supabase.co" crossorigin>
-<link rel="preload" href="/student-view.js?v=20261211-training-report-v1" as="script" fetchpriority="high">
+<link rel="preload" href="/student-view.js?v=20261211-training-report-v2" as="script" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
@@ -548,17 +548,22 @@ label{font-size:10px;color:var(--gold);font-weight:700}select{width:100%;height:
  .exercise-box{display:flex;flex-direction:column;gap:7px;margin:0 0 9px;padding:8px;border:1px solid rgba(214,179,90,.16);border-radius:11px;background:linear-gradient(145deg,rgba(255,255,255,.035),rgba(255,255,255,.012))}
  .exercise-box:last-of-type{margin-bottom:0}
  .exercise-section-toggle{min-height:34px!important;height:34px!important;padding:5px 10px!important;border-color:rgba(214,179,90,.28)!important;border-radius:9px!important;background:linear-gradient(180deg,#202a39,#141b27)!important;color:#f1e8d4!important;font-size:10px!important;font-weight:750!important}
- .exercise-section-toggle>span:first-child{display:flex;align-items:center;gap:6px;min-width:0}
+ .exercise-section-heading{display:flex;align-items:center;gap:6px;min-width:0}
+ .exercise-report-open{display:flex;align-items:center;justify-content:space-between;flex:1;min-width:0;text-align:right}
+ .exercise-report-open>span:first-child{display:flex;align-items:center;gap:6px;min-width:0}
+ .exercise-section-expand{display:flex;align-items:center;justify-content:center;flex:0 0 34px;width:34px;height:34px;min-height:34px;padding:4px;border:1px solid rgba(214,179,90,.28);border-radius:9px;background:linear-gradient(180deg,#202a39,#141b27);color:#f1e8d4;font-size:15px}
+ .exercise-section-expand[aria-expanded="true"] .exercise-panel-chevron{transform:rotate(180deg)}
+ .exercise-panel-chevron{transition:transform .18s ease}
  .exercise-section-count{margin-inline-start:auto;color:#e8c46b;font:700 9px Montserrat,Vazirmatn,sans-serif;white-space:nowrap}
  .exercise-panel-chevron{flex:0 0 22px}
  .exercise-section-content{padding:2px 1px 1px}
  .group-exercise-title{justify-content:flex-start}
- @media(max-width:520px){.exercise-box{padding:6px;gap:6px}.exercise-section-toggle{height:32px!important;min-height:32px!important;font-size:9px!important}}
+ @media(max-width:520px){.exercise-box{padding:6px;gap:6px}.exercise-section-toggle{height:32px!important;min-height:32px!important;font-size:9px!important}.exercise-section-expand{height:32px;min-height:32px;width:32px;flex-basis:32px}}
 </style></head>
 <body><main><div class="brand">GYM20 · POWER · FOCUS · ENERGY</div>
 <header><h1>برنامه کلاس‌های من</h1><div id="studentName" class="muted">در حال دریافت برنامه…</div><div id="pushControls" class="push-controls hide"><button type="button" id="pushToggle" class="push-toggle">فعال‌سازی اعلان کلاس‌ها</button><span id="pushStatus" class="push-status" aria-live="polite"></span></div></header>
 <section id="termPanel" class="card hide"><select id="termSelect"></select><p id="termMeta" class="muted"></p></section>
-<section class="card"><div id="schedule" class="empty">در حال بارگذاری…</div></section><section id="exercisePanel" class="card hide"><div id="groupExerciseBox" class="exercise-box hide"><button type="button" id="groupExerciseToggle" class="term-select-trigger exercise-section-toggle" aria-expanded="false" aria-controls="groupExerciseContent"><span>👥 تمرین‌های گروهی</span><span id="groupExerciseCount" class="exercise-section-count">۰ تمرین</span><span class="exercise-panel-chevron">⌄</span></button><div id="groupExerciseContent" class="exercise-section-content" hidden><div id="groupExerciseList" class="group-exercise-list"></div></div></div><div id="individualExerciseBox" class="exercise-box"><button type="button" id="individualExerciseToggle" class="term-select-trigger exercise-section-toggle" aria-expanded="false" aria-controls="individualExerciseContent"><span>🤸🏻‍♂️ تمرین‌های انفرادی</span><span id="individualExerciseCount" class="exercise-section-count">۰ تمرین · ۰ انجام‌شده</span><span class="exercise-panel-chevron">⌄</span></button><div id="individualExerciseContent" class="exercise-section-content" hidden><div id="exerciseList" class="exercise-list"></div><div id="exerciseArchive" class="exercise-archive"></div></div></div><div id="exerciseFeedback" class="exercise-feedback" aria-live="polite"></div></section>
+<section class="card"><div id="schedule" class="empty">در حال بارگذاری…</div></section><section id="exercisePanel" class="card hide"><div id="groupExerciseBox" class="exercise-box hide"><button type="button" id="groupExerciseToggle" class="term-select-trigger exercise-section-toggle" aria-expanded="false" aria-controls="groupExerciseContent"><span>👥 تمرین‌های گروهی</span><span id="groupExerciseCount" class="exercise-section-count">۰ تمرین</span><span class="exercise-panel-chevron">⌄</span></button><div id="groupExerciseContent" class="exercise-section-content" hidden><div id="groupExerciseList" class="group-exercise-list"></div></div></div><div id="individualExerciseBox" class="exercise-box"><div class="exercise-section-heading"><button type="button" id="individualExerciseReportOpen" class="term-select-trigger exercise-section-toggle exercise-report-open" aria-label="باز کردن کارنامه عملکرد"><span>🤸🏻‍♂️ تمرین‌های انفرادی</span><span id="individualExerciseCount" class="exercise-section-count">۰ تمرین · ۰ انجام‌شده</span></button><button type="button" id="individualExerciseToggle" class="exercise-section-expand" aria-expanded="false" aria-controls="individualExerciseContent" aria-label="نمایش تمرین‌ها"><span class="exercise-panel-chevron">⌄</span></button></div><div id="individualExerciseContent" class="exercise-section-content" hidden><div id="exerciseList" class="exercise-list"></div><div id="exerciseArchive" class="exercise-archive"></div></div></div><div id="exerciseFeedback" class="exercise-feedback" aria-live="polite"></div></section>
 <footer class="muted" style="text-align:center">آکادمی ورزشی GYM20</footer></main>
 <script>
 (function(){
@@ -611,7 +616,7 @@ label{font-size:10px;color:var(--gold);font-weight:700}select{width:100%;height:
     history.replaceState(null,"","/s/"+code+location.hash);
   }
 })();;
-</script><script defer src="/student-view.js?v=20261211-training-report-v1"></script>
+</script><script defer src="/student-view.js?v=20261211-training-report-v2"></script>
 
 </body></html>
 
