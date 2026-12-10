@@ -873,6 +873,9 @@
       }
       integratedSection.replaceChildren(notifyCard,groupCard,individualCard);
       integratedTab.appendChild(integratedSection);
+      // Re-apply visibility after the cards reach their final DOM location. The
+      // student-selected event can arrive before this lazy integration is attached.
+      syncGroupExerciseCardVisibility(String($('stStudentSelected')?.dataset.studentId||''));
       const legacyCard=panel.querySelector('.gym20-exercises-panel');
       if(legacyCard)legacyCard.hidden=true;
       panel.hidden=true;
@@ -897,6 +900,14 @@
       const row=event.target.closest('.gym20-ex-catalog-row'),check=row?.querySelector('[data-catalog-exercise]');
       if(check&&!check.checked){check.checked=true;row.classList.add('is-selected');}
     });
+    // Keep the group card synchronized with the actual integrated picker, not
+    // only with the async student-selected event (which may race DOM attachment).
+    const selectedStudentNode=$('stStudentSelected');
+    if(selectedStudentNode&&!window.gym20ExerciseGroupVisibilityObserver){
+      const visibilityObserver=new MutationObserver(()=>syncGroupExerciseCardVisibility(String(selectedStudentNode.dataset.studentId||'')));
+      visibilityObserver.observe(selectedStudentNode,{attributes:true,attributeFilter:['data-student-id']});
+      window.gym20ExerciseGroupVisibilityObserver=visibilityObserver;
+    }
     groupToggle.addEventListener('click',toggleGroupManager);
     individualToggle.addEventListener('click',()=>{
       const open=individualPanel.hidden;
