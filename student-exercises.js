@@ -756,6 +756,7 @@
     // exercise student select is the authoritative selection.
     const studentId=String(integratedPicker?context.studentId:($('gym20ExerciseStudentSelect')?.value||''));
     if(!studentId){
+      syncGroupExerciseCardVisibility('');
       currentStudentId='';
       currentTermId='';
       const list=$('gym20ExerciseList');
