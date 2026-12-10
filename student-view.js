@@ -273,7 +273,7 @@
     const pendingDots=Array.from(box.querySelectorAll('.g20-pending-exercise-dot'));
     if(pendingDots.length>1){
       const walkerPath=Array.from({length:pendingDots.length},(_,i)=>i)
-        .concat(Array.from({length:Math.max(0,pendingDots.length-2)},(_,i)=>pendingDots.length-2-i));
+        .concat(Array.from({length:pendingDots.length-1},(_,i)=>pendingDots.length-2-i));
       let walkerStep=0;
       pendingDots[walkerPath[walkerStep]].classList.add('g20-dot-walker-active');
       exerciseWalkerTimer=window.setInterval(()=>{
