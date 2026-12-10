@@ -313,9 +313,9 @@
     const term=activeIndicatorTerm,sessions=Array.isArray(term?.sessions)?term.sessions:[],now=Date.now();
     const exercises=Array.isArray(activeIndicatorExercises)?activeIndicatorExercises:[],exerciseDone=exercises.filter(item=>!!item.is_completed).length;
     const nextSession=sessions.map(session=>({session,start:Date.parse(session.starts_at||'')})).filter(item=>Number.isFinite(item.start)&&item.start>now).sort((a,b)=>a.start-b.start)[0]?.session||null;
-    box.innerHTML='<section class="g20-term-indicator"><div class="g20-term-indicator-title">تمرین‌ها</div>'+exerciseOrbitSvg(exercises.length,exerciseDone)+'<div class="g20-term-indicator-legend"><span><i class="pending"></i>تمرینات انجام نشده</span></div></section>'+
+    box.innerHTML='<section class="g20-term-indicator"><div class="g20-term-indicator-title">تمرین‌ها</div>'+exerciseOrbitSvg(exercises.length,exerciseDone)+'<div class="g20-term-indicator-legend"><span><i class="pending"></i>'+termFa(exercises.length-exerciseDone)+' تمرین انجام نشده</span></div></section>'+
       '<section class="g20-term-indicator"><div class="g20-term-indicator-title">جلسات</div>'+sessionOrbitSvg(sessions,now)+'<div class="g20-term-indicator-legend"><span><i class="pending"></i>برگزارشده</span><span><i class="done"></i>باقی‌مانده</span></div></section>'+
-      '<section class="g20-term-indicator"><div class="g20-term-indicator-title">زمان</div>'+countdownOrbitSvg(nextSession,now)+'<div class="g20-term-indicator-legend"><span><i class="left"></i>باقی‌مانده</span><span><i class="elapsed"></i>سپری‌شده</span></div></section>';
+      '<section class="g20-term-indicator"><div class="g20-term-indicator-title">جلسه بعدی</div>'+countdownOrbitSvg(nextSession,now)+'<div class="g20-term-indicator-legend"><span><i class="left"></i>باقی‌مانده</span><span><i class="elapsed"></i>سپری‌شده</span></div></section>';
     const reportTrigger=box.querySelector('.g20-term-indicator');
     if(reportTrigger){
       reportTrigger.dataset.trainingReportTrigger='1';
