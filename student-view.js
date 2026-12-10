@@ -215,7 +215,7 @@
   function installTermIndicatorStyles(){
     if(document.getElementById('g20TermIndicatorStyles'))return;
     const style=document.createElement('style');style.id='g20TermIndicatorStyles';
-    style.textContent='      .g20-term-indicators{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%;margin:9px 0 2px;direction:rtl}      .g20-term-indicator{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:7px 3px 6px;border:1px solid rgba(150,170,190,.13);border-radius:11px;background:linear-gradient(145deg,rgba(30,39,49,.92),rgba(17,23,31,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 5px 13px rgba(0,0,0,.13)}      .g20-term-indicator-title{font:800 9px Vazirmatn,sans-serif;color:#dce4e9;white-space:nowrap}      .g20-term-indicator svg{display:block;width:min(100%,108px);height:auto;overflow:visible}      .g20-term-indicator-legend{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 6px;min-height:17px;color:#aab6c0;font:600 7px Vazirmatn,sans-serif;line-height:1.5;text-align:center}      .g20-term-indicator-legend span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}      .g20-term-indicator-legend i{display:inline-block;width:5px;height:5px;border-radius:50%;box-shadow:0 0 5px currentColor}      .g20-term-indicator-legend .done{color:#43f59a;background:#43f59a}.g20-term-indicator-legend .pending{color:#ff405c;background:#ff405c}      .g20-term-indicator-legend .elapsed{color:#43f59a;background:#43f59a}.g20-term-indicator-legend .left{color:#39c8ff;background:#39c8ff}      @media(max-width:380px){.g20-term-indicators{gap:5px;margin-top:7px}.g20-term-indicator{padding:6px 2px 5px;border-radius:9px}.g20-term-indicator-title{font-size:8px}.g20-term-indicator svg{width:min(100%,88px)}.g20-term-indicator-legend{font-size:6.5px;gap:2px 4px}}      @media(prefers-reduced-motion:reduce){.g20-term-indicator svg *{transition:none!important}}';
+    style.textContent='      .g20-term-indicators{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%;margin:9px 0 2px;direction:rtl}      .g20-term-indicator{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:7px 3px 6px;border:1px solid rgba(150,170,190,.13);border-radius:11px;background:linear-gradient(145deg,rgba(30,39,49,.92),rgba(17,23,31,.96));box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 5px 13px rgba(0,0,0,.13)}      .g20-term-indicator-title{font:800 9px Vazirmatn,sans-serif;color:#dce4e9;white-space:nowrap}      .g20-term-indicator svg{display:block;width:min(100%,108px);height:auto;overflow:visible}      .g20-term-indicator-legend{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 6px;min-height:17px;color:#aab6c0;font:600 7px Vazirmatn,sans-serif;line-height:1.5;text-align:center}      .g20-term-indicator-legend span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}      .g20-term-indicator-legend i{display:inline-block;width:5px;height:5px;border-radius:50%;box-shadow:0 0 5px currentColor}      .g20-pending-exercise-dot{opacity:.42;transition:opacity .16s,filter .16s}.g20-pending-exercise-dot.g20-dot-walker-active{opacity:1;filter:drop-shadow(0 0 3px #ff405c);animation:g20ExerciseDotBlink .52s ease-out}@keyframes g20ExerciseDotBlink{0%{opacity:.35}35%{opacity:1}100%{opacity:.42}}      .g20-term-indicator-legend .done{color:#43f59a;background:#43f59a}.g20-term-indicator-legend .pending{color:#ff405c;background:#ff405c}      .g20-term-indicator-legend .elapsed{color:#43f59a;background:#43f59a}.g20-term-indicator-legend .left{color:#39c8ff;background:#39c8ff}      @media(max-width:380px){.g20-term-indicators{gap:5px;margin-top:7px}.g20-term-indicator{padding:6px 2px 5px;border-radius:9px}.g20-term-indicator-title{font-size:8px}.g20-term-indicator svg{width:min(100%,88px)}.g20-term-indicator-legend{font-size:6.5px;gap:2px 4px}}      @media(prefers-reduced-motion:reduce){.g20-term-indicator svg *{transition:none!important}}';
     document.head.appendChild(style);
   }
   function ensureTermIndicators(){
@@ -231,14 +231,14 @@
   }
   function termFa(value){return Number(value||0).toLocaleString('fa-IR');}
   function exerciseOrbitSvg(total,completed){
-    const count=Math.max(0,Number(total)||0),done=Math.max(0,Math.min(count,Number(completed)||0));
+    const count=Math.max(0,Number(total)||0),done=Math.max(0,Math.min(count,Number(completed)||0)),pending=Math.max(0,count-done);
     const dots=[];
     if(count){
       const spacing=(Math.PI*2*36)/count,rad=Math.max(.85,Math.min(3.1,spacing*.29));
-      for(let i=0;i<count;i++){const angle=(i/count)*Math.PI*2-Math.PI/2,x=55+36*Math.cos(angle),y=55+36*Math.sin(angle);dots.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+rad.toFixed(2)+'" fill="'+(i<done?'#43F59A':'#FF405C')+'"/>');}
+      for(let i=0;i<count;i++){const angle=(i/count)*Math.PI*2-Math.PI/2,x=55+36*Math.cos(angle),y=55+36*Math.sin(angle),isPending=i>=done;dots.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+rad.toFixed(2)+'" fill="'+(isPending?'#FF405C':'#43F59A')+'"'+(isPending?' class="g20-pending-exercise-dot"':'')+'/>');}
     }
     const mainSize=count>99?12:16;
-    return '<svg viewBox="0 0 110 110" role="img" aria-label="'+termFa(done)+' تمرین انجام‌شده از '+termFa(count)+' تمرین"><circle cx="55" cy="55" r="36" fill="none" stroke="#34404A" stroke-width="1" opacity=".8"/>'+dots.join('')+'<circle cx="55" cy="55" r="24" fill="#17212A"/><text x="55" y="53" fill="#55F5A3" font-size="'+mainSize+'" font-weight="800" text-anchor="middle">'+termFa(done)+'</text><text x="55" y="66" fill="#AEBBC3" font-size="8" text-anchor="middle">از '+termFa(count)+'</text></svg>';
+    return '<svg viewBox="0 0 110 110" role="img" aria-label="'+termFa(count)+' کل تمرینات؛ '+termFa(pending)+' تمرین انجام نشده"><circle cx="55" cy="55" r="36" fill="none" stroke="#34404A" stroke-width="1" opacity=".8"/>'+dots.join('')+'<circle cx="55" cy="55" r="24" fill="#17212A"/><text x="55" y="51" fill="#AEBBC3" font-size="'+mainSize+'" font-weight="800" text-anchor="middle">'+termFa(count)+'</text><text x="55" y="64" fill="#AEBBC3" font-size="7.2" text-anchor="middle">کل تمرینات</text></svg>';
   }
   function sessionOrbitSvg(sessions,now){
     const rows=Array.isArray(sessions)?sessions:[],count=rows.length,doneRows=rows.filter(s=>['present','absent','excused','makeup','cancelled'].includes(s.attendance)||((Number.isFinite(Date.parse(s.ends_at||'')))&&Date.parse(s.ends_at)<=now));
@@ -254,20 +254,34 @@
     const totalHours=Number.isFinite(start)&&remaining>0?Math.ceil(remaining/3600000):0,passed=nextSession?Math.max(0,12-Math.min(12,totalHours)):0,dots=[];
     for(let i=0;i<12;i++){const angle=(i/12)*Math.PI*2-Math.PI/2,x=55+36*Math.cos(angle),y=55+36*Math.sin(angle),color=!nextSession?'#35424D':(i<passed?'#43F59A':'#39C8FF');dots.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="3.1" fill="'+color+'"/>');}
     if(!nextSession)return '<svg viewBox="0 0 110 110" role="img" aria-label="جلسه آینده مشخص نشده"><circle cx="55" cy="55" r="36" fill="none" stroke="#34404A" stroke-width="1"/>'+dots.join('')+'<circle cx="55" cy="55" r="24" fill="#17212A"/><text x="55" y="58" fill="#AEBBC3" font-size="17" font-weight="800" text-anchor="middle">—</text></svg>';
-    let label='',fontSize=9;
-    if(remaining<3600000){const minutes=Math.max(1,Math.ceil(remaining/60000));label=termFa(minutes)+' دقیقه باقی مانده';fontSize=8;}
-    else if(remaining<86400000){const hours=Math.max(1,Math.floor(remaining/3600000));label=termFa(hours)+' ساعت باقی مانده';fontSize=8;}
-    else {const hours=Math.floor(remaining/3600000),minutes=Math.floor((remaining%3600000)/60000);label=termFa(hours)+':'+String(minutes).padStart(2,'0');fontSize=12;}
-    return '<svg viewBox="0 0 110 110" role="img" aria-label="'+label+' تا جلسه بعدی"><circle cx="55" cy="55" r="36" fill="none" stroke="#34404A" stroke-width="1"/>'+dots.join('')+'<circle cx="55" cy="55" r="24" fill="#17212A"/><text x="55" y="58" fill="#39C8FF" font-size="'+fontSize+'" font-weight="800" text-anchor="middle">'+label+'</text></svg>';
+    let value='',unit='',fontSize=17;
+    if(remaining<3600000){value=termFa(Math.max(1,Math.ceil(remaining/60000)));unit='دقیقه';}
+    else if(remaining<86400000){value=termFa(Math.max(1,Math.floor(remaining/3600000)));unit='ساعت';}
+    else {const hours=Math.floor(remaining/3600000),minutes=Math.floor((remaining%3600000)/60000);value=termFa(hours)+':'+String(minutes).padStart(2,'0');unit='ساعت';fontSize=12;}
+    const label=value+' '+unit+' باقی مانده';
+    return '<svg viewBox="0 0 110 110" role="img" aria-label="'+label+' تا جلسه بعدی"><circle cx="55" cy="55" r="36" fill="none" stroke="#34404A" stroke-width="1"/>'+dots.join('')+'<circle cx="55" cy="55" r="24" fill="#17212A"/><text x="55" y="48" fill="#39C8FF" font-size="'+fontSize+'" font-weight="800" text-anchor="middle">'+value+'</text><text x="55" y="60" fill="#AEBBC3" font-size="7.5" text-anchor="middle">'+unit+'</text><text x="55" y="70" fill="#AEBBC3" font-size="7" text-anchor="middle">باقی‌مانده</text></svg>';
   }
   function renderTermIndicators(){
     const box=ensureTermIndicators();if(!box)return;
     const term=activeIndicatorTerm,sessions=Array.isArray(term?.sessions)?term.sessions:[],now=Date.now();
     const exercises=Array.isArray(activeIndicatorExercises)?activeIndicatorExercises:[],exerciseDone=exercises.filter(item=>!!item.is_completed).length;
     const nextSession=sessions.map(session=>({session,start:Date.parse(session.starts_at||'')})).filter(item=>Number.isFinite(item.start)&&item.start>now).sort((a,b)=>a.start-b.start)[0]?.session||null;
-    box.innerHTML='<section class="g20-term-indicator"><div class="g20-term-indicator-title">تمرین‌ها</div>'+exerciseOrbitSvg(exercises.length,exerciseDone)+'<div class="g20-term-indicator-legend"><span><i class="done"></i>انجام‌شده</span><span><i class="pending"></i>باقی‌مانده</span></div></section>'+
+    box.innerHTML='<section class="g20-term-indicator"><div class="g20-term-indicator-title">تمرین‌ها</div>'+exerciseOrbitSvg(exercises.length,exerciseDone)+'<div class="g20-term-indicator-legend"><span><i class="pending"></i>تمرینات انجام نشده</span></div></section>'+
       '<section class="g20-term-indicator"><div class="g20-term-indicator-title">جلسات</div>'+sessionOrbitSvg(sessions,now)+'<div class="g20-term-indicator-legend"><span><i class="pending"></i>برگزارشده</span><span><i class="done"></i>باقی‌مانده</span></div></section>'+
       '<section class="g20-term-indicator"><div class="g20-term-indicator-title">زمان</div>'+countdownOrbitSvg(nextSession,now)+'<div class="g20-term-indicator-legend"><span><i class="left"></i>باقی‌مانده</span><span><i class="elapsed"></i>سپری‌شده</span></div></section>';
+    if(exerciseWalkerTimer!==null){window.clearInterval(exerciseWalkerTimer);exerciseWalkerTimer=null;}
+    const pendingDots=Array.from(box.querySelectorAll('.g20-pending-exercise-dot'));
+    if(pendingDots.length>1){
+      let walkerIndex=0,walkerDirection=1;
+      pendingDots[walkerIndex].classList.add('g20-dot-walker-active');
+      exerciseWalkerTimer=window.setInterval(()=>{
+        pendingDots.forEach(dot=>dot.classList.remove('g20-dot-walker-active'));
+        walkerIndex+=walkerDirection;
+        if(walkerIndex>=pendingDots.length-1){walkerIndex=pendingDots.length-1;walkerDirection=-1;}
+        else if(walkerIndex<=0){walkerIndex=0;walkerDirection=1;}
+        pendingDots[walkerIndex].classList.add('g20-dot-walker-active');
+      },560);
+    }else if(pendingDots.length===1){pendingDots[0].classList.add('g20-dot-walker-active');}
     if(termIndicatorTimer===null)termIndicatorTimer=window.setInterval(renderTermIndicators,30000);
   }
 
@@ -371,6 +385,7 @@
   }
   let terms=[];
   let termIndicatorTimer=null;
+  let exerciseWalkerTimer=null;
   let activeIndicatorTerm=null;
   let activeIndicatorExercises=[];
   const termExerciseStats=new Map();
