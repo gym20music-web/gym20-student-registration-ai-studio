@@ -611,10 +611,10 @@
       (activePlancheGroups.length?'<div class="g20-report-section-title">تخصصی پلنچ · PLANCHE</div>'+plancheRows:'')+
       '<button type="button" class="g20-report-done">بستن کارنامه</button>';
     overlay.appendChild(card);document.body.appendChild(overlay);
-    const close=()=>overlay.remove();
+    const close=()=>{overlay.remove();document.removeEventListener('keydown',onKey);};
+    const onKey=e=>{if(e.key==='Escape')close();};
     overlay.querySelectorAll('.g20-report-close,.g20-report-done').forEach(button=>button.addEventListener('click',close));
     overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
-    const onKey=e=>{if(e.key==='Escape'){close();document.removeEventListener('keydown',onKey);}};
     document.addEventListener('keydown',onKey);
     overlay.querySelector('.g20-report-close')?.focus({preventScroll:true});
   }
