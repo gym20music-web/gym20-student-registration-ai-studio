@@ -7,7 +7,7 @@
 <title>برنامه کلاس‌های من | GYM20</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://ubrafxjpnqtjnjdaskba.supabase.co" crossorigin>
-<link rel="preload" href="/student-view.js?v=20261210-term-tabs-v2" as="script" fetchpriority="high">
+<link rel="preload" href="/student-view.js?v=20261210-term-tabs-v3" as="script" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
@@ -32,7 +32,7 @@ label{font-size:10px;color:var(--gold);font-weight:700}select{width:100%;height:
 .push-test{display:none;border:1px solid #4c8b72;border-radius:8px;background:#132b25;color:#a7f3d0;font:700 10px Vazirmatn,sans-serif;padding:6px 9px;cursor:pointer}
 .push-test.visible{display:inline-flex}
 .term-select-wrap{position:relative;width:100%;margin-top:4px}
-.term-select-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;inset:auto!important}
+.term-select-native{display:none!important}
 .term-select-trigger{width:100%;height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 10px;border:1px solid rgba(214,179,90,.28);border-radius:9px;background:linear-gradient(180deg,#202a39,#141b27);color:#f1e8d4;font:600 11px Vazirmatn,sans-serif;text-align:right;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .term-select-trigger:focus-visible,.view-btn:focus-visible{outline:2px solid rgba(232,196,107,.65);outline-offset:2px}
 .term-select-arrow{color:#d9c28b;font-size:15px;transition:transform .2s ease}
@@ -50,7 +50,7 @@ label{font-size:10px;color:var(--gold);font-weight:700}select{width:100%;height:
 @media(max-width:520px){.term-select-trigger{height:32px;font-size:10px}.term-wheel-list{padding:89px 9px}.term-wheel-item{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.term-wheel-item{transition:none!important}.term-wheel-list{scroll-behavior:auto!important}}
 /* Compact one-line term buttons; the native select remains the data source. */
-.term-select-tabs{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;width:100%;margin-top:4px;overflow-x:auto;overflow-y:hidden;padding:2px 1px 5px;scrollbar-width:none;-webkit-overflow-scrolling:touch;direction:rtl}
+.term-select-tabs{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;width:100%;margin-top:4px;overflow-x:auto;overflow-y:hidden;padding:2px 1px 5px;scrollbar-width:none;-webkit-overflow-scrolling:touch;direction:rtl;overscroll-behavior-x:contain;scrollbar-gutter:stable}
 .term-select-tabs::-webkit-scrollbar{display:none}
 .term-select-tabs .term-tab{flex:0 0 auto;min-width:0;min-height:34px;padding:6px 14px;border:1px solid rgba(205,215,228,.16);border-radius:9px;background:linear-gradient(145deg,rgba(35,45,59,.92),rgba(19,26,37,.96));color:#aeb9c8;font:600 10px Vazirmatn,sans-serif;white-space:nowrap;cursor:pointer;transition:background .18s,border-color .18s,color .18s,transform .18s; -webkit-tap-highlight-color:transparent}
 .term-select-tabs .term-tab:active{transform:scale(.97)}
