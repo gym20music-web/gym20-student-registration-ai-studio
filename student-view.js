@@ -183,12 +183,12 @@
     select.dataset.customized='1';
     const wrap=document.createElement('div');wrap.className='term-select-wrap';
     select.parentNode.insertBefore(wrap,select);wrap.appendChild(select);select.classList.add('term-select-native');
-    const tabs=document.createElement('div');tabs.className='term-select-tabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','انتخاب ترم');
+    const tabs=document.createElement('div');tabs.className='term-select-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','انتخاب ترم');
     wrap.appendChild(tabs);
     const sync=()=>{
       tabs.querySelectorAll('.term-tab').forEach(button=>{
         const active=button.dataset.value===String(select.value);
-        button.setAttribute('aria-pressed',String(active));
+        button.setAttribute('role','tab');button.setAttribute('aria-selected',String(active));button.setAttribute('aria-pressed',String(active));
         button.classList.toggle('is-active',active);
       });
     };
@@ -201,12 +201,13 @@
       options.forEach(option=>{
         const button=document.createElement('button');
         button.type='button';button.className='term-tab';button.dataset.value=option.value;
-        button.textContent=option.textContent;button.setAttribute('aria-pressed',String(option.value===select.value));
+        button.textContent=option.textContent;button.title=option.textContent;button.setAttribute('role','tab');button.setAttribute('aria-selected',String(option.value===select.value));button.setAttribute('aria-pressed',String(option.value===select.value));
         button.addEventListener('click',()=>{
           if(select.value===option.value)return;
           select.value=option.value;
           select.dispatchEvent(new Event('change',{bubbles:true}));
           sync();
+          button.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});
         });
         tabs.appendChild(button);
       });
