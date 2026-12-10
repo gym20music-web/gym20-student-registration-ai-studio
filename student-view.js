@@ -251,8 +251,9 @@
   }
   function countdownOrbitSvg(nextSession,now){
     const start=nextSession?Date.parse(nextSession.starts_at||''):NaN,remaining=Number.isFinite(start)?Math.max(0,start-now):0;
-    const totalHours=Number.isFinite(start)&&remaining>0?Math.ceil(remaining/3600000):0,passed=nextSession?Math.max(0,12-Math.min(12,totalHours)):0,dots=[];
-    for(let i=0;i<12;i++){const angle=(i/12)*Math.PI*2-Math.PI/2,x=55+36*Math.cos(angle),y=55+36*Math.sin(angle),color=!nextSession?'#35424D':(i<passed?'#43F59A':'#39C8FF');dots.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="3.1" fill="'+color+'"/>');}
+    const totalHours=Number.isFinite(start)&&remaining>0?Math.ceil(remaining/3600000):0,dotCount=nextSession?Math.max(12,totalHours):12,passed=nextSession?Math.max(0,dotCount-Math.min(dotCount,totalHours)):0,dots=[];
+    const dotRadius=Math.max(.65,Math.min(3.1,3.1*Math.sqrt(12/dotCount)));
+    for(let i=0;i<dotCount;i++){const angle=(i/dotCount)*Math.PI*2-Math.PI/2,x=55+36*Math.cos(angle),y=55+36*Math.sin(angle),color=!nextSession?'#35424D':(i<passed?'#43F59A':'#39C8FF');dots.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+dotRadius.toFixed(2)+'" fill="'+color+'"/>');}
     if(!nextSession)return '<svg viewBox="0 0 110 110" role="img" aria-label="جلسه آینده مشخص نشده"><circle cx="55" cy="55" r="36" fill="none" stroke="#34404A" stroke-width="1"/>'+dots.join('')+'<circle cx="55" cy="55" r="24" fill="#17212A"/><text x="55" y="58" fill="#AEBBC3" font-size="17" font-weight="800" text-anchor="middle">—</text></svg>';
     let value='',unit='',fontSize=17;
     if(remaining<3600000){value=termFa(Math.max(1,Math.ceil(remaining/60000)));unit='دقیقه';}
