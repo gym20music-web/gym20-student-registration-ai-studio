@@ -180,8 +180,10 @@
       select.value='';
       termSelect.innerHTML='<option value="">ابتدا هنرجو را از بخش بالا انتخاب کنید</option>';
       termSelect.disabled=true;list.innerHTML='';say('');
-      const individual=$('gym20ExerciseIndividualPanel'),toggle=$('gym20ExerciseIndividualToggle');
-      if(individual)individual.hidden=true;if(toggle)toggle.setAttribute('aria-expanded','false');
+      const individual=$('gym20ExerciseIndividualPanel'),toggle=$('gym20ExerciseIndividualToggle'),card=toggle?.closest('.gym20-exercise-individual-card');
+      if(individual)individual.hidden=true;
+      if(toggle){toggle.setAttribute('aria-expanded','false');const chevron=toggle.querySelector('.gym20-exercise-panel-chevron');if(chevron)chevron.textContent='⌄';}
+      if(card)card.hidden=true;
       return;
     }
     await loadStudentTermsForExercises(studentId,detail.terms);
@@ -190,8 +192,10 @@
     const preferredTerm=hasTopTerm?termId:String(termSelect.value||'');
     termSelect.value=preferredTerm;
     currentTermId=preferredTerm;
-    const individual=$('gym20ExerciseIndividualPanel'),toggle=$('gym20ExerciseIndividualToggle');
-    if(individual)individual.hidden=false;if(toggle)toggle.setAttribute('aria-expanded','true');
+    const individual=$('gym20ExerciseIndividualPanel'),toggle=$('gym20ExerciseIndividualToggle'),card=toggle?.closest('.gym20-exercise-individual-card');
+    if(card)card.hidden=false;
+    if(individual)individual.hidden=true;
+    if(toggle){toggle.setAttribute('aria-expanded','false');const chevron=toggle.querySelector('.gym20-exercise-panel-chevron');if(chevron)chevron.textContent='⌄';}
     if(preferredTerm)await loadStudentExercisesAdmin();
     else{list.innerHTML='<p class="hint">برای این هنرجو ترمی ثبت نشده است.</p>';say('');}
   }
@@ -745,7 +749,11 @@
       currentStudentId='';
       currentTermId='';
       const list=$('gym20ExerciseList');
+      const toggle=$('gym20ExerciseIndividualToggle'),card=toggle?.closest('.gym20-exercise-individual-card'),individual=$('gym20ExerciseIndividualPanel');
       if(list)list.innerHTML='';
+      if(individual)individual.hidden=true;
+      if(toggle){toggle.setAttribute('aria-expanded','false');const chevron=toggle.querySelector('.gym20-exercise-panel-chevron');if(chevron)chevron.textContent='⌄';}
+      if(card)card.hidden=true;
       return Promise.resolve();
     }
     return syncIntegratedStudent({
@@ -819,6 +827,7 @@
     const individualToggle=document.createElement('button');
     individualToggle.type='button';individualToggle.id='gym20ExerciseIndividualToggle';individualToggle.className='gym20-group-toggle';
     individualToggle.setAttribute('aria-expanded','false');individualToggle.innerHTML='<span>🤸🏻‍♂️ تمرین‌های انفرادی</span><span class="gym20-exercise-panel-chevron" aria-hidden="true">⌄</span>';
+    individualCard.hidden=true;
     const individualPanel=document.createElement('div');
     individualPanel.id='gym20ExerciseIndividualPanel';individualPanel.className='gym20-group-panel';individualPanel.hidden=true;
     const catalogHost=document.createElement('div');catalogHost.innerHTML=buildExerciseCatalogMarkup();
