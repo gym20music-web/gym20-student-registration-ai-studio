@@ -712,7 +712,8 @@
       // This avoids an initial request with no term ID, which used to delay individual tasks.
       const updateTermOptions=(selectedId)=>{
         const select=$('termSelect');
-        select.innerHTML=terms.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.term_name)+'</option>').join('');
+        const orderedTerms=[...terms].sort((a,b)=>{const aDate=Date.parse(a.start_date||'');const bDate=Date.parse(b.start_date||'');return Number.isFinite(aDate)&&Number.isFinite(bDate)?aDate-bDate:0;});
+        select.innerHTML=orderedTerms.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.term_name)+'</option>').join('');
         select.value=terms.some(t=>String(t.id)===String(selectedId))?selectedId:terms[0].id;
         select._gym20RenderWheel?.();
       };
