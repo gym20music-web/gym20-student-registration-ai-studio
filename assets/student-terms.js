@@ -811,7 +811,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       '<div id="stSchedule" class="st-hide">'+
       '<div class="st-card">'+
       '<div id="stDraftTable" class="st-table-wrap"></div><div class="st-actions"><button class="st-btn primary" type="button" id="stPublish">ثبت نهایی</button></div></div>'+
-      '</div><section id="stTrainingGoalsCard" class="st-card st-training-goals" hidden><div class="st-title">🎯 اهداف عملکرد اختصاصی هنرجو</div><p class="st-muted">مقدار هدف فقط در پنل مدیریت نمایش داده می‌شود؛ هنرجو درصد پیشرفت را می‌بیند.</p><div id="stTrainingGoalsList" class="st-training-goals-list"></div><div class="st-training-deadline"><label for="stTrainingDeadline">مهلت انجام اهداف (روز)</label><input id="stTrainingDeadline" type="number" min="1" max="365" step="1" value="10"></div><label class="st-training-restart"><input id="stTrainingRestartDeadline" type="checkbox"> شروع مجدد مهلت از امروز</label><div class="st-actions"><button type="button" class="st-btn" id="stTrainingGoalAdd">＋ افزودن هدف جدید</button><button type="button" class="st-btn primary" id="stTrainingGoalSave">ذخیره اهداف و مهلت</button></div><div id="stTrainingGoalStatus" class="st-muted" role="status" aria-live="polite"></div></section></div>'+
+      '</div><section id="stTrainingGoalsCard" class="st-card st-training-goals" hidden><div class="st-title">🎯 اهداف عملکرد اختصاصی هنرجو</div><div id="stTrainingGoalsList" class="st-training-goals-list"></div><div class="st-training-deadline"><label for="stTrainingDeadline">مهلت انجام اهداف (روز)</label><input id="stTrainingDeadline" type="number" min="1" max="365" step="1" value="10"></div><label class="st-training-restart"><input id="stTrainingRestartDeadline" type="checkbox"> شروع مجدد مهلت از امروز</label><div class="st-actions"><button type="button" class="st-btn" id="stTrainingGoalAdd">＋ افزودن هدف جدید</button><button type="button" class="st-btn primary" id="stTrainingGoalSave">ذخیره اهداف و مهلت</button></div><div id="stTrainingGoalStatus" class="st-muted" role="status" aria-live="polite"></div></section></div>'+
       '<div id="stFeedback" class="request-feedback" role="status" aria-live="polite"></div>';
     const save=$('autoCommitBtn');work.insertBefore(p,save||null);
     /* Student menu stays inside its picker so its position and theme remain scoped to the admin panel. */
@@ -928,23 +928,37 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     const trainingGoalsStyle=document.createElement('style');
     trainingGoalsStyle.id='stTrainingGoalsStyle';
     trainingGoalsStyle.textContent=`
-      #studentTermsTab .st-training-goals{margin-top:12px;padding:14px;border:1px solid rgba(67,205,255,.2);background:linear-gradient(145deg,rgba(21,30,42,.96),rgba(12,17,26,.98));}
+      #studentTermsTab .st-training-goals{margin-top:8px;padding:10px;border:1px solid rgba(67,205,255,.2);background:linear-gradient(145deg,rgba(21,30,42,.96),rgba(12,17,26,.98));}
       #studentTermsTab .st-training-goals[hidden]{display:none!important}
-      #studentTermsTab .st-training-goals-list{display:grid;gap:8px;margin:10px 0}
-      #studentTermsTab .st-training-goal-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(88px,.8fr) minmax(95px,.75fr) auto;gap:8px;align-items:end;padding:9px;border:1px solid rgba(148,163,184,.16);border-radius:11px;background:rgba(255,255,255,.025)}
-      #studentTermsTab .st-training-goal-row strong{display:block;color:#e8c46b;font:800 11px Vazirmatn,sans-serif;padding-bottom:8px}
-      #studentTermsTab .st-training-goal-row label,#studentTermsTab .st-training-deadline label{display:block;margin-bottom:4px;color:#aab8c7;font:700 9px Vazirmatn,sans-serif}
-      #studentTermsTab .st-training-goal-row input,#studentTermsTab .st-training-goal-row select,#studentTermsTab .st-training-deadline input{width:100%;min-width:0;height:35px;box-sizing:border-box;border:1px solid rgba(148,163,184,.25);border-radius:8px;background:#151e2a;color:#f4f6fa;padding:5px 8px;font:700 11px Vazirmatn,sans-serif}
-      #studentTermsTab .st-training-goal-name-input{margin-top:1px}
-      #studentTermsTab .st-training-goal-remove{height:34px;min-width:34px;border:1px solid rgba(248,113,113,.35);border-radius:8px;background:rgba(127,29,29,.18);color:#fb7185;font-size:16px}
-      #studentTermsTab .st-training-deadline{max-width:180px;margin:12px 0}
-      #studentTermsTab #stTrainingGoalStatus{min-height:18px;margin-top:7px}
-      #studentTermsTab .st-training-restart{display:flex;align-items:center;gap:7px;margin:8px 0;color:#c5d0dc;font:600 9px Vazirmatn,sans-serif}
-      #studentTermsTab .st-training-restart input{width:14px;height:14px;accent-color:#e8c46b}
-      @media(max-width:520px){#studentTermsTab .st-training-goal-row{grid-template-columns:minmax(0,1fr) minmax(95px,.8fr);gap:7px}#studentTermsTab .st-training-goal-row .st-training-goal-unit{grid-column:1}#studentTermsTab .st-training-goal-remove{grid-column:2;grid-row:2;justify-self:end;width:34px}}
+      #studentTermsTab .st-training-goals>.st-title{margin:0 0 7px;font-size:11px;line-height:1.6}
+      #studentTermsTab .st-training-goals-list{display:grid;gap:5px;margin:7px 0}
+      #studentTermsTab .st-training-goal-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(112px,auto) auto;gap:7px;align-items:center;padding:6px 8px;border:1px solid rgba(148,163,184,.16);border-radius:8px;background:rgba(255,255,255,.025)}
+      #studentTermsTab .st-training-goal-name{min-width:0}
+      #studentTermsTab .st-training-goal-row strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e8c46b;font:800 10px Montserrat,Vazirmatn,sans-serif;letter-spacing:.01em}
+      #studentTermsTab .st-training-goal-row label,#studentTermsTab .st-training-deadline label{display:block;margin:0 0 3px;color:#aab8c7;font:700 8px Vazirmatn,sans-serif;line-height:1.3}
+      #studentTermsTab .st-training-target-control{display:flex;align-items:center;gap:5px;min-width:0}
+      #studentTermsTab .st-training-goal-target input[data-goal-target]{width:62px!important;min-width:62px!important;max-width:62px!important;height:25px!important;min-height:25px!important;box-sizing:border-box;border:1px solid rgba(148,163,184,.25);border-radius:6px;background:#151e2a;color:#f4f6fa;padding:2px 5px;text-align:center;font:700 10px Montserrat,Vazirmatn,sans-serif}
+      #studentTermsTab .st-training-unit-label{min-width:31px;color:#9bd8e8;font:700 9px Montserrat,sans-serif;text-align:left}
+      #studentTermsTab .st-training-goal-target select[data-goal-unit]{width:53px!important;min-width:53px!important;max-width:53px!important;height:25px!important;min-height:25px!important;padding:1px 3px!important;font:700 9px Montserrat,sans-serif!important}
+      #studentTermsTab .st-training-goal-name-input{width:100%;height:25px!important;min-height:25px!important;margin:0;padding:2px 5px!important;font-size:9px!important}
+      #studentTermsTab .st-training-goal-remove{height:25px;min-width:25px;width:25px;padding:0;border:1px solid rgba(248,113,113,.35);border-radius:6px;background:rgba(127,29,29,.18);color:#fb7185;font-size:15px;line-height:1}
+      #studentTermsTab .st-training-deadline{display:flex;align-items:center;gap:8px;max-width:220px;margin:7px 0}
+      #studentTermsTab .st-training-deadline label{margin:0;white-space:nowrap}
+      #studentTermsTab .st-training-deadline input{width:58px!important;min-width:58px!important;height:25px!important;min-height:25px!important;padding:2px 5px!important;font-size:10px!important}
+      #studentTermsTab #stTrainingGoalStatus{min-height:14px;margin-top:4px;font-size:8px}
+      #studentTermsTab .st-training-restart{display:flex;align-items:center;gap:6px;margin:6px 0;color:#c5d0dc;font:600 8px Vazirmatn,sans-serif}
+      #studentTermsTab .st-training-restart input{width:13px;height:13px;accent-color:#e8c46b}
+      #studentTermsTab .st-training-goals .st-actions{gap:6px;margin-top:6px}
+      #studentTermsTab .st-training-goals .st-actions .st-btn{min-height:26px;height:26px;padding:2px 9px;font-size:9px}
       html[data-theme="light"] #studentTermsTab .st-training-goals{background:#fff!important;border-color:#dce3eb!important}
       html[data-theme="light"] #studentTermsTab .st-training-goal-row{background:#f8fafc!important;border-color:#dce3eb!important}
       html[data-theme="light"] #studentTermsTab .st-training-goal-row input,html[data-theme="light"] #studentTermsTab .st-training-goal-row select,html[data-theme="light"] #studentTermsTab .st-training-deadline input{background:#fff!important;color:#263545!important;border-color:#cbd5e1!important}
+      @media(max-width:520px){
+        #studentTermsTab .st-training-goal-row{grid-template-columns:minmax(0,1fr) auto auto;gap:5px;padding:5px 6px}
+        #studentTermsTab .st-training-goal-row strong{font-size:9px}
+        #studentTermsTab .st-training-goal-target input[data-goal-target]{width:54px!important;min-width:54px!important;max-width:54px!important}
+        #studentTermsTab .st-training-goal-target select[data-goal-unit]{width:48px!important;min-width:48px!important;max-width:48px!important}
+      }
     `;
     document.head.appendChild(trainingGoalsStyle);
     bindJalaliDates(p);
@@ -1192,20 +1206,22 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   }
 
   const DEFAULT_TRAINING_GOALS=[
-    {id:'pushups',name:'پوش‌آپ',target:500,unit:'reps',keywords:['push-up','push up','pushup','pushups','پوش آپ','پوش‌آپ']},
-    {id:'pullups',name:'پول‌آپ',target:250,unit:'reps',keywords:['pull-up','pull up','pullup','pullups','پول آپ','پول‌آپ','بارفیکس']},
-    {id:'squats',name:'اسکات',target:400,unit:'reps',keywords:['squat','squats','اسکات']},
-    {id:'handstand',name:'هنداستند هلد',target:3600,unit:'seconds',keywords:['handstand','hand stand','هنداستند','هند استند']},
-    {id:'plank',name:'پلانک',target:3600,unit:'seconds',keywords:['plank','پلانک']}
+    {id:'pushups',name:'Push-Up',target:500,unit:'reps',keywords:['push-up','push up','pushup','pushups','پوش آپ','پوش‌آپ']},
+    {id:'pullups',name:'Pull-Up',target:250,unit:'reps',keywords:['pull-up','pull up','pullup','pullups','پول آپ','پول‌آپ','بارفیکس']},
+    {id:'squats',name:'Squat',target:400,unit:'reps',keywords:['squat','squats','اسکات']},
+    {id:'handstand',name:'Handstand Hold',target:3600,unit:'seconds',keywords:['handstand','hand stand','هنداستند','هند استند']},
+    {id:'plank',name:'Plank',target:3600,unit:'seconds',keywords:['plank','پلانک']}
   ];
   function renderTrainingGoals(){
     const list=$('stTrainingGoalsList');if(!list)return;
     list.innerHTML=S.trainingGoals.map(goal=>{
       const custom=String(goal.id||'').startsWith('custom-');
+      const defaultGoal=DEFAULT_TRAINING_GOALS.find(item=>String(item.id)===String(goal.id));
+      const displayName=custom?goal.name:(defaultGoal?.name||goal.name);
+      const unit=goal.unit==='seconds'?'Sec':'Reps';
       return '<div class="st-training-goal-row" data-goal-id="'+esc(goal.id)+'">'+
-        '<div class="st-training-goal-name">'+(custom?'<label>نام هدف</label><input class="st-training-goal-name-input" data-goal-name maxlength="60" value="'+esc(goal.name||'')+'" placeholder="مثلاً ماسل‌آپ">':'<strong>'+esc(goal.name)+'</strong>')+'</div>'+
-        '<div class="st-training-goal-target"><label>مقدار هدف</label><input data-goal-target type="number" min="1" max="10000000" step="1" value="'+esc(goal.target)+'"></div>'+
-        '<div class="st-training-goal-unit"><label>واحد</label>'+(custom?'<select data-goal-unit><option value="reps" '+(goal.unit!=='seconds'?'selected':'')+'>تکرار</option><option value="seconds" '+(goal.unit==='seconds'?'selected':'')+'>ثانیه</option></select>':'<strong>'+ (goal.unit==='seconds'?'زمان · ثانیه':'تکرار')+'</strong>')+'</div>'+
+        '<div class="st-training-goal-name">'+(custom?'<label>نام هدف</label><input class="st-training-goal-name-input" data-goal-name maxlength="60" value="'+esc(goal.name||'')+'" placeholder="مثلاً Muscle-Up">':'<strong>'+esc(displayName)+'</strong>')+'</div>'+
+        '<div class="st-training-goal-target"><label>مقدار هدف</label><div class="st-training-target-control"><input data-goal-target type="number" min="1" max="10000000" step="1" value="'+esc(goal.target)+'">'+(custom?'<select data-goal-unit aria-label="واحد هدف"><option value="reps" '+(goal.unit!=='seconds'?'selected':'')+'>Reps</option><option value="seconds" '+(goal.unit==='seconds'?'selected':'')+'>Sec</option></select>':'<span class="st-training-unit-label">'+unit+'</span>')+'</div></div>'+
         (custom?'<button type="button" class="st-training-goal-remove" data-remove-goal aria-label="حذف هدف" title="حذف هدف">×</button>':'')+
       '</div>';
     }).join('');
@@ -1225,7 +1241,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       S.trainingGoalsStudentId=studentId;
       $('stTrainingDeadline').value=String(S.trainingDeadlineDays);
       renderTrainingGoals();
-      if(status)status.textContent=data?.started_at?'اهداف ذخیره‌شده این هنرجو':'اهداف پیش‌فرض آماده‌اند؛ پس از ذخیره، مهلت شروع می‌شود.';
+      if(status)status.textContent='';
     }catch(error){
       if(S.studentId!==studentId)return;
       S.trainingGoals=DEFAULT_TRAINING_GOALS.map(x=>({...x,keywords:[...x.keywords]}));
@@ -1243,7 +1259,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     for(const row of rows){
       const id=row.dataset.goalId||'',existing=S.trainingGoals.find(x=>String(x.id)===id)||{};
       const custom=id.startsWith('custom-');
-      const name=custom?String(row.querySelector('[data-goal-name]')?.value||'').trim():String(existing.name||'').trim();
+      const name=custom?String(row.querySelector('[data-goal-name]')?.value||'').trim():String(DEFAULT_TRAINING_GOALS.find(item=>String(item.id)===id)?.name||existing.name||'').trim();
       const target=Number(row.querySelector('[data-goal-target]')?.value);
       const unit=custom?(row.querySelector('[data-goal-unit]')?.value==='seconds'?'seconds':'reps'):(existing.unit==='seconds'?'seconds':'reps');
       if(!name||!Number.isFinite(target)||target<1||target>10000000){if(status)status.textContent='نام و مقدار هدف باید معتبر و بیشتر از صفر باشند.';return;}
