@@ -1,5 +1,5 @@
 (() => {
-  const TAB='studentTermsTab', S={students:[],enrollments:[],terms:[],allPublishedSessions:[],studentId:'',termId:'',term:null,draftId:'',rows:[],manualDates:[],publishedId:null,publishedReadOnly:false,sessions:[],termEnrollmentIds:[],reminderDraft:{},pushTemplatesLoaded:false};
+  const TAB='studentTermsTab', S={students:[],enrollments:[],terms:[],allPublishedSessions:[],studentId:'',termId:'',term:null,draftId:'',rows:[],manualDates:[],publishedId:null,publishedReadOnly:false,sessions:[],termEnrollmentIds:[],reminderDraft:{},pushTemplatesLoaded:false,trainingGoals:[],trainingDeadlineDays:10,trainingStartedAt:null,trainingGoalsStudentId:''};
   const $=id=>document.getElementById(id);
   const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fa=v=>Number(v||0).toLocaleString('fa-IR');
@@ -811,7 +811,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       '<div id="stSchedule" class="st-hide">'+
       '<div class="st-card">'+
       '<div id="stDraftTable" class="st-table-wrap"></div><div class="st-actions"><button class="st-btn primary" type="button" id="stPublish">ثبت نهایی</button></div></div>'+
-      '</div></div>'+
+      '</div><section id="stTrainingGoalsCard" class="st-card st-training-goals" hidden><div class="st-title">🎯 اهداف عملکرد اختصاصی هنرجو</div><p class="st-muted">مقدار هدف فقط در پنل مدیریت نمایش داده می‌شود؛ هنرجو درصد پیشرفت را می‌بیند.</p><div id="stTrainingGoalsList" class="st-training-goals-list"></div><div class="st-training-deadline"><label for="stTrainingDeadline">مهلت انجام اهداف (روز)</label><input id="stTrainingDeadline" type="number" min="1" max="365" step="1" value="10"></div><div class="st-actions"><button type="button" class="st-btn" id="stTrainingGoalAdd">＋ افزودن هدف جدید</button><button type="button" class="st-btn primary" id="stTrainingGoalSave">ذخیره اهداف و مهلت</button></div><div id="stTrainingGoalStatus" class="st-muted" role="status" aria-live="polite"></div></section></div>'+
       '<div id="stFeedback" class="request-feedback" role="status" aria-live="polite"></div>';
     const save=$('autoCommitBtn');work.insertBefore(p,save||null);
     /* Student menu stays inside its picker so its position and theme remain scoped to the admin panel. */
@@ -925,6 +925,26 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     reminderLabelCenterCss.textContent='#stPushCard .st-reminder-label-row{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:center!important}#stPushCard .st-reminder-label-row label{display:block!important;width:100%!important;text-align:center!important;justify-self:stretch!important}';
     document.head.appendChild(reminderLabelCenterCss);
 
+    const trainingGoalsStyle=document.createElement('style');
+    trainingGoalsStyle.id='stTrainingGoalsStyle';
+    trainingGoalsStyle.textContent=`
+      #studentTermsTab .st-training-goals{margin-top:12px;padding:14px;border:1px solid rgba(67,205,255,.2);background:linear-gradient(145deg,rgba(21,30,42,.96),rgba(12,17,26,.98));}
+      #studentTermsTab .st-training-goals[hidden]{display:none!important}
+      #studentTermsTab .st-training-goals-list{display:grid;gap:8px;margin:10px 0}
+      #studentTermsTab .st-training-goal-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(88px,.8fr) minmax(95px,.75fr) auto;gap:8px;align-items:end;padding:9px;border:1px solid rgba(148,163,184,.16);border-radius:11px;background:rgba(255,255,255,.025)}
+      #studentTermsTab .st-training-goal-row strong{display:block;color:#e8c46b;font:800 11px Vazirmatn,sans-serif;padding-bottom:8px}
+      #studentTermsTab .st-training-goal-row label,#studentTermsTab .st-training-deadline label{display:block;margin-bottom:4px;color:#aab8c7;font:700 9px Vazirmatn,sans-serif}
+      #studentTermsTab .st-training-goal-row input,#studentTermsTab .st-training-goal-row select,#studentTermsTab .st-training-deadline input{width:100%;min-width:0;height:35px;box-sizing:border-box;border:1px solid rgba(148,163,184,.25);border-radius:8px;background:#151e2a;color:#f4f6fa;padding:5px 8px;font:700 11px Vazirmatn,sans-serif}
+      #studentTermsTab .st-training-goal-name-input{margin-top:1px}
+      #studentTermsTab .st-training-goal-remove{height:34px;min-width:34px;border:1px solid rgba(248,113,113,.35);border-radius:8px;background:rgba(127,29,29,.18);color:#fb7185;font-size:16px}
+      #studentTermsTab .st-training-deadline{max-width:180px;margin:12px 0}
+      #studentTermsTab #stTrainingGoalStatus{min-height:18px;margin-top:7px}
+      @media(max-width:520px){#studentTermsTab .st-training-goal-row{grid-template-columns:minmax(0,1fr) minmax(95px,.8fr);gap:7px}#studentTermsTab .st-training-goal-row .st-training-goal-unit{grid-column:1}#studentTermsTab .st-training-goal-remove{grid-column:2;grid-row:2;justify-self:end;width:34px}}
+      html[data-theme="light"] #studentTermsTab .st-training-goals{background:#fff!important;border-color:#dce3eb!important}
+      html[data-theme="light"] #studentTermsTab .st-training-goal-row{background:#f8fafc!important;border-color:#dce3eb!important}
+      html[data-theme="light"] #studentTermsTab .st-training-goal-row input,html[data-theme="light"] #studentTermsTab .st-training-goal-row select,html[data-theme="light"] #studentTermsTab .st-training-deadline input{background:#fff!important;color:#263545!important;border-color:#cbd5e1!important}
+    `;
+    document.head.appendChild(trainingGoalsStyle);
     bindJalaliDates(p);
     enhanceAllSelects(p);
     const selectObserver=new MutationObserver(records=>records.forEach(rec=>{if(rec.type!=='childList')return;if(rec.target.tagName==='SELECT')refreshCustomSelect(rec.target);rec.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches?.('#studentTermsTab select'))enhanceSelect(n);n.querySelectorAll?.('#studentTermsTab select,select').forEach(enhanceSelect);}});}));
@@ -932,6 +952,9 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     initTermCalendars(p);
     bindJalaliDates(p);
       const todayFa=jalaliInput(localDate(new Date()));$('stStart').value=todayFa;$('stEnd').value=todayFa;syncTermName();$('stPublish').textContent='ثبت نهایی';
+    $('stTrainingGoalAdd').addEventListener('click',()=>{S.trainingGoals.push({id:'custom-'+Date.now(),name:'',target:100,unit:'reps',keywords:[]});renderTrainingGoals();});
+    $('stTrainingGoalsList').addEventListener('click',e=>{const remove=e.target.closest('[data-remove-goal]');if(!remove)return;const row=remove.closest('[data-goal-id]');S.trainingGoals=S.trainingGoals.filter(goal=>String(goal.id)!==String(row?.dataset.goalId||''));renderTrainingGoals();});
+    $('stTrainingGoalSave').addEventListener('click',saveTrainingGoals);
     $('stStudentTrigger').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const menu=$('stStudentMenu');const open=menu.hidden;menu.hidden=!open;$('stStudentTrigger').setAttribute('aria-expanded',String(open));});
     $('stStudentMenu').addEventListener('click',e=>{const item=e.target.closest('[data-student-id]');if(!item)return;const id=String(item.dataset.studentId||'');S.studentId=id;const student=S.students.find(x=>String(x.id)===id);$('stStudentSelected').dataset.studentId=id;$('stStudentSelected').textContent=student?.full_name||item.querySelector('span')?.textContent?.trim()||'انتخاب هنرجو…';$('stStudentMenu').hidden=true;$('stStudentTrigger').setAttribute('aria-expanded','false');$('stStudentMenu').querySelectorAll('[data-student-id]').forEach(x=>x.classList.toggle('selected',String(x.dataset.studentId)===id));loadStudent(id);});
     document.addEventListener('pointerdown',e=>{if(!e.target.closest('.st-student-picker')){$('stStudentMenu').hidden=true;$('stStudentTrigger').setAttribute('aria-expanded','false');}});
@@ -1166,6 +1189,74 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     finally{button.disabled=false;button.textContent=original;}
   }
 
+  const DEFAULT_TRAINING_GOALS=[
+    {id:'pushups',name:'پوش‌آپ',target:500,unit:'reps',keywords:['push-up','push up','pushup','pushups','پوش آپ','پوش‌آپ']},
+    {id:'pullups',name:'پول‌آپ',target:250,unit:'reps',keywords:['pull-up','pull up','pullup','pullups','پول آپ','پول‌آپ','بارفیکس']},
+    {id:'squats',name:'اسکات',target:400,unit:'reps',keywords:['squat','squats','اسکات']},
+    {id:'handstand',name:'هنداستند هلد',target:3600,unit:'seconds',keywords:['handstand','hand stand','هنداستند','هند استند']},
+    {id:'plank',name:'پلانک',target:3600,unit:'seconds',keywords:['plank','پلانک']}
+  ];
+  function renderTrainingGoals(){
+    const list=$('stTrainingGoalsList');if(!list)return;
+    list.innerHTML=S.trainingGoals.map(goal=>{
+      const custom=String(goal.id||'').startsWith('custom-');
+      return '<div class="st-training-goal-row" data-goal-id="'+esc(goal.id)+'">'+
+        '<div class="st-training-goal-name">'+(custom?'<label>نام هدف</label><input class="st-training-goal-name-input" data-goal-name maxlength="60" value="'+esc(goal.name||'')+'" placeholder="مثلاً ماسل‌آپ">':'<strong>'+esc(goal.name)+'</strong>')+'</div>'+
+        '<div class="st-training-goal-target"><label>مقدار هدف</label><input data-goal-target type="number" min="1" max="10000000" step="1" value="'+esc(goal.target)+'"></div>'+
+        '<div class="st-training-goal-unit"><label>واحد</label>'+(custom?'<select data-goal-unit><option value="reps" '+(goal.unit!=='seconds'?'selected':'')+'>تکرار</option><option value="seconds" '+(goal.unit==='seconds'?'selected':'')+'>ثانیه</option></select>':'<strong>'+ (goal.unit==='seconds'?'زمان · ثانیه':'تکرار')+'</strong>')+'</div>'+
+        (custom?'<button type="button" class="st-training-goal-remove" data-remove-goal aria-label="حذف هدف" title="حذف هدف">×</button>':'')+
+      '</div>';
+    }).join('');
+  }
+  async function loadTrainingGoals(studentId){
+    const card=$('stTrainingGoalsCard');if(!card)return;
+    card.hidden=!studentId;
+    if(!studentId){S.trainingGoals=[];S.trainingGoalsStudentId='';return;}
+    const status=$('stTrainingGoalStatus');if(status)status.textContent='در حال دریافت اهداف…';
+    try{
+      const {data,error}=await db().from('student_training_goals').select('goals,deadline_days,started_at').eq('student_id',studentId).maybeSingle();
+      if(error)throw error;
+      S.trainingGoals=Array.isArray(data?.goals)?data.goals:DEFAULT_TRAINING_GOALS.map(x=>({...x,keywords:[...x.keywords]}));
+      S.trainingDeadlineDays=Math.min(365,Math.max(1,Number(data?.deadline_days)||10));
+      S.trainingStartedAt=data?.started_at||null;
+      S.trainingGoalsStudentId=studentId;
+      $('stTrainingDeadline').value=String(S.trainingDeadlineDays);
+      renderTrainingGoals();
+      if(status)status.textContent=data?.started_at?'اهداف ذخیره‌شده این هنرجو':'اهداف پیش‌فرض آماده‌اند؛ پس از ذخیره، مهلت شروع می‌شود.';
+    }catch(error){
+      S.trainingGoals=DEFAULT_TRAINING_GOALS.map(x=>({...x,keywords:[...x.keywords]}));
+      S.trainingDeadlineDays=10;S.trainingGoalsStudentId=studentId;
+      $('stTrainingDeadline').value='10';renderTrainingGoals();
+      if(status)status.textContent='دریافت اهداف ناموفق بود: '+(error.message||'خطای اتصال');
+      console.warn('GYM20 training goals load failed:',error);
+    }
+  }
+  async function saveTrainingGoals(){
+    const status=$('stTrainingGoalStatus'),button=$('stTrainingGoalSave');
+    if(!S.studentId||S.trainingGoalsStudentId!==S.studentId){if(status)status.textContent='ابتدا یک هنرجو انتخاب کنید.';return;}
+    const rows=Array.from($('stTrainingGoalsList')?.querySelectorAll('.st-training-goal-row')||[]);
+    const goals=[];
+    for(const row of rows){
+      const id=row.dataset.goalId||'',existing=S.trainingGoals.find(x=>String(x.id)===id)||{};
+      const custom=id.startsWith('custom-');
+      const name=custom?String(row.querySelector('[data-goal-name]')?.value||'').trim():String(existing.name||'').trim();
+      const target=Number(row.querySelector('[data-goal-target]')?.value);
+      const unit=custom?(row.querySelector('[data-goal-unit]')?.value==='seconds'?'seconds':'reps'):(existing.unit==='seconds'?'seconds':'reps');
+      if(!name||!Number.isFinite(target)||target<1||target>10000000){if(status)status.textContent='نام و مقدار هدف باید معتبر و بیشتر از صفر باشند.';return;}
+      goals.push({id,name,target,unit,keywords:custom?[name]:(Array.isArray(existing.keywords)?existing.keywords:[name])});
+    }
+    if(!goals.length){if(status)status.textContent='حداقل یک هدف لازم است.';return;}
+    const days=Math.round(Number($('stTrainingDeadline')?.value)||10);
+    if(!Number.isInteger(days)||days<1||days>365){if(status)status.textContent='مهلت باید بین ۱ تا ۳۶۵ روز باشد.';return;}
+    const oldText=button?.textContent;if(button){button.disabled=true;button.textContent='در حال ذخیره…';}
+    try{
+      const {error}=await db().from('student_training_goals').upsert({student_id:S.studentId,goals,deadline_days:days,updated_at:new Date().toISOString()},{onConflict:'student_id'});
+      if(error)throw error;
+      S.trainingGoals=goals;S.trainingDeadlineDays=days;
+      if(status)status.textContent='اهداف و مهلت این هنرجو ذخیره شد ✓';
+    }catch(error){if(status)status.textContent='ذخیره انجام نشد: '+(error.message||'خطای اتصال');}
+    finally{if(button){button.disabled=false;button.textContent=oldText||'ذخیره اهداف و مهلت';}}
+  }
   async function loadStudents(){
     try{say('در حال دریافت هنرجویان…');const {data,error}=await db().from('students').select('id,full_name,phone,birth_date,is_active').eq('is_active',true).order('full_name');if(error)throw error;S.students=data||[];loadPushSettings().catch(e=>console.warn('Push template settings unavailable:',e));
       $('stStudentMenu').innerHTML=S.students.map(x=>'<button type="button" class="st-student-option '+(x.id===S.studentId?'selected':'')+'" data-student-id="'+x.id+'"><span>'+esc(x.full_name)+'</span><small>'+esc(x.phone||'بدون شماره')+'</small></button>').join('')||'<div class="st-muted">هنرجویی ثبت نشده است.</div>';
@@ -1175,7 +1266,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   }
 
   async function loadStudent(id){
-    S.studentId=id;S.allPublishedSessions=[];if($('stPushActiveCount')){$('stPushActiveCount').textContent=id?'…':'';$('stPushActiveCount').classList.remove('is-active','is-inactive');}if($('stStudentSelected'))$('stStudentSelected').dataset.studentId=id||'';S.termId='';S.term=null;S.terms=[];S.enrollments=[];S.rows=[];S.manualDates=[];S.draftId='';S.publishedId=null;S.publishedReadOnly=false;$('stManualCalendar').textContent='▦ انتخاب جلسات از تقویم';$('stManualCalendar').hidden=false;$('stPublish').hidden=false;$('stPublish').textContent='ثبت نهایی';$('stMain').classList.toggle('st-hide',!id);$('stSchedule').classList.add('st-hide');const reminderCard=$('stPushCard');if(reminderCard){reminderCard.hidden=false;reminderCard.classList.toggle('st-needs-student',!id);}if(!id){const emptyContext={studentId:'',termId:'',studentName:'',terms:[]};window.gym20SelectedStudentContext=emptyContext;window.dispatchEvent(new CustomEvent('gym20:student-selected',{detail:emptyContext}));return;}
+    S.studentId=id;S.allPublishedSessions=[];if($('stPushActiveCount')){$('stPushActiveCount').textContent=id?'…':'';$('stPushActiveCount').classList.remove('is-active','is-inactive');}if($('stStudentSelected'))$('stStudentSelected').dataset.studentId=id||'';S.termId='';S.term=null;S.terms=[];S.enrollments=[];S.rows=[];S.manualDates=[];S.draftId='';S.publishedId=null;S.publishedReadOnly=false;$('stManualCalendar').textContent='▦ انتخاب جلسات از تقویم';$('stManualCalendar').hidden=false;$('stPublish').hidden=false;$('stPublish').textContent='ثبت نهایی';$('stMain').classList.toggle('st-hide',!id);$('stSchedule').classList.add('st-hide');const reminderCard=$('stPushCard');if(reminderCard){reminderCard.hidden=false;reminderCard.classList.toggle('st-needs-student',!id);}if(!id){loadTrainingGoals('');const emptyContext={studentId:'',termId:'',studentName:'',terms:[]};window.gym20SelectedStudentContext=emptyContext;window.dispatchEvent(new CustomEvent('gym20:student-selected',{detail:emptyContext}));return;}
     try{say('در حال دریافت پرونده هنرجو…');const student=S.students.find(x=>x.id===id);
       const [er,tr]=await Promise.all([
         db().from('enrollments').select('id,course_id,class_type,age_group,total_sessions,start_date,end_date,status,courses(name)').eq('student_id',id).order('created_at'),
@@ -1194,6 +1285,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       window.gym20SelectedStudentContext={studentId:String(id||''),termId:preferredTermId,studentName:String(student?.full_name||''),terms:S.terms};
       if(preferredTermId) await loadTerm(preferredTermId);
       else say('پرونده هنرجو دریافت شد؛ هنوز ترمی برای او ثبت نشده است.');
+      await loadTrainingGoals(id);
       // Publish the integrated student context only after the selected term has finished loading.
       // This gives the individual-exercise module one authoritative, fully hydrated selection.
       window.gym20SelectedStudentContext={studentId:String(id||''),termId:preferredTermId,studentName:String(student?.full_name||''),terms:S.terms};
