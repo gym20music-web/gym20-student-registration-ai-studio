@@ -246,15 +246,19 @@
     if(count){
       rows.forEach((s,i)=>{const completed=['present','absent','excused','makeup','cancelled'].includes(s.attendance)||(Number.isFinite(Date.parse(s.ends_at||''))&&Date.parse(s.ends_at)<=now);parts.push('<circle cx="55" cy="55" r="'+r+'" fill="none" stroke="'+(completed?'#FF3455':'#39F99A')+'" stroke-width="7" stroke-dasharray="'+Math.max(0,step-gap).toFixed(2)+' '+Math.max(0,circ-(step-gap)).toFixed(2)+'" stroke-dashoffset="'+(-i*step).toFixed(2)+'" transform="rotate(-90 55 55)"/>');});
     }
+    if(count>0&&done===count)return '<svg viewBox="0 0 110 110" role="img" aria-label="اتمام جلسات"><circle cx="55" cy="55" r="37" fill="none" stroke="#FF3455" stroke-width="7"/><circle cx="55" cy="55" r="27" fill="#17212A"/><text x="55" y="58" fill="#F5F8F9" font-size="10" font-weight="800" text-anchor="middle">اتمام جلسات</text></svg>';
     return '<svg viewBox="0 0 110 110" role="img" aria-label="'+termFa(done)+' جلسه از '+termFa(count)+' جلسه برگزارشده"><circle cx="55" cy="55" r="37" fill="none" stroke="#34404A" stroke-width="7"/>'+parts.join('')+'<circle cx="55" cy="55" r="27" fill="#17212A"/><text x="55" y="54" fill="#F5F8F9" font-size="17" font-weight="800" text-anchor="middle">'+termFa(done)+'/'+termFa(count)+'</text><text x="55" y="66" fill="#AEBBC3" font-size="7.5" text-anchor="middle">جلسه</text></svg>';
   }
   function countdownOrbitSvg(nextSession,now){
     const start=nextSession?Date.parse(nextSession.starts_at||''):NaN,remaining=Number.isFinite(start)?Math.max(0,start-now):0;
-    const hoursLeft=Number.isFinite(start)&&remaining>0?Math.ceil(remaining/3600000):0,passed=nextSession?Math.max(0,12-Math.min(12,hoursLeft)):0,dots=[];
+    const totalHours=Number.isFinite(start)&&remaining>0?Math.ceil(remaining/3600000):0,passed=nextSession?Math.max(0,12-Math.min(12,totalHours)):0,dots=[];
     for(let i=0;i<12;i++){const angle=(i/12)*Math.PI*2-Math.PI/2,x=55+36*Math.cos(angle),y=55+36*Math.sin(angle),color=!nextSession?'#35424D':(i<passed?'#43F59A':'#39C8FF');dots.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="3.1" fill="'+color+'"/>');}
     if(!nextSession)return '<svg viewBox="0 0 110 110" role="img" aria-label="جلسه آینده مشخص نشده"><circle cx="55" cy="55" r="36" fill="none" stroke="#34404A" stroke-width="1"/>'+dots.join('')+'<circle cx="55" cy="55" r="24" fill="#17212A"/><text x="55" y="58" fill="#AEBBC3" font-size="17" font-weight="800" text-anchor="middle">—</text></svg>';
-    const days=Math.floor(remaining/86400000),hours=Math.floor((remaining%86400000)/3600000),minutes=Math.floor((remaining%3600000)/60000),clock=String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0');
-    return '<svg viewBox="0 0 110 110" role="img" aria-label="'+termFa(days)+' روز و '+termFa(hours)+' ساعت و '+termFa(minutes)+' دقیقه تا جلسه بعدی"><circle cx="55" cy="55" r="36" fill="none" stroke="#34404A" stroke-width="1"/>'+dots.join('')+'<circle cx="55" cy="55" r="24" fill="#17212A"/><text x="55" y="48" fill="#F2F7F9" font-size="15" font-weight="800" text-anchor="middle">'+termFa(days)+'</text><text x="55" y="59" fill="#AEBBC3" font-size="7" text-anchor="middle">روز مانده</text><text x="55" y="70" fill="#39C8FF" font-size="9" font-weight="800" text-anchor="middle">'+termFa(clock)+'</text></svg>';
+    let label='',fontSize=9;
+    if(remaining<3600000){const minutes=Math.max(1,Math.ceil(remaining/60000));label=termFa(minutes)+' دقیقه باقی مانده';fontSize=8;}
+    else if(remaining<86400000){const hours=Math.max(1,Math.floor(remaining/3600000));label=termFa(hours)+' ساعت باقی مانده';fontSize=8;}
+    else {const hours=Math.floor(remaining/3600000),minutes=Math.floor((remaining%3600000)/60000);label=termFa(hours)+':'+String(minutes).padStart(2,'0');fontSize=12;}
+    return '<svg viewBox="0 0 110 110" role="img" aria-label="'+label+' تا جلسه بعدی"><circle cx="55" cy="55" r="36" fill="none" stroke="#34404A" stroke-width="1"/>'+dots.join('')+'<circle cx="55" cy="55" r="24" fill="#17212A"/><text x="55" y="58" fill="#39C8FF" font-size="'+fontSize+'" font-weight="800" text-anchor="middle">'+label+'</text></svg>';
   }
   function renderTermIndicators(){
     const box=ensureTermIndicators();if(!box)return;
