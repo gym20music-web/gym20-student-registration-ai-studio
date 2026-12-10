@@ -1221,7 +1221,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       const unit=goal.unit==='seconds'?'Sec':'Reps';
       return '<div class="st-training-goal-row" data-goal-id="'+esc(goal.id)+'">'+
         '<div class="st-training-goal-name">'+(custom?'<label>نام هدف</label><input class="st-training-goal-name-input" data-goal-name maxlength="60" value="'+esc(goal.name||'')+'" placeholder="مثلاً Muscle-Up">':'<strong>'+esc(displayName)+'</strong>')+'</div>'+
-        '<div class="st-training-goal-target"><label>مقدار هدف</label><div class="st-training-target-control"><input data-goal-target type="number" min="1" max="10000000" step="1" value="'+esc(goal.target)+'">'+(custom?'<select data-goal-unit aria-label="واحد هدف"><option value="reps" '+(goal.unit!=='seconds'?'selected':'')+'>Reps</option><option value="seconds" '+(goal.unit==='seconds'?'selected':'')+'>Sec</option></select>':'<span class="st-training-unit-label">'+unit+'</span>')+'</div></div>'+
+        '<div class="st-training-goal-target"><div class="st-training-target-control"><input data-goal-target type="number" min="1" max="10000000" step="1" value="'+esc(goal.target)+'">'+(custom?'<select data-goal-unit aria-label="واحد هدف"><option value="reps" '+(goal.unit!=='seconds'?'selected':'')+'>Reps</option><option value="seconds" '+(goal.unit==='seconds'?'selected':'')+'>Sec</option></select>':'<span class="st-training-unit-label">'+unit+'</span>')+'</div></div>'+
         (custom?'<button type="button" class="st-training-goal-remove" data-remove-goal aria-label="حذف هدف" title="حذف هدف">×</button>':'')+
       '</div>';
     }).join('');
