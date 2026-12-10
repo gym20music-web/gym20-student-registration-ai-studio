@@ -62,16 +62,11 @@
   exerciseScrollStyle.textContent=`
     #exercisePanel #exerciseList{
       display:grid!important;gap:7px!important;
-      max-height:none!important;min-height:0!important;
-      overflow-y:auto!important;overflow-x:hidden!important;
-      overscroll-behavior:contain!important;
-      scrollbar-width:thin;scrollbar-color:rgba(210,177,105,.55) rgba(255,255,255,.045);
+      max-height:none!important;min-height:0!important;height:auto!important;
+      overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important;
+      overscroll-behavior:initial!important;
       padding:2px 4px 2px 1px!important;
-      -webkit-overflow-scrolling:touch!important;
     }
-    #exercisePanel #exerciseList::-webkit-scrollbar{width:5px}
-    #exercisePanel #exerciseList::-webkit-scrollbar-track{background:rgba(255,255,255,.04);border-radius:8px}
-    #exercisePanel #exerciseList::-webkit-scrollbar-thumb{background:rgba(210,177,105,.55);border-radius:8px}
     #individualExerciseProgress{margin:0 0 10px;padding:11px 12px;border:1px solid rgba(0,210,255,.24);border-radius:13px;background:linear-gradient(145deg,rgba(13,28,43,.96),rgba(8,13,24,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.075),0 5px 14px rgba(0,0,0,.28),0 0 16px rgba(0,190,255,.055)}
     #individualExerciseProgress[hidden]{display:none!important}
     #individualExerciseProgress .g20-individual-progress-head,#individualExerciseProgress .g20-individual-progress-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -508,11 +503,9 @@
       const mainRows=Array.from(list.querySelectorAll('.exercise-row'));
       list.style.display='flex';list.style.flexDirection='column';list.style.gap='7px';
       mainRows.forEach(row=>{row.style.flex='0 0 auto';});
-      if(mainRows.length>5){
-        const visible=mainRows.slice(0,4);
-        const height=visible.reduce((sum,row)=>sum+row.getBoundingClientRect().height,0)+7*Math.max(0,visible.length-1);
-        list.style.height=Math.ceil(height)+'px';list.style.maxHeight=Math.ceil(height)+'px';list.style.overflowY='auto';list.style.overscrollBehavior='contain';list.style.webkitOverflowScrolling='touch';
-      }else{list.style.height='auto';list.style.maxHeight='none';list.style.overflowY='visible';}
+      // Keep every current individual exercise visible in normal page flow.
+      // Do not cap the list to the first four rows or create an inner scrollbar.
+      list.style.height='auto';list.style.maxHeight='none';list.style.overflow='visible';list.style.overflowY='visible';list.style.overscrollBehavior='auto';list.style.webkitOverflowScrolling='auto';
       archive.classList.toggle('hide',groups.size===0);
       // Reuse nowMs from the individual-exercise archive calculation above.
 
