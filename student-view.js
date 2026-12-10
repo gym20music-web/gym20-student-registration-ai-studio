@@ -251,12 +251,12 @@
   }
   function countdownOrbitSvg(nextSession,now){
     const start=nextSession?Date.parse(nextSession.starts_at||''):NaN,remaining=Number.isFinite(start)?Math.max(0,start-now):0;
-    const hourMs=3600000,totalHours=Number.isFinite(start)&&remaining>0?Math.max(24,Math.ceil(remaining/hourMs)):24;
-    const dotCount=nextSession?Math.max(12,totalHours):12;
-    const elapsedHours=nextSession&&Number.isFinite(start)?Math.max(0,Math.floor((totalHours*hourMs-remaining)/hourMs)):0;
+    const hourMs=3600000,dotCount=nextSession?24:12;
+    const windowStart=Number.isFinite(start)?start-24*hourMs:NaN;
+    const elapsedHours=nextSession&&Number.isFinite(windowStart)?Math.min(24,Math.max(0,Math.floor((now-windowStart)/hourMs))):0;
     const passed=Math.min(dotCount,elapsedHours),dots=[];
     const dotRadius=Math.max(.65,Math.min(3.1,3.1*Math.sqrt(12/dotCount)));
-    for(let i=0;i<dotCount;i++){const angle=(i/dotCount)*Math.PI*2-Math.PI/2,x=55+36*Math.cos(angle),y=55+36*Math.sin(angle),color=!nextSession?'#35424D':(i<passed?'#35424D':'#39C8FF'),opacity=!nextSession?'.55':'1';dots.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+dotRadius.toFixed(2)+'" fill="'+color+'" opacity="'+opacity+'"/>');}
+    for(let i=0;i<dotCount;i++){const angle=(i/dotCount)*Math.PI*2-Math.PI/2,x=55+36*Math.cos(angle),y=55+36*Math.sin(angle),color=!nextSession?'#35424D':(i<passed?'#26313A':'#39C8FF'),opacity=!nextSession?'.55':(i<passed?'.9':'1');dots.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+dotRadius.toFixed(2)+'" fill="'+color+'" opacity="'+opacity+'"/>');}
     if(!nextSession)return '<svg viewBox="0 0 110 110" role="img" aria-label="جلسه آینده مشخص نشده"><circle cx="55" cy="55" r="36" fill="none" stroke="#34404A" stroke-width="1"/>'+dots.join('')+'<circle cx="55" cy="55" r="24" fill="#17212A"/><text x="55" y="58" fill="#AEBBC3" font-size="17" font-weight="800" text-anchor="middle">—</text></svg>';
     let value='',unit='',fontSize=17;
     if(remaining<3600000){value=termFa(Math.max(1,Math.ceil(remaining/60000)));unit='دقیقه';}
