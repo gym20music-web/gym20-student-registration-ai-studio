@@ -251,9 +251,15 @@
   }
   function countdownOrbitSvg(nextSession,now){
     const start=nextSession?Date.parse(nextSession.starts_at||''):NaN,remaining=Number.isFinite(start)?Math.max(0,start-now):0;
-    const totalHours=Number.isFinite(start)&&remaining>0?Math.ceil(remaining/3600000):0,dotCount=nextSession?Math.max(12,totalHours):12,passed=nextSession?Math.max(0,dotCount-Math.min(dotCount,totalHours)):0,dots=[];
+    const hourMs=3600000,storageKey=nextSession?'g20-countdown-dot-baseline:'+String(nextSession.id||nextSession.starts_at||start):'',fallbackHours=Number.isFinite(start)&&remaining>0?Math.max(12,Math.ceil(remaining/hourMs)):12;
+    let baseline=null;
+    if(storageKey){try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved&&Number.isFinite(saved.totalHours)&&Number.isFinite(saved.initialRemaining)&&saved.initialRemaining>=remaining)baseline=saved;}catch(error){}}
+    if(storageKey&&!baseline){baseline={totalHours:fallbackHours,initialRemaining:remaining};try{localStorage.setItem(storageKey,JSON.stringify(baseline));}catch(error){}}
+    const dotCount=nextSession?Math.max(12,baseline?.totalHours||fallbackHours):12;
+    const elapsedHours=nextSession&&baseline?Math.max(0,Math.floor((baseline.initialRemaining-remaining)/hourMs)):0;
+    const passed=Math.min(dotCount,elapsedHours),dots=[];
     const dotRadius=Math.max(.65,Math.min(3.1,3.1*Math.sqrt(12/dotCount)));
-    for(let i=0;i<dotCount;i++){const angle=(i/dotCount)*Math.PI*2-Math.PI/2,x=55+36*Math.cos(angle),y=55+36*Math.sin(angle),color=!nextSession?'#35424D':(i<passed?'#43F59A':'#39C8FF');dots.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+dotRadius.toFixed(2)+'" fill="'+color+'"/>');}
+    for(let i=0;i<dotCount;i++){const angle=(i/dotCount)*Math.PI*2-Math.PI/2,x=55+36*Math.cos(angle),y=55+36*Math.sin(angle),color=!nextSession?'#35424D':'#39C8FF',opacity=!nextSession?'.55':(i<passed?'.28':'1');dots.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+dotRadius.toFixed(2)+'" fill="'+color+'" opacity="'+opacity+'"/>');}
     if(!nextSession)return '<svg viewBox="0 0 110 110" role="img" aria-label="جلسه آینده مشخص نشده"><circle cx="55" cy="55" r="36" fill="none" stroke="#34404A" stroke-width="1"/>'+dots.join('')+'<circle cx="55" cy="55" r="24" fill="#17212A"/><text x="55" y="58" fill="#AEBBC3" font-size="17" font-weight="800" text-anchor="middle">—</text></svg>';
     let value='',unit='',fontSize=17;
     if(remaining<3600000){value=termFa(Math.max(1,Math.ceil(remaining/60000)));unit='دقیقه';}
