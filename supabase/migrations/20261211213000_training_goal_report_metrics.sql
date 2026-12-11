@@ -34,7 +34,16 @@ begin
   into v_goals,v_deadline_days,v_started_at
   from gym20.student_training_goals g where g.student_id=v_student_id;
   if v_goals is null then
-    return jsonb_build_object('configured',false,'metrics','[]'::jsonb,'overall_percent',0);
+    v_goals:=jsonb_build_array(
+      jsonb_build_object('id','pushups','name','Push-Up','target',500,'unit','reps','keywords',jsonb_build_array('push-up','push up','pushup','pushups','پوش آپ','پوش‌آپ')),
+      jsonb_build_object('id','pullups','name','Pull-Up','target',250,'unit','reps','keywords',jsonb_build_array('pull-up','pull up','pullup','pullups','پول آپ','پول‌آپ','بارفیکس')),
+      jsonb_build_object('id','handstand_pushups','name','Handstand Push-Up','target',10,'unit','reps','keywords',jsonb_build_array('handstand push-up','handstand push up','handstandpushup','هنداستند پوش آپ','هند استند پوش آپ')),
+      jsonb_build_object('id','squats','name','Squat','target',400,'unit','reps','keywords',jsonb_build_array('squat','squats','اسکات')),
+      jsonb_build_object('id','handstand','name','Handstand Hold','target',3600,'unit','seconds','keywords',jsonb_build_array('handstand','hand stand','هنداستند','هند استند')),
+      jsonb_build_object('id','plank','name','Plank','target',3600,'unit','seconds','keywords',jsonb_build_array('plank','پلانک'))
+    );
+    v_deadline_days:=10;
+    v_started_at:=now();
   end if;
 
   for v_goal in select value from jsonb_array_elements(v_goals) loop
