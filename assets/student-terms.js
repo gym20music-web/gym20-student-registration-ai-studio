@@ -1489,7 +1489,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     overlay.innerHTML='<section class="st-time-picker" role="dialog" aria-modal="true" aria-label="تنظیم ساعت کلاس"><header><span>تنظیم ساعت کلاس</span><button type="button" class="st-time-picker-close" aria-label="بستن">×</button></header><div class="st-time-picker-preview"><small>CLASS TIME</small><strong class="st-time-preview-value">'+pad(hour)+':'+pad(minute)+'</strong></div><div class="st-time-picker-controls">'+makeWheel('hour','HOUR',23,hour)+makeWheel('minute','MINUTE',59,minute)+'</div></section>';
     const body=document.body,doc=document.documentElement,oldBodyOverflow=body.style.overflow,oldDocOverflow=doc.style.overflow;
     let onKey;
-    const commitTime=()=>{input.value=pad(hour)+':'+pad(minute);input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));};
+    const originalTime=input.value;const commitTime=()=>{const nextTime=pad(hour)+':'+pad(minute);input.value=nextTime;input.dispatchEvent(new Event('input',{bubbles:true}));if(nextTime!==originalTime)input.dispatchEvent(new Event('change',{bubbles:true}));};
     const close=()=>{if(!overlay.isConnected)return;commitTime();overlay.remove();body.style.overflow=oldBodyOverflow;doc.style.overflow=oldDocOverflow;if(onKey)document.removeEventListener('keydown',onKey);};
     const syncPreview=()=>{overlay.querySelector('.st-time-preview-value').textContent=pad(hour)+':'+pad(minute);};
     const setValue=(key,value)=>{
@@ -1529,7 +1529,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     enhanceAllSelects($('stDraftTable'));
     $('stDraftTable').querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{const r=sorted[Number(b.dataset.del)];S.rows=S.rows.filter(x=>x!==r);normalizeDraftSessionNumbers();drawDraft();}));
     const syncSessionEditor=e=>{const input=e.target;if(!input?.matches?.('[data-date],[data-time]'))return;const n=Number(input.dataset.date||input.dataset.time),row=S.rows.find(x=>Number(x.session_number)===n);if(!row)return;const dateInput=$('stDraftTable').querySelector('[data-date="'+n+'"]'),timeInput=$('stDraftTable').querySelector('[data-time="'+n+'"]');timeInput.value=enDigits(timeInput.value||'');const dateParts=enDigits(dateInput?.value||'').trim().split('/'),timeParts=(timeInput?.value||'').split(':');if(!dateInput||!timeInput||dateParts.length!==3||dateParts.some((v,i)=>v.length!==(i===0?4:2)||!/^\d+$/.test(v))||timeParts.length<2||timeParts[0].length!==2||timeParts[1].length!==2)return;try{const date=gregorianInput(dateInput.value),start=localISO(date,timeInput.value),mins=rowMinutes(row);row.starts_at=start;row.ends_at=new Date(new Date(start).getTime()+mins*60000).toISOString();const card=input.closest('.st-session-card'),weekday=card?.querySelector('.st-session-weekday');if(weekday)weekday.textContent=weekdayFa(date);if(e.type==='change'&&input.matches('[data-date]')){normalizeDraftSessionNumbers();drawDraft();return;}refreshDraftSessionStates();}catch(err){if(e.type!=='input')say(err.message||'ثبت زمان جلسه ناموفق بود.',true);}};
-    const editorRoot=$('stDraftTable');if(!editorRoot.dataset.sessionEditorBound){editorRoot.dataset.sessionEditorBound='1';editorRoot.addEventListener('input',syncSessionEditor);editorRoot.addEventListener('change',syncSessionEditor);editorRoot.addEventListener('blur',syncSessionEditor,true);
+    const editorRoot=$('stDraftTable');if(!editorRoot.dataset.sessionEditorBound){editorRoot.dataset.sessionEditorBound='1';editorRoot.addEventListener('input',syncSessionEditor);editorRoot.addEventListener('change',syncSessionEditor);editorRoot.addEventListener('blur',syncSessionEditor,true);editorRoot.addEventListener('change',e=>{if(!e.target?.matches?.('[data-time]')||editorRoot.dataset.timeAutoPublishing==='1')return;editorRoot.dataset.timeAutoPublishing='1';say('در حال ذخیره و انتشار ساعت جلسه…');Promise.resolve().then(()=>publish()).finally(()=>{editorRoot.dataset.timeAutoPublishing='0';});});
       // Delegated time-picker trigger: reliably works for every session card, including dynamically redrawn rows.
       editorRoot.addEventListener('click',e=>{const input=e.target.closest('[data-time]');if(!input||!editorRoot.contains(input))return;e.preventDefault();e.stopPropagation();openSessionTimePicker(input);});
       // Coach selector is intentionally swipe-based instead of a dropdown.
@@ -1615,8 +1615,18 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     };
     const create=$('stManualCalendar');if(create)openCalendar(create);
   }
+  async function ensureActiveDraft(){
+    if(!S.termId)throw Error('ابتدا ترم موردنظر را انتخاب کن.');
+    const {data,error}=await db().from('term_schedule_versions').select('id').eq('term_id',S.termId).eq('status','draft').order('created_at',{ascending:false}).limit(1);
+    if(error)throw error;
+    let draftId=data?.[0]?.id||'';
+    if(!draftId){const created=await db().rpc('create_term_edit_draft',{p_term_id:S.termId});if(created.error)throw created.error;draftId=typeof created.data==='string'?created.data:(Array.isArray(created.data)?created.data[0]:created.data)?.id||'';}
+    if(!draftId)throw Error('نسخه ویرایشی ترم ساخته نشد؛ دوباره ترم را انتخاب کن.');
+    S.draftId=draftId;
+    return draftId;
+  }
   async function persistDraft(){
-    if(!S.draftId)throw Error('پیش‌نویس فعال وجود ندارد.');
+    await ensureActiveDraft();
     const payload=collectDraftPayload();if(!payload.length)throw Error('برای این ترم هنوز جلسه‌ای از تقویم انتخاب نشده است.');
     const expected=Number(S.term?.total_sessions)||0;
     /* اختلاف تعداد جلسات با مقدار ترم فقط در رابط کاربری با رنگ هشدار داده می‌شود؛ ذخیره پیش‌نویس مجاز است. */
@@ -1660,7 +1670,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
         say('ثبت شد');
         return;
       }
-      if(!S.draftId)throw Error('برای این ترم پیش‌نویس قابل ثبت وجود ندارد.');
+      await ensureActiveDraft();
       say('در حال ذخیره و انتشار برنامه…');await persistDraft();
       const {error}=await db().rpc('publish_term_schedule',{p_term_id:S.termId,p_version_id:S.draftId});if(error)throw error;
       const termId=S.termId;await loadStudent(S.studentId);$('stTerm').value=termId;await loadTerm(termId);say('ثبت شد');
