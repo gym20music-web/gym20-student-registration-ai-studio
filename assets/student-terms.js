@@ -1208,7 +1208,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   const DEFAULT_TRAINING_GOALS=[
     {id:'pushups',name:'Push-Up',target:500,unit:'reps',keywords:['push-up','push up','pushup','pushups','پوش آپ','پوش‌آپ']},
     {id:'pullups',name:'Pull-Up',target:250,unit:'reps',keywords:['pull-up','pull up','pullup','pullups','پول آپ','پول‌آپ','بارفیکس']},
-    {id:'handstand_pushups',name:'Handstand Push-Up',target:10,unit:'reps',keywords:['handstand push-up','handstand push up','handstandpushup','هنداستند پوش آپ','هند استند پوش آپ']},
+    {id:'handstand_pushups',name:'Handstand Push-Up',target:100,unit:'reps',keywords:['handstand push-up','handstand push up','handstandpushup','هنداستند پوش آپ','هند استند پوش آپ']},
     {id:'squats',name:'Squat',target:400,unit:'reps',keywords:['squat','squats','اسکات']},
     {id:'handstand',name:'Handstand Hold',target:3600,unit:'seconds',keywords:['handstand','hand stand','هنداستند','هند استند']},
     {id:'plank',name:'Plank',target:3600,unit:'seconds',keywords:['plank','پلانک']}
