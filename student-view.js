@@ -297,19 +297,32 @@
   }
   function countdownOrbitSvg(nextSession,now){
     const start=nextSession?Date.parse(nextSession.starts_at||''):NaN,remaining=Number.isFinite(start)?Math.max(0,start-now):0;
-    const hourMs=3600000,dotCount=nextSession?24:12;
-    const windowStart=Number.isFinite(start)?start-24*hourMs:NaN;
-    const elapsedHours=nextSession&&Number.isFinite(windowStart)?Math.min(24,Math.max(0,Math.floor((now-windowStart)/hourMs))):0;
-    const passed=Math.min(dotCount,elapsedHours),dots=[];
-    const dotRadius=Math.max(.65,Math.min(3.1,3.1*Math.sqrt(12/dotCount)));
-    for(let i=0;i<dotCount;i++){const angle=(i/dotCount)*Math.PI*2-Math.PI/2,x=55+36*Math.cos(angle),y=55+36*Math.sin(angle),color=!nextSession?'#35424D':(i<passed?'#26313A':'#39C8FF'),opacity=!nextSession?'.55':(i<passed?'.9':'1');dots.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+dotRadius.toFixed(2)+'" fill="'+color+'" opacity="'+opacity+'"/>');}
-    if(!nextSession)return '<svg viewBox="0 0 110 110" role="img" aria-label="جلسه آینده مشخص نشده"><circle cx="55" cy="55" r="36" fill="none" stroke="#34404A" stroke-width="1"/>'+dots.join('')+'<circle cx="55" cy="55" r="24" fill="#17212A"/><text x="55" y="58" fill="#AEBBC3" font-size="17" font-weight="800" text-anchor="middle">—</text></svg>';
+    const hourMs=3600000,perOrbit=24,mainHours=24;
+    const extraHours=nextSession?Math.max(0,Math.ceil((remaining-mainHours*hourMs)/hourMs)):0;
+    const extraDots=Math.min(extraHours,perOrbit*4);
+    const activeOrbitCount=1+Math.ceil(extraDots/perOrbit);
+    const orbitRadii=[36,32,28,24,20];
+    const dots=[],tracks=orbitRadii.slice(0,activeOrbitCount).map(radius=>'<circle cx="55" cy="55" r="'+radius+'" fill="none" stroke="#34404A" stroke-width="1" opacity=".7"/>').join('');
+    const dotRadius=2.05;
+    const passed=nextSession&&remaining<=mainHours*hourMs?Math.min(perOrbit,Math.max(0,Math.floor((mainHours*hourMs-remaining)/hourMs))):0;
+    for(let i=0;i<perOrbit;i++){
+      const angle=(i/perOrbit)*Math.PI*2-Math.PI/2,x=55+36*Math.cos(angle),y=55+36*Math.sin(angle);
+      const inactive=!nextSession||i<passed;
+      dots.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+dotRadius+'" fill="'+(inactive?'#26313A':'#39C8FF')+'" opacity="'+(inactive?'.9':'1')+'"/>');
+    }
+    for(let i=0;i<extraDots;i++){
+      const orbitIndex=1+Math.floor(i/perOrbit),position=i%perOrbit,radius=orbitRadii[Math.min(orbitIndex,orbitRadii.length-1)];
+      const angle=(position/perOrbit)*Math.PI*2-Math.PI/2,x=55+radius*Math.cos(angle),y=55+radius*Math.sin(angle);
+      dots.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+dotRadius+'" fill="#39C8FF"/>');
+    }
+    if(!nextSession)return '<svg viewBox="0 0 110 110" role="img" aria-label="جلسه آینده مشخص نشده">'+tracks+dots.join('')+'<circle cx="55" cy="55" r="24" fill="#17212A"/><text x="55" y="58" fill="#AEBBC3" font-size="17" font-weight="800" text-anchor="middle">—</text></svg>';
     let value='',unit='',fontSize=17;
     if(remaining<3600000){value=termFa(Math.max(1,Math.ceil(remaining/60000)));unit='دقیقه';}
     else if(remaining<86400000){value=termFa(Math.max(1,Math.floor(remaining/3600000)));unit='ساعت';}
     else {const hours=Math.floor(remaining/3600000),minutes=Math.floor((remaining%3600000)/60000);value=termFa(hours)+':'+String(minutes).padStart(2,'0');unit='ساعت';fontSize=12;}
+    const centerRadius=activeOrbitCount>=5?14:24;
     const label=value+' '+unit+' باقی مانده';
-    return '<svg viewBox="0 0 110 110" role="img" aria-label="'+label+' تا جلسه بعدی"><circle cx="55" cy="55" r="36" fill="none" stroke="#34404A" stroke-width="1"/>'+dots.join('')+'<circle cx="55" cy="55" r="24" fill="#17212A"/><text x="55" y="48" fill="#39C8FF" font-size="'+fontSize+'" font-weight="800" text-anchor="middle">'+value+'</text><text x="55" y="60" fill="#AEBBC3" font-size="7.5" text-anchor="middle">'+unit+'</text><text x="55" y="70" fill="#AEBBC3" font-size="7" text-anchor="middle">باقی‌مانده</text></svg>';
+    return '<svg viewBox="0 0 110 110" role="img" aria-label="'+label+' تا جلسه بعدی">'+tracks+dots.join('')+'<circle cx="55" cy="55" r="'+centerRadius+'" fill="#17212A"/><text x="55" y="'+(centerRadius<20?53:48)+'" fill="#39C8FF" font-size="'+(centerRadius<20?Math.min(fontSize,10):fontSize)+'" font-weight="800" text-anchor="middle">'+value+'</text><text x="55" y="'+(centerRadius<20?61:60)+'" fill="#AEBBC3" font-size="'+(centerRadius<20?6:7.5)+'" text-anchor="middle">'+unit+'</text><text x="55" y="'+(centerRadius<20?68:70)+'" fill="#AEBBC3" font-size="6" text-anchor="middle">باقی‌مانده</text></svg>';
   }
   function renderTermIndicators(){
     const box=ensureTermIndicators();if(!box)return;
