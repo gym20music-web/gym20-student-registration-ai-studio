@@ -671,11 +671,19 @@
         if(!goalResult.error)activeTrainingReport=goalResult.data||null;
         else console.warn('GYM20 training report unavailable:',goalResult.error);
       }
-      const items=selectedTermId?allItems.filter(item=>item.kind!=='group'&&String(item.term_id||'')===String(selectedTermId)):[];
-      termExerciseStats.set(String(selectedTermId),items);
-      if(String(activeIndicatorTerm?.id||'')===String(selectedTermId)){activeIndicatorExercises=items;renderTermIndicators();}
       const termStart=selectedTerm?.start_date?String(selectedTerm.start_date).slice(0,10):'';
       const termEnd=selectedTerm?.end_date?String(selectedTerm.end_date).slice(0,10):'';
+      // Individual exercises belong to the term whose date range contains their Tehran send date.
+      // created_at is authoritative so exercises sent in Azar cannot leak into Aban
+      // merely because an older or stale term_id is attached to the row.
+      const items=selectedTermId?allItems.filter(item=>{
+        if(item.kind==='group')return false;
+        const day=tehranDateKey(item.created_at);
+        if(day&&(termStart||termEnd))return (!termStart||day>=termStart)&&(!termEnd||day<=termEnd);
+        return String(item.term_id||'')===String(selectedTermId);
+      }):[];
+      termExerciseStats.set(String(selectedTermId),items);
+      if(String(activeIndicatorTerm?.id||'')===String(selectedTermId)){activeIndicatorExercises=items;renderTermIndicators();}
       const groupItems=selectedTermId?allItems.filter(item=>{if(item.kind!=='group')return false;const day=tehranDateKey(item.created_at);return !!day&&(!termStart||day>=termStart)&&(!termEnd||day<=termEnd);}):[];
       const groupBox=$('groupExerciseBox');
       const individualBox=$('individualExerciseBox');
