@@ -275,13 +275,14 @@
   function termFa(value){return Number(value||0).toLocaleString('en-US');}
   function exerciseOrbitSvg(total,completed){
     const count=Math.max(0,Number(total)||0),done=Math.max(0,Math.min(count,Number(completed)||0)),pending=Math.max(0,count-done);
-    const dots=[],orbitRadii=[36,32,20],perOrbit=60,dotRadius=1.08;
+    const dots=[],orbitRadii=[36,32,28,24,20],perOrbit=60,dotRadius=1.08;
     for(let i=0;i<count;i++){
       const orbitIndex=Math.floor(i/perOrbit),position=i%perOrbit,radius=orbitRadii[Math.min(orbitIndex,orbitRadii.length-1)];
       const angle=(position/perOrbit)*Math.PI*2-Math.PI/2,x=55+radius*Math.cos(angle),y=55+radius*Math.sin(angle),isPending=i>=done;
       dots.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+dotRadius+'" fill="'+(isPending?'#FF405C':'#43F59A')+'"'+(isPending?' class="g20-pending-exercise-dot"':'')+'/>');
     }
-    const tracks=orbitRadii.map(radius=>'<circle cx="55" cy="55" r="'+radius+'" fill="none" stroke="#34404A" stroke-width=".7" opacity=".55"/>').join('');
+    const activeOrbitCount=Math.min(orbitRadii.length,Math.ceil(count/perOrbit));
+    const tracks=orbitRadii.slice(0,activeOrbitCount).map(radius=>'<circle cx="55" cy="55" r="'+radius+'" fill="none" stroke="#34404A" stroke-width=".7" opacity=".55"/>').join('');
     const mainSize=count>999?9:count>99?11:16;
     return '<svg viewBox="0 0 110 110" role="img" aria-label="'+termFa(count)+' کل تمرینات؛ '+termFa(pending)+' تمرین انجام نشده">'+tracks+dots.join('')+'<circle cx="55" cy="55" r="15.5" fill="#17212A"/><text x="55" y="52" fill="#AEBBC3" font-size="'+mainSize+'" font-weight="800" text-anchor="middle">'+termFa(count)+'</text><text x="55" y="62.5" fill="#AEBBC3" font-size="6.2" text-anchor="middle">کل تمرینات</text></svg>';
   }
