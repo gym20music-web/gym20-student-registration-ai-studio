@@ -299,9 +299,9 @@
     const start=nextSession?Date.parse(nextSession.starts_at||''):NaN,remaining=Number.isFinite(start)?Math.max(0,start-now):0;
     const hourMs=3600000,perOrbit=24,mainHours=24;
     const extraHours=nextSession?Math.max(0,Math.ceil((remaining-mainHours*hourMs)/hourMs)):0;
-    const extraDots=Math.min(extraHours,perOrbit*4);
+    const extraDots=Math.min(extraHours,perOrbit*6);
     const activeOrbitCount=1+Math.ceil(extraDots/perOrbit);
-    const orbitRadii=[36,32,28,24,20];
+    const orbitRadii=[36,32,28,24,20,16,12];
     const dots=[],tracks=orbitRadii.slice(0,activeOrbitCount).map(radius=>'<circle cx="55" cy="55" r="'+radius+'" fill="none" stroke="#34404A" stroke-width="1" opacity=".7"/>').join('');
     const dotRadius=2.05;
     const passed=nextSession&&remaining<=mainHours*hourMs?Math.min(perOrbit,Math.max(0,Math.floor((mainHours*hourMs-remaining)/hourMs))):0;
@@ -320,9 +320,9 @@
     if(remaining<3600000){value=termFa(Math.max(1,Math.ceil(remaining/60000)));unit='دقیقه';}
     else if(remaining<86400000){value=termFa(Math.max(1,Math.floor(remaining/3600000)));unit='ساعت';}
     else {const hours=Math.floor(remaining/3600000),minutes=Math.floor((remaining%3600000)/60000);value=termFa(hours)+':'+String(minutes).padStart(2,'0');unit='ساعت';fontSize=12;}
-    const centerRadius=activeOrbitCount>=5?14:24;
+    const centerRadius=activeOrbitCount>=7?9:activeOrbitCount>=6?12:activeOrbitCount>=5?15:activeOrbitCount>=4?18:activeOrbitCount>=3?21:24;
     const label=value+' '+unit+' باقی مانده';
-    return '<svg viewBox="0 0 110 110" role="img" aria-label="'+label+' تا جلسه بعدی">'+tracks+dots.join('')+'<circle cx="55" cy="55" r="'+centerRadius+'" fill="#17212A"/><text x="55" y="'+(centerRadius<20?53:48)+'" fill="#39C8FF" font-size="'+(centerRadius<20?Math.min(fontSize,10):fontSize)+'" font-weight="800" text-anchor="middle">'+value+'</text><text x="55" y="'+(centerRadius<20?61:60)+'" fill="#AEBBC3" font-size="'+(centerRadius<20?6:7.5)+'" text-anchor="middle">'+unit+'</text><text x="55" y="'+(centerRadius<20?68:70)+'" fill="#AEBBC3" font-size="6" text-anchor="middle">باقی‌مانده</text></svg>';
+    return '<svg viewBox="0 0 110 110" role="img" aria-label="'+label+' تا جلسه بعدی">'+tracks+dots.join('')+'<circle cx="55" cy="55" r="'+centerRadius+'" fill="#17212A"/><text x="55" y="'+(centerRadius<20?54:48)+'" fill="#39C8FF" font-size="'+(centerRadius<11?6:centerRadius<15?8:centerRadius<20?10:fontSize)+'" font-weight="800" text-anchor="middle">'+value+'</text><text x="55" y="'+(centerRadius<20?62:60)+'" fill="#AEBBC3" font-size="'+(centerRadius<11?4.5:centerRadius<15?5.5:centerRadius<20?6:7.5)+'" text-anchor="middle">'+unit+'</text><text x="55" y="'+(centerRadius<20?69:70)+'" fill="#AEBBC3" font-size="6" text-anchor="middle">باقی‌مانده</text></svg>';
   }
   function renderTermIndicators(){
     const box=ensureTermIndicators();if(!box)return;
