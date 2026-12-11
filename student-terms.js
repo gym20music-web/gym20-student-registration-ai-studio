@@ -1208,6 +1208,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   const DEFAULT_TRAINING_GOALS=[
     {id:'pushups',name:'Push-Up',target:500,unit:'reps',keywords:['push-up','push up','pushup','pushups','پوش آپ','پوش‌آپ']},
     {id:'pullups',name:'Pull-Up',target:250,unit:'reps',keywords:['pull-up','pull up','pullup','pullups','پول آپ','پول‌آپ','بارفیکس']},
+    {id:'handstand_pushups',name:'Handstand Push-Up',target:10,unit:'reps',keywords:['handstand push-up','handstand push up','handstandpushup','هنداستند پوش آپ','هند استند پوش آپ']},
     {id:'squats',name:'Squat',target:400,unit:'reps',keywords:['squat','squats','اسکات']},
     {id:'handstand',name:'Handstand Hold',target:3600,unit:'seconds',keywords:['handstand','hand stand','هنداستند','هند استند']},
     {id:'plank',name:'Plank',target:3600,unit:'seconds',keywords:['plank','پلانک']}
@@ -1235,7 +1236,8 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       const {data,error}=await db().from('student_training_goals').select('goals,deadline_days,started_at').eq('student_id',studentId).maybeSingle();
       if(error)throw error;
       if(S.studentId!==studentId)return;
-      S.trainingGoals=Array.isArray(data?.goals)?data.goals:DEFAULT_TRAINING_GOALS.map(x=>({...x,keywords:[...x.keywords]}));
+      const savedGoals=Array.isArray(data?.goals)?data.goals:[];
+      S.trainingGoals=DEFAULT_TRAINING_GOALS.map(def=>{const saved=savedGoals.find(goal=>String(goal.id)===String(def.id));return saved?{...def,...saved,keywords:Array.isArray(saved.keywords)&&saved.keywords.length?saved.keywords:[...def.keywords]}:{...def,keywords:[...def.keywords]};}).concat(savedGoals.filter(goal=>!DEFAULT_TRAINING_GOALS.some(def=>String(def.id)===String(goal.id))));
       S.trainingDeadlineDays=Math.min(365,Math.max(1,Number(data?.deadline_days)||10));
       S.trainingStartedAt=data?.started_at||null;
       S.trainingGoalsStudentId=studentId;
