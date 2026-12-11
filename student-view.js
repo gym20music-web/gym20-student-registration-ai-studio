@@ -540,6 +540,11 @@
     const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value)).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
     return parts.year+'-'+parts.month+'-'+parts.day;
   };
+  const tehranJalaliMonthKey=value=>{
+    if(!value)return '';
+    const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit'}).formatToParts(new Date(value)).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
+    return parts.year+'/'+parts.month;
+  };
   const tehranTodayKey=()=>tehranDateKey(Date.now());
   const tehranDayLabel=value=>{
     const date=new Date(value);
@@ -673,13 +678,14 @@
       }
       const termStart=selectedTerm?.start_date?String(selectedTerm.start_date).slice(0,10):'';
       const termEnd=selectedTerm?.end_date?String(selectedTerm.end_date).slice(0,10):'';
-      // Individual exercises belong to the term whose date range contains their Tehran send date.
-      // created_at is authoritative so exercises sent in Azar cannot leak into Aban
-      // merely because an older or stale term_id is attached to the row.
+      // Terms can have overlapping Gregorian date ranges. Assign individual exercises
+      // to the term's actual Jalali month using the Tehran-local send date, not term_id
+      // or the broad start/end interval. This keeps Aban and Azar archives separate.
+      const selectedTermMonthKey=termStart?tehranJalaliMonthKey(termStart):'';
       const items=selectedTermId?allItems.filter(item=>{
         if(item.kind==='group')return false;
-        const day=tehranDateKey(item.created_at);
-        if(day&&(termStart||termEnd))return (!termStart||day>=termStart)&&(!termEnd||day<=termEnd);
+        const sentMonthKey=tehranJalaliMonthKey(item.created_at);
+        if(selectedTermMonthKey&&sentMonthKey)return sentMonthKey===selectedTermMonthKey;
         return String(item.term_id||'')===String(selectedTermId);
       }):[];
       termExerciseStats.set(String(selectedTermId),items);
