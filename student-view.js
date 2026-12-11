@@ -12,7 +12,6 @@
     const setReps=value=>{if(!reps&&Number(value)>0)reps=String(Math.round(Number(value)));};
     const setSeconds=value=>{if(!seconds&&Number(value)>0)seconds=String(Math.round(Number(value)));};
     const take=(pattern,assign)=>{text=text.replace(pattern,(_,value)=>{assign(value);return ' ';});};
-    take(/\b(?:reps?|repetitions?)\s*[:：=-]?\s*(\d+(?:\.\d+)?)\s*(?:secs?|seconds?)(?![a-z])/gi,setSeconds);
     take(/هر\s*تکرار\s*(\d+(?:\.\d+)?)\s*(?:ثانیه‌ای|ثانیه)/g,setSeconds);
     take(/\b(?:reps?|repetitions?)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/gi,setReps);
     take(/(\d+(?:\.\d+)?)\s*(?:reps?|repetitions?)(?![a-z])/gi,setReps);
@@ -640,7 +639,7 @@
       const metricPercent=Math.max(0,Math.min(100,Number(metric.percent)||0));
       const metricDone=Math.max(0,Number(metric.completed)||0);
       const unit=metric.unit==='seconds'?'ثانیه':'تکرار';
-      return '<article class="g20-report-goal"><div class="g20-report-metric-head"><strong>'+label+'</strong><b>'+fa(metricPercent)+'٪</b></div><div class="g20-report-track goal" role="progressbar" aria-label="پیشرفت '+label+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+metricPercent+'"><span style="width:'+metricPercent+'%"></span></div><small>'+fa(metricDone)+' '+unit+' انجام‌شده</small></article>';
+      return '<article class="g20-report-goal"><div class="g20-report-metric-head"><strong>'+label+'</strong><b>'+fa(metricPercent)+'٪</b></div><div class="g20-report-track goal" role="progressbar" aria-label="پیشرفت '+label+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+metricPercent+'"><span style="width:'+metricPercent+'%"></span></div><small>'+num(metricDone)+' '+unit+' انجام‌شده</small></article>';
     }).join('');
     const nextTarget=total&&percent<80?Math.max(0,Math.ceil(total*.8)-done):0;
     const nextText=total?(percent>=100?'تمام تمرین‌های این ترم را تکمیل کردی؛ فوق‌العاده‌ای!':percent>=80?'از ۸۰٪ عبور کردی؛ به همین قدرت ادامه بده.':'فقط '+fa(nextTarget)+' تمرین تا رسیدن به ۸۰٪ باقی مانده.'):'با ثبت تمرین‌ها، کارنامه‌ات ساخته می‌شود.';
@@ -684,7 +683,7 @@
         if(member.is_self)return '<label class="group-member-self"><input type="checkbox" data-group-exercise-id="'+esc(item.id)+'" '+(member.is_completed?'checked':'')+'><span>'+name+' (شما)</span></label>';
         return '<span class="group-member-status '+(member.is_completed?'done':'pending')+'"><i>'+(member.is_completed?'✓':'×')+'</i><span>'+name+'</span></span>';
       }).join('');
-      return '<article class="group-exercise-card"><div class="group-exercise-title"><strong>'+esc(item.title)+'</strong></div><div class="group-exercise-members">'+memberMarkup+'</div></article>';
+      return '<article class="group-exercise-card"><div class="group-exercise-title"><strong>'+esc(latinDigits(item.title))+'</strong></div><div class="group-exercise-members">'+memberMarkup+'</div></article>';
     }).join('');
   }
   function groupExerciseDayMarkup(items){
