@@ -92,6 +92,13 @@
     .g20-report-track.planche{height:5px;margin:0;background:#344137}
     .g20-report-track.planche span{background:linear-gradient(90deg,#8fc94d,#c6ff72)}
     .g20-report-planche small{display:block;margin-top:6px;color:#9eada2;font:600 8px Vazirmatn,sans-serif}
+    .g20-report-goal{margin:6px 0;padding:10px 11px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.025)}
+    .g20-report-goal .g20-report-metric-head{margin-bottom:8px}
+    .g20-report-goal .g20-report-metric-head strong{font-size:10px}
+    .g20-report-goal .g20-report-metric-head b{color:#39d6c5;font-size:10px}
+    .g20-report-track.goal{height:6px;margin:0;background:#283b3a}
+    .g20-report-track.goal span{background:linear-gradient(90deg,#1c9f9c,#50e2cb);box-shadow:0 0 12px rgba(57,214,197,.22)}
+    .g20-report-goal small{display:block;margin-top:6px;color:#9eada2;font:600 8px Vazirmatn,sans-serif}
     .g20-report-next{margin-top:11px;padding:12px;border:1px solid rgba(185,243,107,.14);border-radius:14px;background:linear-gradient(110deg,rgba(185,243,107,.075),rgba(185,243,107,.025))}
     .g20-report-next b{display:block;color:#c6ff72;font:800 10px Vazirmatn,sans-serif}
     .g20-report-next span{display:block;margin-top:4px;color:#e5eee7;font:700 11px Vazirmatn,sans-serif;line-height:1.9}
@@ -625,12 +632,23 @@
       const groupPercent=group.total?Math.round(group.done/group.total*100):0;
       return '<article class="g20-report-planche"><div class="g20-report-metric-head"><strong>'+esc(group.name)+'</strong><b>'+fa(groupPercent)+'٪</b></div><div class="g20-report-track planche"><span style="width:'+groupPercent+'%"></span></div><small>'+fa(group.done)+' از '+fa(group.total)+' تمرین انجام‌شده</small></article>';
     }).join('');
+    const performanceGoalOrder=[['pushups','Push-Up'],['pullups','Pull-Up'],['handstand','Handstand'],['plank','Plank'],['handstand_pushups','Handstand Push-Up']];
+    const performanceMetrics=Array.isArray(activeTrainingReport?.metrics)?activeTrainingReport.metrics:[];
+    const performanceRows=performanceGoalOrder.map(([id,label])=>{
+      const metric=performanceMetrics.find(item=>String(item.id||'')===id);
+      if(!metric)return '';
+      const metricPercent=Math.max(0,Math.min(100,Number(metric.percent)||0));
+      const metricDone=Math.max(0,Number(metric.completed)||0);
+      const unit=metric.unit==='seconds'?'ثانیه':'تکرار';
+      return '<article class="g20-report-goal"><div class="g20-report-metric-head"><strong>'+label+'</strong><b>'+fa(metricPercent)+'٪</b></div><div class="g20-report-track goal" role="progressbar" aria-label="پیشرفت '+label+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+metricPercent+'"><span style="width:'+metricPercent+'%"></span></div><small>'+fa(metricDone)+' '+unit+' انجام‌شده</small></article>';
+    }).join('');
     const nextTarget=total&&percent<80?Math.max(0,Math.ceil(total*.8)-done):0;
     const nextText=total?(percent>=100?'تمام تمرین‌های این ترم را تکمیل کردی؛ فوق‌العاده‌ای!':percent>=80?'از ۸۰٪ عبور کردی؛ به همین قدرت ادامه بده.':'فقط '+fa(nextTarget)+' تمرین تا رسیدن به ۸۰٪ باقی مانده.'):'با ثبت تمرین‌ها، کارنامه‌ات ساخته می‌شود.';
     const card=document.createElement('section');card.className='g20-training-report-card';
     card.innerHTML='<div class="g20-report-kicker">GYM20 · PERFORMANCE</div><div class="g20-report-title-row"><h2>کارنامه عملکرد</h2><button type="button" class="g20-report-close" aria-label="بستن">×</button></div>'+
       '<div class="g20-report-overall"><strong>'+fa(percent)+'٪</strong><span>پیشرفت این ترم</span><small>'+fa(done)+' انجام‌شده · '+fa(pending)+' باقی‌مانده</small><div class="g20-report-track"><span style="width:'+percent+'%"></span></div></div>'+
       '<div class="g20-report-stats"><div class="g20-report-stat"><small>روزهای تمرین</small><strong>'+fa(activeDays)+'</strong></div><div class="g20-report-stat"><small>بهترین استمرار</small><strong>'+fa(bestStreak)+' روز</strong></div></div>'+
+      (performanceRows?'<div class="g20-report-section-title"><span>قدرت و استقامت</span><small>پیشرفت اهداف اختصاصی</small></div>'+performanceRows:'')+
       (activePlancheGroups.length?'<div class="g20-report-section-title"><span>عملکرد تخصصی · PLANCHE</span><small>'+fa(activePlancheGroups.length)+' حرکت</small></div>'+plancheRows:'')+
       '<div class="g20-report-next"><b>هدف بعدی</b><span>'+nextText+'</span></div>'+
       '<button type="button" class="g20-report-done">ادامه مسیر قدرت</button>';
