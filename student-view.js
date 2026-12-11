@@ -275,13 +275,15 @@
   function termFa(value){return Number(value||0).toLocaleString('en-US');}
   function exerciseOrbitSvg(total,completed){
     const count=Math.max(0,Number(total)||0),done=Math.max(0,Math.min(count,Number(completed)||0)),pending=Math.max(0,count-done);
-    const dots=[];
-    if(count){
-      const spacing=(Math.PI*2*36)/count,rad=Math.max(.85,Math.min(3.1,spacing*.29));
-      for(let i=0;i<count;i++){const angle=(i/count)*Math.PI*2-Math.PI/2,x=55+36*Math.cos(angle),y=55+36*Math.sin(angle),isPending=i>=done;dots.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+rad.toFixed(2)+'" fill="'+(isPending?'#FF405C':'#43F59A')+'"'+(isPending?' class="g20-pending-exercise-dot"':'')+'/>');}
+    const dots=[],orbitRadii=[36,28,20],perOrbit=60,dotRadius=1.08;
+    for(let i=0;i<count;i++){
+      const orbitIndex=Math.floor(i/perOrbit),position=i%perOrbit,radius=orbitRadii[Math.min(orbitIndex,orbitRadii.length-1)];
+      const angle=(position/perOrbit)*Math.PI*2-Math.PI/2,x=55+radius*Math.cos(angle),y=55+radius*Math.sin(angle),isPending=i>=done;
+      dots.push('<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+dotRadius+'" fill="'+(isPending?'#FF405C':'#43F59A')+'"'+(isPending?' class="g20-pending-exercise-dot"':'')+'/>');
     }
-    const mainSize=count>99?12:16;
-    return '<svg viewBox="0 0 110 110" role="img" aria-label="'+termFa(count)+' کل تمرینات؛ '+termFa(pending)+' تمرین انجام نشده"><circle cx="55" cy="55" r="36" fill="none" stroke="#34404A" stroke-width="1" opacity=".8"/>'+dots.join('')+'<circle cx="55" cy="55" r="24" fill="#17212A"/><text x="55" y="51" fill="#AEBBC3" font-size="'+mainSize+'" font-weight="800" text-anchor="middle">'+termFa(count)+'</text><text x="55" y="64" fill="#AEBBC3" font-size="7.2" text-anchor="middle">کل تمرینات</text></svg>';
+    const tracks=orbitRadii.map(radius=>'<circle cx="55" cy="55" r="'+radius+'" fill="none" stroke="#34404A" stroke-width=".7" opacity=".55"/>').join('');
+    const mainSize=count>999?9:count>99?11:16;
+    return '<svg viewBox="0 0 110 110" role="img" aria-label="'+termFa(count)+' کل تمرینات؛ '+termFa(pending)+' تمرین انجام نشده">'+tracks+dots.join('')+'<circle cx="55" cy="55" r="15.5" fill="#17212A"/><text x="55" y="52" fill="#AEBBC3" font-size="'+mainSize+'" font-weight="800" text-anchor="middle">'+termFa(count)+'</text><text x="55" y="62.5" fill="#AEBBC3" font-size="6.2" text-anchor="middle">کل تمرینات</text></svg>';
   }
   function sessionOrbitSvg(sessions,now){
     const rows=Array.isArray(sessions)?sessions:[],count=rows.length,doneRows=rows.filter(s=>['present','absent','excused','makeup','cancelled'].includes(s.attendance)||((Number.isFinite(Date.parse(s.ends_at||'')))&&Date.parse(s.ends_at)<=now));
