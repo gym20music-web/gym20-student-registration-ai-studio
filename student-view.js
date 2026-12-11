@@ -275,7 +275,7 @@
   function termFa(value){return Number(value||0).toLocaleString('en-US');}
   function exerciseOrbitSvg(total,completed){
     const count=Math.max(0,Number(total)||0),done=Math.max(0,Math.min(count,Number(completed)||0)),pending=Math.max(0,count-done);
-    const dots=[],orbitRadii=[36,28,20],perOrbit=60,dotRadius=1.08;
+    const dots=[],orbitRadii=[36,32,20],perOrbit=60,dotRadius=1.08;
     for(let i=0;i<count;i++){
       const orbitIndex=Math.floor(i/perOrbit),position=i%perOrbit,radius=orbitRadii[Math.min(orbitIndex,orbitRadii.length-1)];
       const angle=(position/perOrbit)*Math.PI*2-Math.PI/2,x=55+radius*Math.cos(angle),y=55+radius*Math.sin(angle),isPending=i>=done;
