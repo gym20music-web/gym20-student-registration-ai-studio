@@ -89,7 +89,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          version = "20261211-training-goals-v3"
+          version = "20261211-session-time-autosave-v4"
           for path in ("admin.html", "assets/gym20-script-01.js"):
               source = Path(path).read_text(encoding="utf-8")
               assert version in source, f"{path} is missing the current student-terms cache key"
