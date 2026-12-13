@@ -1011,7 +1011,7 @@
         updateTermOptions(selectedId);
         if(!pickerReady){
           enhanceTermPicker($('termSelect'));
-          $('termSelect').addEventListener('change',e=>{showTerm(e.target.value);refreshStudentExercises();});
+          $('termSelect').addEventListener('change',e=>{trainingReportMode='term';showTerm(e.target.value);refreshStudentExercises();});
           pickerReady=true;
         }
         showTerm($('termSelect').value||terms[0].id);
