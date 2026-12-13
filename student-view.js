@@ -643,7 +643,7 @@
       progress.innerHTML='<div class="g20-individual-progress-head"><span>مسیر پیشرفت</span><strong data-progress-percent>۰٪</strong></div><div class="g20-individual-progress-track" role="progressbar" aria-label="پیشرفت تمرین‌های انفرادی" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="g20-individual-progress-fill" data-progress-fill></span></div><div class="g20-individual-progress-foot"><span data-progress-count></span><span data-progress-remaining></span></div>';
       list.parentNode.insertBefore(progress,list);
     }
-    progress.hidden=!total&&!activeTrainingReport?.configured;
+    progress.hidden=total<=0||done>=total;
     progress.dataset.total=String(total);
     updateIndividualExerciseProgress(progress,total,done);
   }
@@ -718,9 +718,12 @@
   }
   function syncIndividualExerciseProgress(){
     const progress=$('individualExerciseProgress'),list=$('exerciseList');
-    if(!progress||!list||progress.hidden)return;
+    if(!progress||!list)return;
     const inputs=Array.from(list.querySelectorAll('input[data-exercise-id]'));
-    updateIndividualExerciseProgress(progress,inputs.length,inputs.filter(input=>input.checked).length);
+    const total=inputs.length,done=inputs.filter(input=>input.checked).length;
+    progress.hidden=total<=0||done>=total;
+    progress.dataset.total=String(total);
+    updateIndividualExerciseProgress(progress,total,done);
   }
   function groupExerciseRowsMarkup(items){
     return items.map(item=>{
