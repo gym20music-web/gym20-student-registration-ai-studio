@@ -295,6 +295,7 @@
       const rows = data || [];
       const today = tehranDateKey(Date.now());
       const openDays = new Set(Array.from(list.querySelectorAll('details[data-exercise-day][open]')).map(node => node.dataset.exerciseDay || ''));
+      const openMonths = new Set(Array.from(list.querySelectorAll('details[data-exercise-month][open]')).map(node => node.dataset.exerciseMonth || ''));
       // Archive individual exercises as soon as their Tehran calendar date has passed.
       const isArchived = item => {
         const day = tehranDateKey(item.created_at);
@@ -321,20 +322,42 @@
           '<button type="button" data-edit-exercise="' + esc(x.id) + '" data-title="' + esc(formatExerciseTitle(x.title)) + '" aria-label="ویرایش تمرین" title="ویرایش تمرین"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></button>' +
           '<button type="button" data-delete-exercise="' + esc(x.id) + '" aria-label="حذف تمرین" title="حذف تمرین"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button></div></article>';
       };
-      const groups = new Map();
+      // Archive by each exercise's own Jalali month, then by its exact day.
+      const monthGroups = new Map();
       archivedRows.forEach(item => {
-        const key = tehranDateKey(item.created_at);
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(item);
+        const day = tehranDateKey(item.created_at);
+        if (!day) return;
+        const month = day.slice(0, 7);
+        if (!monthGroups.has(month)) monthGroups.set(month, new Map());
+        const days = monthGroups.get(month);
+        if (!days.has(day)) days.set(day, []);
+        days.get(day).push(item);
       });
-      const archiveMarkup = Array.from(groups.entries()).sort((a,b)=>b[0].localeCompare(a[0])).map(([day,items]) => {
-        items.sort((a,b)=>Date.parse(b.created_at||0)-Date.parse(a.created_at||0));
-        const opened = openDays.has(day) ? ' open' : '';
-        const archivedPending = items.filter(item => !item.is_completed).length;
-        const pendingLabel = archivedPending
-          ? ' <span class="gym20-ex-archive-pending">(' + archivedPending.toLocaleString('fa-IR') + ' تمرین انجام نشده)</span>'
+      const monthNames = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+      const monthLabel = key => {
+        const parts = key.split('/').map(Number);
+        return parts.length === 2 && parts[1] >= 1 && parts[1] <= 12
+          ? monthNames[parts[1] - 1] + ' ' + fa(parts[0])
+          : key;
+      };
+      const monthEntries = Array.from(monthGroups.entries()).sort((a,b)=>b[0].localeCompare(a[0]));
+      const archiveMarkup = monthEntries.map(([month,days],monthIndex) => {
+        const monthItems = Array.from(days.values()).flat();
+        const monthPending = monthItems.filter(item => !item.is_completed).length;
+        const monthPendingLabel = monthPending
+          ? ' <span class="gym20-ex-archive-pending">(' + monthPending.toLocaleString('fa-IR') + ' تمرین انجام نشده)</span>'
           : '';
-        return '<details class="gym20-ex-archive-day" data-exercise-day="' + esc(day) + '"' + opened + '><summary>تمرینات من ـ ' + esc(tehranDayLabel(items[0].created_at)) + pendingLabel + '</summary><div class="gym20-ex-archive-list">' + items.map(renderExercise).join('') + '</div></details>';
+        const monthOpened = openMonths.has(month) || (!openMonths.size && monthIndex === 0) ? ' open' : '';
+        const dayMarkup = Array.from(days.entries()).sort((a,b)=>b[0].localeCompare(a[0])).map(([day,items]) => {
+          items.sort((a,b)=>Date.parse(b.created_at||0)-Date.parse(a.created_at||0));
+          const opened = openDays.has(day) ? ' open' : '';
+          const archivedPending = items.filter(item => !item.is_completed).length;
+          const pendingLabel = archivedPending
+            ? ' <span class="gym20-ex-archive-pending">(' + archivedPending.toLocaleString('fa-IR') + ' تمرین انجام نشده)</span>'
+            : '';
+          return '<details class="gym20-ex-archive-day" data-exercise-day="' + esc(day) + '"' + opened + '><summary>تمرینات من ـ ' + esc(tehranDayLabel(items[0].created_at)) + pendingLabel + '</summary><div class="gym20-ex-archive-list">' + items.map(renderExercise).join('') + '</div></details>';
+        }).join('');
+        return '<details class="gym20-ex-archive-month" data-exercise-month="' + esc(month) + '"' + monthOpened + '><summary>' + esc(monthLabel(month)) + monthPendingLabel + '</summary><div class="gym20-ex-archive-days">' + dayMarkup + '</div></details>';
       }).join('');
       const completedRatio = rows.length ? Math.max(0, Math.min(100, completedCount / rows.length * 100)) : 0;
       list.innerHTML = rows.length
