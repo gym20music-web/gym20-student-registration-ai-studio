@@ -833,9 +833,6 @@
       const termEnd=selectedTerm?.end_date?String(selectedTerm.end_date).slice(0,10):'';
       // Assign each exercise to the newest published term that had started on its Tehran-local creation date.
       // This keeps overlapping term ranges and stale stored term_id values from mixing archive periods.
-      // Resolve an exercise to the latest published term whose start date is on or before
-      // its Tehran-local creation date. This prevents overlapping term date ranges or a stale
-      // term_id from sending newer-term exercises into an older term's archive.
       const effectiveTermIdForExercise=item=>{
         const day=tehranDateKey(item.created_at);
         if(!day)return String(item.term_id||'');
