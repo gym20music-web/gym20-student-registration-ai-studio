@@ -677,7 +677,9 @@
     const sessions=rows.flatMap(term=>Array.isArray(term.sessions)?term.sessions:[]);
     const sessionCount=sessions.length;
     const classDays=new Set(sessions.map(session=>tehranDateKey(session.starts_at)).filter(Boolean));
-    const sentDays=new Set((Array.isArray(items)?items:[]).map(item=>tehranDateKey(item.created_at)).filter(Boolean));
+    const reportItems=Array.isArray(items)?items:[];
+    const sentDays=new Set(reportItems.map(item=>tehranDateKey(item.created_at)).filter(Boolean));
+    const completedDays=new Set(reportItems.filter(item=>!!item.is_completed).map(item=>tehranDateKey(item.created_at)).filter(Boolean));
     const starts=rows.map(term=>String(term.start_date||'').slice(0,10)).filter(day=>Number.isFinite(reportDateSerial(day))).sort();
     const ends=rows.map(term=>String(term.end_date||'').slice(0,10)).filter(day=>Number.isFinite(reportDateSerial(day))).sort();
     const sentSorted=Array.from(sentDays).sort();
@@ -697,29 +699,28 @@
     const periodDays=Number.isFinite(first)&&Number.isFinite(last)&&last>=first?Math.min(366,Math.max(1,last-first+1)):30;
     const dayKeys=Array.from({length:periodDays},(_,index)=>reportDateFromSerial(first+index));
     const inPeriodSent=new Set(sentSorted.filter(day=>day>=start&&day<=end));
+    const inPeriodCompleted=new Set(Array.from(completedDays).filter(day=>day>=start&&day<=end));
     const inPeriodClass=new Set(Array.from(classDays).filter(day=>day>=start&&day<=end));
     const nonClassDays=dayKeys.filter(day=>!inPeriodClass.has(day));
-    const nonClassSent=nonClassDays.filter(day=>inPeriodSent.has(day));
-    const baseCount=Math.max(0,periodDays-sessionCount);
-    const requiredBaseCount=Math.min(periodDays,Math.max(baseCount,nonClassSent.length));
-    const selectedBaseDays=nonClassSent.concat(nonClassDays.filter(day=>!inPeriodSent.has(day))).slice(0,requiredBaseCount);
+    const baseCount=Math.min(nonClassDays.length,Math.max(0,periodDays-sessionCount));
+    const baseSegments=nonClassDays.slice(0,baseCount).map(day=>({day,active:inPeriodCompleted.has(day),kind:'base'}));
     const classSentDays=dayKeys.filter(day=>inPeriodClass.has(day)&&inPeriodSent.has(day));
-    const segments=selectedBaseDays.map(day=>({day,active:inPeriodSent.has(day),kind:'base'}))
-      .concat(classSentDays.map(day=>({day,active:true,kind:'class-exercise'})))
+    const segments=baseSegments
+      .concat(classSentDays.map(day=>({day,active:inPeriodCompleted.has(day),kind:'class-exercise'})))
       .sort((a,b)=>a.day.localeCompare(b.day));
     let bestStreak=0,currentStreak=0,previousSerial=null,bestStreakDays=[];
-    const activeSorted=Array.from(inPeriodSent).sort();
-    activeSorted.forEach(day=>{
+    const activeSorted=Array.from(inPeriodCompleted).sort();
+    activeSorted.forEach((day,index)=>{
       const serial=reportDateSerial(day);
       currentStreak=previousSerial!==null&&serial===previousSerial+1?currentStreak+1:1;
       if(currentStreak>bestStreak){
         bestStreak=currentStreak;
-        bestStreakDays=activeSorted.slice(activeSorted.indexOf(day)-currentStreak+1,activeSorted.indexOf(day)+1);
+        bestStreakDays=activeSorted.slice(index-currentStreak+1,index+1);
       }
       previousSerial=serial;
     });
     return {
-      periodDays,sessionCount,activeDays:inPeriodSent.size,bestStreak,
+      periodDays,sessionCount,activeDays:inPeriodCompleted.size,bestStreak,
       bestStreakDays,segments,
       untrainedDays:segments.filter(segment=>!segment.active).length,
       sentClassDays:classSentDays.length
@@ -810,7 +811,7 @@
       const day=reportDateFromSerial(reportDateSerial((reportTerms.map(term=>String(term.start_date||'').slice(0,10)).filter(Boolean).sort()[0])||dayMetrics.bestStreakDays[0]||tehranDateKey(Date.now()))+index);
       return {day,active:streakDaySet.has(day),kind:'streak'};
     });
-    const dayRing=reportRingSvg(dayMetrics.segments,faText(activeDays),'روز تمرین',faText(activeDays)+' روز تمرین و '+faText(dayMetrics.untrainedDays)+' روز بدون تمرین');
+    const dayRing=reportRingSvg(dayMetrics.segments,faText(dayMetrics.segments.length),'روز پایه',faText(dayMetrics.segments.length)+' قطعه؛ '+faText(activeDays)+' روز تمرین تکمیل‌شده و '+faText(dayMetrics.untrainedDays)+' روز بدون تمرین');
     const streakRing=reportRingSvg(streakSegments,faText(bestStreak),'روز متوالی','بهترین استمرار '+faText(bestStreak)+' روز');
     const plancheRows=plancheGroups.map(group=>{
       const groupPercent=group.total?Math.round(group.done/group.total*100):0;
