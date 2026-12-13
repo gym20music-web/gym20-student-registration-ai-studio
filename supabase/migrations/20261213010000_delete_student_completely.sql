@@ -54,6 +54,10 @@ begin
   delete from gym20.attendance
    where student_id = p_student_id;
 
+  -- Student exercises reference terms with NO ACTION; remove them before terms.
+  delete from gym20.student_exercises
+   where student_id = p_student_id;
+
   delete from gym20.class_session_styles
    where enrollment_id = any(v_enrollment_ids);
 
@@ -91,6 +95,11 @@ begin
    where term_id = any(v_term_ids)
       or schedule_version_id = any(v_schedule_version_ids)
       or enrollment_id = any(v_enrollment_ids);
+
+  -- Published schedule versions are referenced by the term itself with NO ACTION.
+  update gym20.student_terms
+     set published_version_id = null
+   where student_id = p_student_id;
 
   delete from gym20.student_terms
    where student_id = p_student_id;
