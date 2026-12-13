@@ -14,7 +14,7 @@
   let trainingReportMode='term';
   function canonicalExerciseMovement(rawMovement){
     const clean=String(rawMovement??'').normalize('NFKC').trim();
-    const key=clean.toLocaleLowerCase().replace(/[\\s\\p{P}\\p{S}_-]/gu,'');
+    const key=clean.toLocaleLowerCase().replace(/[\s\p{P}\p{S}_-]/gu,'');
     const aliases={
       elbowlever:'Elbow Lever Full',elbowleverfull:'Elbow Lever Full',
       elbowleverstraddle:'Elbow Lever Straddle',straddleelbowlever:'Elbow Lever Straddle',
@@ -270,7 +270,7 @@
     };
     const render=()=>{
       const options=Array.from(select.options);
-      const signature=options.map(option=>option.value+'\\u0000'+option.textContent).join('\\u0001');
+      const signature=options.map(option=>option.value+'\u0000'+option.textContent).join('\u0001');
       if(tabs.dataset.termSignature===signature){sync();return;}
       tabs.dataset.termSignature=signature;
       tabs.innerHTML='';
