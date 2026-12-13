@@ -719,7 +719,8 @@
     const customGoalMetrics=reportGoalMetrics.filter(metric=>!['pushups','pullups','handstand_pushups','squats','handstand','plank'].includes(String(metric.id))&&!categorizedGoalKeys.has(movementKey(metric.name)));
     const customGoalRows=customGoalMetrics.map(metric=>renderMovementProgress({name:metric.name,total:0,done:0,reps:0,seconds:0},metric)).join('');
     const allMovementRows=movementEntries.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(entry=>renderMovementProgress(entry,goalMetricForMovement(entry.name))).join('');
-    const detailsMovementCount=movementEntries.length;    const completedDays=Array.from(new Set(items.filter(item=>item.is_completed&&item.completed_at).map(item=>tehranDateKey(item.completed_at)).filter(Boolean))).sort();
+    const detailsMovementCount=movementEntries.length;
+    const completedDays=Array.from(new Set(items.filter(item=>item.is_completed&&item.completed_at).map(item=>tehranDateKey(item.completed_at)).filter(Boolean))).sort();
     const activeDays=completedDays.length;
     let bestStreak=0,streak=0,previous=null;
     completedDays.forEach(day=>{
@@ -741,7 +742,7 @@
       '<div class="g20-report-overall"><strong>'+fa(percent)+'٪</strong><span>'+(isCourseMode?'پیشرفت کل دوره':'پیشرفت این ترم')+'</span><small>'+fa(done)+' انجام‌شده · '+fa(pending)+' باقی‌مانده</small><div class="g20-report-track"><span style="width:'+percent+'%"></span></div></div>'+ 
       '<div class="g20-report-stats"><div class="g20-report-stat"><small>روزهای تمرین</small><strong>'+fa(activeDays)+'</strong></div><div class="g20-report-stat"><small>بهترین استمرار</small><strong>'+fa(bestStreak)+' روز</strong></div></div>'+
       '<div class="g20-report-volume"><div><small>مجموع REPS انجام‌شده</small><strong>'+fa(completedVolume.reps)+'</strong></div><div><small>مجموع زمان نگه‌داری</small><strong>'+fa(completedVolume.seconds)+' <i>SEC</i></strong></div></div>'+
-      '<div class="g20-report-section-title"><span>حرکات اصلی</span><small>اهداف و حجم تمرین</small></div><div class="g20-report-progress-list">'+mainMovementRows+'</div>'+(customGoalRows?'<div class="g20-report-section-title"><span>اهداف اختصاصی</span><small>'+fa(reportGoalMetrics.filter(metric=>!['pushups','pullups','handstand_pushups','squats','handstand','plank'].includes(String(metric.id))).length)+' هدف</small></div><div class="g20-report-progress-list">'+customGoalRows+'</div>':'')+
+      '<div class="g20-report-section-title"><span>حرکات اصلی</span><small>اهداف و حجم تمرین</small></div><div class="g20-report-progress-list">'+mainMovementRows+'</div>'+(customGoalRows?'<div class="g20-report-section-title"><span>اهداف اختصاصی</span><small>'+fa(customGoalMetrics.length)+' هدف</small></div><div class="g20-report-progress-list">'+customGoalRows+'</div>':'')+
       '<div class="g20-report-section-title"><span>رزمی</span><small>۴ حرکت</small></div><div class="g20-report-progress-list">'+martialMovementRows+'</div>'+
       '<div class="g20-report-section-title"><span>دنس</span><small>'+fa(danceEntries.length)+' حرکت</small></div><div class="g20-report-progress-list">'+(danceRows||'<div class="g20-report-empty">هنوز حرکت دنس یا Windmill ثبت نشده است.</div>')+'</div>'+
       '<button type="button" class="g20-report-details-toggle" aria-expanded="false">جزئیات همه تمرینات · '+fa(detailsMovementCount)+' حرکت</button>'+
