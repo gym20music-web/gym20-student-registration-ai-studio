@@ -685,8 +685,18 @@
       movementStats.set(key,entry);
     });
     const movementEntries=Array.from(movementStats.values());
+    const reportGoalMetrics=Array.isArray(reportData?.metrics)?reportData.metrics:[];
+    const goalIdByMovementKey={pullup:'pullups',pushup:'pushups',handstandpushup:'handstand_pushups',squat:'squats',handstandhold:'handstand',plank:'plank'};
+    const goalMetricForMovement=entry=>{
+      const key=entry.key,goalId=goalIdByMovementKey[key];
+      return reportGoalMetrics.find(metric=>(goalId&&String(metric.id)===goalId)||movementKey(metric.name)===key)||null;
+    };
     const renderMovementProgress=entry=>{
-      const movementPercent=entry.total?Math.round(entry.done/entry.total*100):0;
+      const goalMetric=goalMetricForMovement(entry);
+      const hasTarget=!!goalMetric&&Number(goalMetric.target)>0;
+      const movementPercent=hasTarget
+        ?Math.min(100,Math.max(0,Number(goalMetric.percent)||0))
+        :(entry.total?Math.round(entry.done/entry.total*100):0);
       const volumes=[];
       if(entry.reps>0)volumes.push(fa(entry.reps)+' REPS');
       if(entry.seconds>0)volumes.push(fa(entry.seconds)+' SEC');
