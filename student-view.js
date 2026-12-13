@@ -21,7 +21,7 @@
       handstandpresswithjump:'Handstand Jump Press',handstandjumppress:'Handstand Jump Press',
       parallelbarhandstand:'Handstand on Parallettes',handstandonparallettes:'Handstand on Parallettes',
       windmill:'Windmill',windmills:'Windmill',abs:'ABS',
-      backbridge:'Back Bridge',backbridgepushup:'Back Bridge Push-Up',
+      bridge:'Back Bridge',backbridge:'Back Bridge',backbridgepushup:'Back Bridge Push-Up',
       handstandspushup:'Handstand Push-Up',pullupend:'Pull-Up',pushupend:'Push-Up',
       supermanextensions:'Superman / Prone Back Extension'
     };
