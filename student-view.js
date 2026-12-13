@@ -102,6 +102,9 @@
     .g20-report-volume strong{display:block;margin-top:4px;color:#e6fff8;font:900 16px Montserrat,Vazirmatn,sans-serif}
     .g20-report-volume i{font:600 8px Vazirmatn,sans-serif;color:#9eada2}
     .g20-report-title-row h2{margin:0;color:#f4f7f3;font:800 15px Vazirmatn,sans-serif}
+    .g20-report-title-row h2{display:flex;align-items:center;gap:8px}
+    .g20-report-trophy{display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;flex:0 0 29px;border:1px solid rgba(225,190,103,.28);border-radius:9px;background:linear-gradient(145deg,rgba(225,190,103,.16),rgba(225,190,103,.045));box-shadow:inset 0 1px rgba(255,255,255,.08),0 3px 10px rgba(0,0,0,.2)}
+    .g20-report-trophy svg{display:block;width:20px;height:20px;fill:#e8c46b;filter:drop-shadow(0 1px 4px rgba(232,196,107,.35))}
     .g20-report-close{width:31px;height:31px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.045);color:#e5eee7;font-size:21px}
     .g20-report-overall{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 12px;padding:15px;border:1px solid rgba(185,243,107,.15);border-radius:17px;background:linear-gradient(120deg,rgba(185,243,107,.085),rgba(255,255,255,.018))}
     .g20-report-overall strong{grid-column:2;grid-row:1/3;color:#c6ff72;font:900 31px Montserrat,Vazirmatn,sans-serif;letter-spacing:-1px}
@@ -680,7 +683,7 @@
     const nextTarget=total&&percent<80?Math.max(0,Math.ceil(total*.8)-done):0;
     const nextText=total?(percent>=100?'تمام تمرین‌های این ترم را تکمیل کردی؛ فوق‌العاده‌ای!':percent>=80?'از 80٪ عبور کردی؛ به همین قدرت ادامه بده.':'فقط '+fa(nextTarget)+' تمرین تا رسیدن به 80٪ باقی مانده.'):'با ثبت تمرین‌ها، کارنامه‌ات ساخته می‌شود.';
     const card=existingCard||document.createElement('section');card.className='g20-training-report-card';
-    card.innerHTML='<div class="g20-report-kicker">GYM20 · PERFORMANCE</div><div class="g20-report-title-row"><h2>کارنامه عملکرد</h2><button type="button" class="g20-report-close" aria-label="بستن">×</button></div>'+
+    card.innerHTML='<div class="g20-report-kicker">GYM20 · PERFORMANCE</div><div class="g20-report-title-row"><h2><span class="g20-report-trophy" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 3.5h10v3h3v4.1c0 2.7-1.8 4.6-4.6 4.9-.6.7-1.3 1.1-2.4 1.3v2.1h3v2H8v-2h3v-2.1c-1.1-.2-1.8-.6-2.4-1.3C5.8 15.2 4 13.3 4 10.6V6.5h3v-3zm0 8.2c.3 1.2 1 1.8 2.2 2.1-.8-1-1.3-2.2-1.7-3.8H6v.6c0 .4 0 .8.1 1.1H7zm10-1.7c-.4 1.6-.9 2.8-1.7 3.8 1.2-.3 1.9-.9 2.2-2.1.1-.3.1-.7.1-1.1V10h-.6z"/></svg></span>کارنامه عملکرد</h2><button type="button" class="g20-report-close" aria-label="بستن">×</button></div>'+
       '<div class="g20-report-mode-switch" role="tablist" aria-label="نوع کارنامه"><button type="button" role="tab" data-report-mode="term" aria-selected="'+(!isCourseMode)+'" class="'+(!isCourseMode?'active':'')+'">کارنامه ترم '+esc($('termSelect')?.selectedOptions?.[0]?.textContent?.trim()||'انتخاب‌شده')+'</button><button type="button" role="tab" data-report-mode="course" aria-selected="'+isCourseMode+'" class="'+(isCourseMode?'active':'')+'">کارنامه کل دوره</button></div>'+
       
       '<div class="g20-report-overall"><strong>'+fa(percent)+'٪</strong><span>'+(isCourseMode?'پیشرفت کل دوره':'پیشرفت این ترم')+'</span><small>'+fa(done)+' انجام‌شده · '+fa(pending)+' باقی‌مانده</small><div class="g20-report-track"><span style="width:'+percent+'%"></span></div></div>'+ 
