@@ -40,7 +40,7 @@
     take(/(?:تکرار|بار)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/g,setReps);
     take(/(\d+(?:\.\d+)?)\s*(?:تکرار|بار)/g,setReps);
     take(/\b(?:hold\s*)?(?:secs?|seconds?)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/gi,setSeconds);
-    take(/(\d+(?:\.\d+)?)\s*(?:secs?|seconds?)(?![a-z])/gi,setSeconds);
+    take(/(\d+(?:\.\d+)?)\s*(?:hold\s*)?(?:secs?|seconds?)(?![a-z])/gi,setSeconds);
     take(/(?:ثانیه‌ای|ثانیه)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/g,setSeconds);
     take(/(\d+(?:\.\d+)?)\s*(?:ثانیه‌ای|ثانیه)/g,setSeconds);
     take(/\b(?:mins?|minutes?)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/gi,value=>setSeconds(Number(value)*60));
@@ -49,8 +49,10 @@
     take(/(\d+(?:\.\d+)?)\s*دقیقه/g,value=>setSeconds(Number(value)*60));
     text=text.replace(/\b(?:each|every|per|hold|reps?|repetitions?|secs?|seconds?|mins?|minutes?)\b|هر|به\s*مدت|تکرار|بار|ثانیه‌ای|ثانیه|دقیقه/g,' ');
     if(!reps&&!seconds){
-      const match=text.match(/^(\d{1,4})\s+(.+)$/);
-      if(match&&Number(match[1])<=1000){setReps(match[1]);text=match[2].trim();}
+      const leading=text.match(/^(\d{1,4})\s+(.+)$/);
+      const trailing=text.match(/^(.+?)\s+(\d{1,4})$/);
+      if(leading&&Number(leading[1])<=1000){setReps(leading[1]);text=leading[2].trim();}
+      else if(trailing&&Number(trailing[2])<=1000){setReps(trailing[2]);text=trailing[1].trim();}
     }
     const movement=canonicalExerciseMovement(text.replace(/[|,:;()[\]{}]+/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g,'').trim()||'تمرین');
     return {movement,reps,seconds};
@@ -687,7 +689,7 @@
     });
     const movementEntries=Array.from(movementStats.values());
     const reportGoalMetrics=Array.isArray(reportData?.metrics)?reportData.metrics:[];
-    const goalIdByMovementKey={pullup:'pullups',pushup:'pushups',handstandpushup:'handstand_pushups',squat:'squats',handstandhold:'handstand',plank:'plank'};
+    const goalIdByMovementKey={pullup:'pullups',pushup:'pushups',handstandpushup:'handstand_pushups',squat:'squats',handstand:'handstand',plank:'plank'};
     const goalMetricForMovement=entry=>{
       const key=entry.key,goalId=goalIdByMovementKey[key];
       return reportGoalMetrics.find(metric=>(goalId&&String(metric.id)===goalId)||movementKey(metric.name)===key)||null;
@@ -701,17 +703,16 @@
       const isMartialMovement=['nunchaku','bo','katana','box'].includes(entry.key);
       if(isMartialMovement)return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+fa(entry.done)+' انجام‌شده</b></div></article>';
       let volumeMarkup='';
-      if(entry.key==='handstand'){
-        if(entry.seconds>0){
+      const volumes=[];
+      if(entry.reps>0)volumes.push(fa(entry.reps)+' REPS');
+      if(entry.seconds>0){
+        volumes.push(fa(entry.seconds)+' SEC');
+        if(entry.key==='handstand'){
           const minutes=(entry.seconds/60).toFixed(2).replace(/\.?0+$/,'');
-          volumeMarkup='<small>'+fa(entry.seconds)+' SEC <span class="g20-report-minutes">('+minutes+' MIN)</span></small>';
+          volumes.push('<span class="g20-report-minutes">('+minutes+' MIN)</span>');
         }
-      }else{
-        const volumes=[];
-        if(entry.reps>0)volumes.push(fa(entry.reps)+' REPS');
-        if(entry.seconds>0)volumes.push(fa(entry.seconds)+' SEC');
-        if(volumes.length)volumeMarkup='<small>'+volumes.join(' · ')+'</small>';
       }
+      if(volumes.length)volumeMarkup='<small>'+volumes.join(' · ')+'</small>';
       return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+fa(entry.done)+' انجام‌شده</b></div><div class="g20-report-track movement-progress"><span style="width:'+movementPercent+'%"></span></div>'+volumeMarkup+'</article>';
     };
     const findMovement=names=>names.map(name=>movementEntries.find(entry=>entry.key===movementKey(name))).filter(Boolean);
@@ -826,15 +827,12 @@
       const allItems=Array.isArray(data)?data:[];
       const termStart=selectedTerm?.start_date?String(selectedTerm.start_date).slice(0,10):'';
       const termEnd=selectedTerm?.end_date?String(selectedTerm.end_date).slice(0,10):'';
-      // Use exactly the individual exercise rows shown in this term's current list + archive.
-      // This keeps report volume aligned with archived rows, regardless of overlapping term date ranges.
-      const selectedTermMonthKey=termStart?tehranJalaliMonthKey(termStart):'';
-      const items=selectedTermId?allItems.filter(item=>{
-        if(item.kind==='group')return false;
-        const sentMonthKey=tehranJalaliMonthKey(item.created_at);
-        if(selectedTermMonthKey&&sentMonthKey)return sentMonthKey===selectedTermMonthKey;
-        return String(item.term_id||'')===String(selectedTermId);
-      }):[];
+      // A report must use the term assignment stored on each exercise row.
+      // Calendar-month filtering mixes adjacent terms and misattributes older archived work.
+      // Rows with a NULL term_id remain unassigned and are intentionally excluded from term reports.
+      const items=selectedTermId?allItems.filter(item=>
+        item.kind!=='group'&&String(item.term_id||'')===String(selectedTermId)
+      ):[];
       let nextTrainingReport=null,nextCourseTrainingReport=null;
       if(shortCode){
         const goalResult=await client.rpc('get_student_training_goals_by_code_for_exercises',{
