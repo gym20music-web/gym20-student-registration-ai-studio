@@ -674,18 +674,6 @@
   }
   function buildTrainingDayMetrics(items,reportTerms){
     const rows=Array.isArray(reportTerms)?reportTerms.filter(Boolean):[];
-    const sessionRows=rows.flatMap(term=>Array.isArray(term.sessions)?term.sessions.map(session=>({...session,__termId:String(term.id||'')})):[]);
-    const configuredSessionCount=rows.reduce((sum,term)=>{
-      const configured=Number(term.total_sessions);
-      return sum+(Number.isFinite(configured)&&configured>=0?configured:(Array.isArray(term.sessions)?term.sessions.length:0));
-    },0);
-    const sessionCount=configuredSessionCount;
-    const selectedSessionRows=sessionRows.sort((a,b)=>{
-      const numberA=Number(a.session_number)||0,numberB=Number(b.session_number)||0;
-      if(numberA&&numberB&&numberA!==numberB)return numberA-numberB;
-      return String(a.starts_at||'').localeCompare(String(b.starts_at||''));
-    }).slice(0,sessionCount);
-    const classDays=new Set(selectedSessionRows.map(session=>tehranDateKey(session.starts_at)).filter(Boolean));
     const reportItems=Array.isArray(items)?items:[];
     const sentDays=new Set(reportItems.map(item=>tehranDateKey(item.created_at)).filter(Boolean));
     const completedDays=new Set(reportItems.filter(item=>!!item.is_completed).map(item=>tehranDateKey(item.created_at)).filter(Boolean));
@@ -709,13 +697,28 @@
     const dayKeys=Array.from({length:periodDays},(_,index)=>reportDateFromSerial(first+index));
     const inPeriodSent=new Set(sentSorted.filter(day=>day>=start&&day<=end));
     const inPeriodCompleted=new Set(Array.from(completedDays).filter(day=>day>=start&&day<=end));
-    const inPeriodClass=new Set(Array.from(classDays).filter(day=>day>=start&&day<=end));
-    const nonClassDays=dayKeys.filter(day=>!inPeriodClass.has(day));
-    const baseCount=Math.min(nonClassDays.length,Math.max(0,periodDays-sessionCount));
+    // Published calendar rows are selected sessions; ignore stale total_sessions and out-of-term rows.
+    const sessionRows=rows.flatMap(term=>Array.isArray(term.sessions)?term.sessions:[]);
+    const selectedSessionRows=sessionRows.filter(session=>{
+      const day=tehranDateKey(session.starts_at);
+      return !!day&&day>=start&&day<=end;
+    }).sort((a,b)=>{
+      const numberA=Number(a.session_number)||0,numberB=Number(b.session_number)||0;
+      if(numberA&&numberB&&numberA!==numberB)return numberA-numberB;
+      return String(a.starts_at||'').localeCompare(String(b.starts_at||''));
+    });
+    const sessionCount=Math.min(periodDays,selectedSessionRows.length);
+    const classDays=new Set(selectedSessionRows.map(session=>tehranDateKey(session.starts_at)).filter(Boolean));
+    const nonClassDays=dayKeys.filter(day=>!classDays.has(day));
+    const classSentDays=dayKeys.filter(day=>classDays.has(day)&&inPeriodSent.has(day));
+    // Keep total pieces fixed at inclusive term days minus selected calendar sessions.
+    // A class-day exercise may occupy one of those pieces, but never increase the total.
+    const targetSegmentCount=Math.max(0,periodDays-sessionCount);
+    const includedClassDays=classSentDays.slice(0,targetSegmentCount);
+    const baseCount=Math.max(0,targetSegmentCount-includedClassDays.length);
     const baseSegments=nonClassDays.slice(0,baseCount).map(day=>({day,active:inPeriodCompleted.has(day),kind:'base'}));
-    const classSentDays=dayKeys.filter(day=>inPeriodClass.has(day)&&inPeriodSent.has(day));
     const segments=baseSegments
-      .concat(classSentDays.map(day=>({day,active:inPeriodCompleted.has(day),kind:'class-exercise'})))
+      .concat(includedClassDays.map(day=>({day,active:inPeriodCompleted.has(day),kind:'class-exercise'})))
       .sort((a,b)=>a.day.localeCompare(b.day));
     let bestStreak=0,currentStreak=0,previousSerial=null,bestStreakDays=[];
     const activeSorted=Array.from(inPeriodCompleted).sort();
@@ -732,7 +735,7 @@
       startDate:start,endDate:end,periodDays,sessionCount,activeDays:inPeriodCompleted.size,bestStreak,
       bestStreakDays,segments,
       untrainedDays:segments.filter(segment=>!segment.active).length,
-      sentClassDays:classSentDays.length
+      sentClassDays:includedClassDays.length
     };
   }
   function reportRingSvg(segments,centerValue,centerLabel,ariaLabel){
