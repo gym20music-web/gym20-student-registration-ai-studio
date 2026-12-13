@@ -3,6 +3,7 @@
   const SUPABASE_KEY='sb_publishable_hqqbaInJ5kXtySlybUdwjA_i0QHxpV3';
   const $=id=>document.getElementById(id);
   let activeTrainingReport=null;
+  let activeReportTerm=null;
   let refreshTrainingReportData=null;
   // Prevent an older exercise/goal response from overwriting a newer checkbox state.
   let studentExerciseLoadSequence=0;
@@ -113,11 +114,12 @@
     .g20-report-overall small{grid-column:1;grid-row:2;color:#aab8ad;font:600 9px Vazirmatn,sans-serif}
     .g20-report-track{grid-column:1/-1;height:7px;overflow:hidden;border-radius:99px;background:#344137;margin-top:8px}
     .g20-report-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#83bb43,#c6ff72);box-shadow:0 0 13px rgba(185,243,107,.27)}
-    .g20-report-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:7px}
-    .g20-report-stat{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:38px;padding:7px 10px;border:1px solid rgba(255,255,255,.06);border-radius:11px;background:linear-gradient(115deg,rgba(255,255,255,.035),rgba(255,255,255,.012))}
-    .g20-report-stat small{display:block;min-width:0;color:#9eada2;font:600 8px Vazirmatn,sans-serif;white-space:nowrap}
-    .g20-report-stat strong{display:block;flex:0 0 auto;margin:0;color:#55e4cf;font:900 16px Montserrat,Vazirmatn,sans-serif;line-height:1}
-    .g20-report-stat:nth-child(2) strong{color:#c6ff72}
+    .g20-report-orbits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:9px;padding:10px 6px;border:1px solid rgba(255,255,255,.055);border-radius:15px;background:linear-gradient(120deg,rgba(255,255,255,.025),rgba(255,255,255,.008))}
+    .g20-report-orbit{display:flex;min-width:0;flex-direction:column;align-items:center;gap:5px;text-align:center}
+    .g20-report-orbit>strong{color:#e6eee8;font:800 9px Vazirmatn,sans-serif;white-space:nowrap}
+    .g20-report-ring{display:block;width:92px;height:92px;max-width:100%;overflow:visible}
+    .g20-report-orbit small{color:#9eada2;font:600 7px Vazirmatn,sans-serif;line-height:1.8}
+    @media(max-width:360px){.g20-report-orbits{gap:5px;padding:8px 3px}.g20-report-ring{width:82px;height:82px}.g20-report-orbit>strong{font-size:8px}}
     .g20-report-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 7px;color:#dce8dd;font:800 10px Vazirmatn,sans-serif}
     .g20-report-section-title small{color:#91a096;font:600 8px Vazirmatn,sans-serif}
     .g20-report-planche{margin:6px 0;padding:10px 11px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.025)}
@@ -661,6 +663,77 @@
     progress.dataset.total=String(total);
     updateIndividualExerciseProgress(progress,total,done);
   }
+
+  function reportDateSerial(day){
+    const match=String(day||'').match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+    return match?Math.floor(Date.UTC(Number(match[1]),Number(match[2])-1,Number(match[3]))/86400000):NaN;
+  }
+  function reportDateFromSerial(serial){
+    const date=new Date(serial*86400000);
+    return date.getUTCFullYear()+'-'+String(date.getUTCMonth()+1).padStart(2,'0')+'-'+String(date.getUTCDate()).padStart(2,'0');
+  }
+  function buildTrainingDayMetrics(items,reportTerms){
+    const rows=Array.isArray(reportTerms)?reportTerms.filter(Boolean):[];
+    const sessions=rows.flatMap(term=>Array.isArray(term.sessions)?term.sessions:[]);
+    const sessionCount=sessions.length;
+    const classDays=new Set(sessions.map(session=>tehranDateKey(session.starts_at)).filter(Boolean));
+    const sentDays=new Set((Array.isArray(items)?items:[]).map(item=>tehranDateKey(item.created_at)).filter(Boolean));
+    const starts=rows.map(term=>String(term.start_date||'').slice(0,10)).filter(day=>Number.isFinite(reportDateSerial(day))).sort();
+    const ends=rows.map(term=>String(term.end_date||'').slice(0,10)).filter(day=>Number.isFinite(reportDateSerial(day))).sort();
+    const sentSorted=Array.from(sentDays).sort();
+    let start=starts[0]||sentSorted[0]||'';
+    let end=ends[ends.length-1]||sentSorted[sentSorted.length-1]||'';
+    if(!start&&!end){
+      const today=tehranDateKey(Date.now())||'2026-01-01';
+      const serial=reportDateSerial(today);
+      start=reportDateFromSerial(serial-29);
+      end=today;
+    }else if(start&&!end){
+      end=reportDateFromSerial(reportDateSerial(start)+29);
+    }else if(!start&&end){
+      start=reportDateFromSerial(reportDateSerial(end)-29);
+    }
+    const first=reportDateSerial(start),last=reportDateSerial(end);
+    const periodDays=Number.isFinite(first)&&Number.isFinite(last)&&last>=first?Math.min(366,Math.max(1,last-first+1)):30;
+    const dayKeys=Array.from({length:periodDays},(_,index)=>reportDateFromSerial(first+index));
+    const inPeriodSent=new Set(sentSorted.filter(day=>day>=start&&day<=end));
+    const inPeriodClass=new Set(Array.from(classDays).filter(day=>day>=start&&day<=end));
+    const nonClassDays=dayKeys.filter(day=>!inPeriodClass.has(day));
+    const nonClassSent=nonClassDays.filter(day=>inPeriodSent.has(day));
+    const baseCount=Math.max(0,periodDays-sessionCount);
+    const requiredBaseCount=Math.min(periodDays,Math.max(baseCount,nonClassSent.length));
+    const selectedBaseDays=nonClassSent.concat(nonClassDays.filter(day=>!inPeriodSent.has(day))).slice(0,requiredBaseCount);
+    const classSentDays=dayKeys.filter(day=>inPeriodClass.has(day)&&inPeriodSent.has(day));
+    const segments=selectedBaseDays.map(day=>({day,active:inPeriodSent.has(day),kind:'base'}))
+      .concat(classSentDays.map(day=>({day,active:true,kind:'class-exercise'})))
+      .sort((a,b)=>a.day.localeCompare(b.day));
+    let bestStreak=0,currentStreak=0,previousSerial=null,bestStreakDays=[];
+    const activeSorted=Array.from(inPeriodSent).sort();
+    activeSorted.forEach(day=>{
+      const serial=reportDateSerial(day);
+      currentStreak=previousSerial!==null&&serial===previousSerial+1?currentStreak+1:1;
+      if(currentStreak>bestStreak){
+        bestStreak=currentStreak;
+        bestStreakDays=activeSorted.slice(activeSorted.indexOf(day)-currentStreak+1,activeSorted.indexOf(day)+1);
+      }
+      previousSerial=serial;
+    });
+    return {
+      periodDays,sessionCount,activeDays:inPeriodSent.size,bestStreak,
+      bestStreakDays,segments,
+      untrainedDays:segments.filter(segment=>!segment.active).length,
+      sentClassDays:classSentDays.length
+    };
+  }
+  function reportRingSvg(segments,centerValue,centerLabel,ariaLabel){
+    const count=Math.max(1,segments.length),radius=35,circumference=2*Math.PI*radius;
+    const step=circumference/count,gap=Math.min(2.2,step*.28),dash=Math.max(.8,step-gap);
+    const parts=segments.map((segment,index)=>{
+      const color=segment.active?'#43D6A2':(segment.kind==='base'?'#E45C61':'#343B3D');
+      return '<circle cx="50" cy="50" r="'+radius+'" fill="none" stroke="'+color+'" stroke-width="4.6" stroke-linecap="round" stroke-dasharray="'+dash.toFixed(2)+' '+(circumference-dash).toFixed(2)+'" stroke-dashoffset="'+(-index*step).toFixed(2)+'" transform="rotate(-90 50 50)"/>';
+    }).join('');
+    return '<svg class="g20-report-ring" viewBox="0 0 100 100" role="img" aria-label="'+ariaLabel+'"><circle cx="50" cy="50" r="'+radius+'" fill="none" stroke="#30383A" stroke-width="4.6"/>'+parts+'<circle cx="50" cy="50" r="27" fill="#151D1A"/><text x="50" y="49" text-anchor="middle" fill="#F1F7F3" font-size="17" font-weight="900">'+centerValue+'</text><text x="50" y="61" text-anchor="middle" fill="#9EADA2" font-size="6.2">'+centerLabel+'</text></svg>';
+  }
   function openTrainingReport(){
     let overlay=$('g20TrainingReport');
     const isNew=!overlay;
@@ -675,6 +748,8 @@
     const items=Array.isArray(isCourseMode?activeCourseReportItems:activeTermReportItems)?(isCourseMode?activeCourseReportItems:activeTermReportItems):[];
     const reportData=isCourseMode?activeCourseTrainingReport:activeTrainingReport;
     const plancheGroups=isCourseMode?activeCoursePlancheGroups:activePlancheGroups;
+    const reportTerms=isCourseMode?terms:(activeReportTerm?[activeReportTerm]:[]);
+    const dayMetrics=buildTrainingDayMetrics(items,reportTerms);
     const total=items.length,done=items.filter(item=>!!item.is_completed).length,pending=Math.max(0,total-done);
     const percent=total?Math.round(done/total*100):0;
     const fa=value=>new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(Number(value)||0);
@@ -727,14 +802,16 @@
     const danceRows=danceEntries.map(renderMovementProgress).join('');
     const allMovementRows=movementEntries.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(renderMovementProgress).join('');
     const detailsMovementCount=movementEntries.length;
-    const completedDays=Array.from(new Set(items.filter(item=>item.is_completed&&item.completed_at).map(item=>tehranDateKey(item.completed_at)).filter(Boolean))).sort();
-    const activeDays=completedDays.length;
-    let bestStreak=0,streak=0,previous=null;
-    completedDays.forEach(day=>{
-      const serial=Math.floor(Date.parse(day+'T12:00:00Z')/86400000);
-      streak=previous!==null&&serial===previous+1?streak+1:1;
-      bestStreak=Math.max(bestStreak,streak);previous=serial;
+    const activeDays=dayMetrics.activeDays;
+    const bestStreak=dayMetrics.bestStreak;
+    const faText=value=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:0}).format(Number(value)||0);
+    const streakDaySet=new Set(dayMetrics.bestStreakDays);
+    const streakSegments=Array.from({length:dayMetrics.periodDays},(_,index)=>{
+      const day=reportDateFromSerial(reportDateSerial((reportTerms.map(term=>String(term.start_date||'').slice(0,10)).filter(Boolean).sort()[0])||dayMetrics.bestStreakDays[0]||tehranDateKey(Date.now()))+index);
+      return {day,active:streakDaySet.has(day),kind:'streak'};
     });
+    const dayRing=reportRingSvg(dayMetrics.segments,faText(activeDays),'روز تمرین',faText(activeDays)+' روز تمرین و '+faText(dayMetrics.untrainedDays)+' روز بدون تمرین');
+    const streakRing=reportRingSvg(streakSegments,faText(bestStreak),'روز متوالی','بهترین استمرار '+faText(bestStreak)+' روز');
     const plancheRows=plancheGroups.map(group=>{
       const groupPercent=group.total?Math.round(group.done/group.total*100):0;
       return '<article class="g20-report-planche"><div class="g20-report-metric-head"><strong>'+esc(group.name)+'</strong><b>'+fa(groupPercent)+'٪</b></div><div class="g20-report-track planche"><span style="width:'+groupPercent+'%"></span></div><small>'+fa(group.done)+' از '+fa(group.total)+' تمرین انجام‌شده</small></article>';
@@ -747,7 +824,7 @@
       '<div class="g20-report-mode-switch" role="tablist" aria-label="نوع کارنامه"><button type="button" role="tab" data-report-mode="term" aria-selected="'+(!isCourseMode)+'" class="'+(!isCourseMode?'active':'')+'">کارنامه ترم '+esc($('termSelect')?.selectedOptions?.[0]?.textContent?.trim()||'انتخاب‌شده')+'</button><button type="button" role="tab" data-report-mode="course" aria-selected="'+isCourseMode+'" class="'+(isCourseMode?'active':'')+'">کارنامه کل دوره</button></div>'+
       
       '<div class="g20-report-overall"><strong>'+fa(percent)+'٪</strong><span>'+(isCourseMode?'پیشرفت کل دوره':'پیشرفت این ترم')+'</span><small>'+fa(done)+' انجام‌شده · '+fa(pending)+' باقی‌مانده</small><div class="g20-report-track"><span style="width:'+percent+'%"></span></div></div>'+ 
-      '<div class="g20-report-stats"><div class="g20-report-stat"><small>روزهای تمرین</small><strong>'+fa(activeDays)+'</strong></div><div class="g20-report-stat"><small>بهترین استمرار</small><strong>'+fa(bestStreak)+' روز</strong></div></div>'+
+      '<div class="g20-report-orbits"><div class="g20-report-orbit"><strong>روزهای تمرین · '+faText(activeDays)+'</strong>'+dayRing+'<small>'+faText(dayMetrics.segments.filter(segment=>segment.active).length)+' روز تمرین · '+faText(dayMetrics.untrainedDays)+' روز بدون تمرین</small></div><div class="g20-report-orbit"><strong>بهترین استمرار · '+faText(bestStreak)+' روز</strong>'+streakRing+'<small>از '+faText(dayMetrics.periodDays)+' روز بازه ترم</small></div></div>'+
       '<div class="g20-report-volume"><div><small>مجموع REPS انجام‌شده</small><strong>'+fa(completedVolume.reps)+'</strong></div><div><small>مجموع زمان نگه‌داری</small><strong>'+fa(completedVolume.seconds)+' <i>SEC</i></strong></div></div>'+
       '<div class="g20-report-section-title"><span>حرکات اصلی</span><small>حجم واقعی انجام‌شده</small></div><div class="g20-report-progress-list">'+(mainMovementRows||'<div class="g20-report-empty">هنوز حرکتی ثبت نشده است.</div>')+'</div>'+
       '<div class="g20-report-section-title"><span>رزمی</span><small>'+fa(martialEntries.length)+' حرکت</small></div><div class="g20-report-progress-list">'+(martialMovementRows||'<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>رزمی</strong><b>۰٪</b></div><div class="g20-report-track movement-progress"><span style="width:0%"></span></div></article>')+'</div>'+
@@ -821,6 +898,7 @@
     if(!panel||!list||!archive)return;
     const loadSequence=++studentExerciseLoadSequence;
     const selectedTermId=$('termSelect')?.value||'';
+    activeReportTerm=selectedTerm||terms.find(term=>String(term.id||'')===String(selectedTermId))||null;
     if(list.dataset.loaded!=='1'){panel.classList.remove('hide');list.innerHTML='<div class="exercise-loading">در حال دریافت تمرین‌ها…</div>';}
     try{
       const exerciseResult=shortCode
