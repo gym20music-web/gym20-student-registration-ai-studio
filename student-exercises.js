@@ -88,6 +88,11 @@
     const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value)).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
     return parts.year + '-' + parts.month + '-' + parts.day;
   }
+  function tehranJalaliMonthKey(value) {
+    if (!value) return '';
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {timeZone:'Asia/Tehran',year:'numeric',month:'2-digit'}).formatToParts(new Date(value)).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
+    return parts.year + '/' + parts.month;
+  }
   function tehranDayLabel(value) {
     const date = new Date(value);
     const weekday = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {timeZone:'Asia/Tehran',weekday:'long'}).format(date);
@@ -287,12 +292,26 @@
         say('');
         return;
       }
+      // Match the public student link: individual exercises belong to the Jalali
+      // month of their Tehran-local creation date, not the possibly incorrect term_id.
+      let selectedTerm=(Array.isArray(context.terms)?context.terms:[]).find(term=>String(term?.id||'')===currentTermId)||null;
+      if(!selectedTerm?.start_date){
+        const termResult=await db().from('student_terms').select('id,start_date').eq('id',currentTermId).eq('student_id',currentStudentId).maybeSingle();
+        if(termResult.error)throw termResult.error;
+        selectedTerm=termResult.data||selectedTerm;
+      }
+      const selectedMonthKey=selectedTerm?.start_date?tehranJalaliMonthKey(String(selectedTerm.start_date).slice(0,10)):'';
       const {data, error} = await db().from('student_exercises')
         .select('id,term_id,title,is_completed,completed_at,created_at,sort_order')
-        .eq('student_id', currentStudentId).eq('term_id',currentTermId).order('sort_order', {ascending:true}).order('created_at', {ascending:true});
+        .eq('student_id', currentStudentId).order('created_at', {ascending:true});
       if (error) throw error;
       if(revision!==selectionRevision||String(select.value||'')!==requestedStudentId||String($('gym20ExerciseTermSelect')?.value||'')!==requestedTermId)return;
-      const rows = data || [];
+      const allRows = data || [];
+      const rows = allRows.filter(item=>{
+        const exerciseMonthKey=tehranJalaliMonthKey(item.created_at);
+        if(selectedMonthKey&&exerciseMonthKey)return exerciseMonthKey===selectedMonthKey;
+        return String(item.term_id||'')===currentTermId;
+      });
       const today = tehranDateKey(Date.now());
       const openDays = new Set(Array.from(list.querySelectorAll('details[data-exercise-day][open]')).map(node => node.dataset.exerciseDay || ''));
       // Archive individual exercises as soon as their Tehran calendar date has passed.
@@ -355,7 +374,7 @@
           '<circle cx="22.5" cy="22.5" r="16.9" fill="none" stroke="rgba(255,255,255,.07)" stroke-width=".45"/>' +
           '</svg>' +
           '</div>' +
-          (currentRows.length ? currentRows.map((item,index)=>renderExercise(item,index,currentRows.length,true)).join('') : '<p class="hint">برای امروز تمرین در انتظاری ندارید.</p>') +
+          (currentRows.length ? currentRows.map((item,index)=>renderExercise(item,index,currentRows.length,String(item.term_id||'')===currentTermId)).join('') : '<p class="hint">برای امروز تمرین در انتظاری ندارید.</p>') +
           (groups.size ? '<div class="gym20-ex-archive-days">' + archiveMarkup + '</div>' : '')
         : '<p class="hint">برای این هنرجو هنوز تمرینی ثبت نشده است.</p>';
       say('');
