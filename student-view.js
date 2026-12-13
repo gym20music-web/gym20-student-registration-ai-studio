@@ -124,7 +124,8 @@
     .g20-report-track.planche{height:5px;margin:0;background:#344137}
     .g20-report-track.planche span{background:linear-gradient(90deg,#8fc94d,#c6ff72)}
     .g20-report-planche small{display:block;margin-top:6px;color:#9eada2;font:600 8px Vazirmatn,sans-serif}
-    .g20-report-movements{display:grid;gap:6px}.g20-report-movement{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid rgba(57,214,197,.12);border-radius:12px;background:rgba(255,255,255,.025)}.g20-report-movement>span{min-width:0;color:#e7eee8;font:700 10px Vazirmatn,sans-serif;overflow-wrap:anywhere}.g20-report-movement>div{text-align:left;flex:0 0 auto}.g20-report-movement strong{display:block;color:#dffff8;font:900 13px Montserrat,Vazirmatn,sans-serif;direction:ltr}.g20-report-movement strong i{font:600 8px Vazirmatn,sans-serif;color:#aab8ad}.g20-report-movement small{display:block;margin-top:2px;color:#91a096;font:600 8px Montserrat,Vazirmatn,sans-serif;direction:ltr;text-align:left} 
+    .g20-report-movements{display:grid;gap:6px}.g20-report-movement{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid rgba(57,214,197,.12);border-radius:12px;background:rgba(255,255,255,.025)}.g20-report-movement>span{min-width:0;color:#e7eee8;font:700 10px Vazirmatn,sans-serif;overflow-wrap:anywhere}.g20-report-movement>div{text-align:left;flex:0 0 auto}.g20-report-movement strong{display:block;color:#dffff8;font:900 13px Montserrat,Vazirmatn,sans-serif;direction:ltr}.g20-report-movement strong i{font:600 8px Vazirmatn,sans-serif;color:#aab8ad}.g20-report-movement small{display:block;margin-top:2px;color:#91a096;font:600 8px Montserrat,Vazirmatn,sans-serif;direction:ltr;text-align:left}
+    .g20-report-progress-row small .g20-report-minutes{display:inline-block;margin-left:4px;color:#91a096;font:600 7px Montserrat,Vazirmatn,sans-serif;letter-spacing:.1px} 
     .g20-report-progress-list{display:grid;gap:6px}
     .g20-report-progress-row{padding:9px 10px;border:1px solid rgba(57,214,197,.13);border-radius:11px;background:linear-gradient(120deg,rgba(57,214,197,.045),rgba(255,255,255,.018))}
     .g20-report-progress-row .g20-report-metric-head{margin-bottom:6px}
@@ -697,11 +698,21 @@
       const movementPercent=hasTarget
         ?Math.min(100,Math.max(0,Number(goalMetric.percent)||0))
         :(entry.total?Math.round(entry.done/entry.total*100):0);
-      const volumes=[];
-      if(entry.reps>0)volumes.push(fa(entry.reps)+' REPS');
-      if(entry.seconds>0)volumes.push(fa(entry.seconds)+' SEC');
-      const volumeLabel=volumes.join(' · ')||'0 REPS · 0 SEC';
-      return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+fa(entry.done)+' انجام‌شده</b></div><div class="g20-report-track movement-progress"><span style="width:'+movementPercent+'%"></span></div><small>'+volumeLabel+'</small></article>';
+      const isMartialMovement=['nunchaku','bo','katana','box'].includes(entry.key);
+      if(isMartialMovement)return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+fa(entry.done)+' انجام‌شده</b></div></article>';
+      let volumeMarkup='';
+      if(entry.key==='handstand'){
+        if(entry.seconds>0){
+          const minutes=(entry.seconds/60).toFixed(2).replace(/\\.?0+$/,'');
+          volumeMarkup='<small>'+fa(entry.seconds)+' SEC <span class="g20-report-minutes">('+minutes+' MIN)</span></small>';
+        }
+      }else{
+        const volumes=[];
+        if(entry.reps>0)volumes.push(fa(entry.reps)+' REPS');
+        if(entry.seconds>0)volumes.push(fa(entry.seconds)+' SEC');
+        if(volumes.length)volumeMarkup='<small>'+volumes.join(' · ')+'</small>';
+      }
+      return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+fa(entry.done)+' انجام‌شده</b></div><div class="g20-report-track movement-progress"><span style="width:'+movementPercent+'%"></span></div>'+volumeMarkup+'</article>';
     };
     const findMovement=names=>names.map(name=>movementEntries.find(entry=>entry.key===movementKey(name))).filter(Boolean);
     const mainMovementNames=['Pull-Up','Push-Up','Handstand','Handstand Push-Up','Handstand Hold','Plank','Superman / Prone Back Extension','Squat'];
