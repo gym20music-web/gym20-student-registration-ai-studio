@@ -831,9 +831,8 @@
       const allItems=Array.isArray(data)?data:[];
       const termStart=selectedTerm?.start_date?String(selectedTerm.start_date).slice(0,10):'';
       const termEnd=selectedTerm?.end_date?String(selectedTerm.end_date).slice(0,10):'';
-      // A report must use the term assignment stored on each exercise row.
-      // Calendar-month filtering mixes adjacent terms and misattributes older archived work.
-      // Rows with a NULL term_id remain unassigned and are intentionally excluded from term reports.
+      // Assign each exercise to the newest published term that had started on its Tehran-local creation date.
+      // This keeps overlapping term ranges and stale stored term_id values from mixing archive periods.
       // Resolve an exercise to the latest published term whose start date is on or before
       // its Tehran-local creation date. This prevents overlapping term date ranges or a stale
       // term_id from sending newer-term exercises into an older term's archive.
