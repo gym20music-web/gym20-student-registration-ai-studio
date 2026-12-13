@@ -674,9 +674,18 @@
   }
   function buildTrainingDayMetrics(items,reportTerms){
     const rows=Array.isArray(reportTerms)?reportTerms.filter(Boolean):[];
-    const sessions=rows.flatMap(term=>Array.isArray(term.sessions)?term.sessions:[]);
-    const sessionCount=sessions.length;
-    const classDays=new Set(sessions.map(session=>tehranDateKey(session.starts_at)).filter(Boolean));
+    const sessionRows=rows.flatMap(term=>Array.isArray(term.sessions)?term.sessions.map(session=>({...session,__termId:String(term.id||'')})):[]);
+    const configuredSessionCount=rows.reduce((sum,term)=>{
+      const configured=Number(term.total_sessions);
+      return sum+(Number.isFinite(configured)&&configured>=0?configured:(Array.isArray(term.sessions)?term.sessions.length:0));
+    },0);
+    const sessionCount=configuredSessionCount;
+    const selectedSessionRows=sessionRows.sort((a,b)=>{
+      const numberA=Number(a.session_number)||0,numberB=Number(b.session_number)||0;
+      if(numberA&&numberB&&numberA!==numberB)return numberA-numberB;
+      return String(a.starts_at||'').localeCompare(String(b.starts_at||''));
+    }).slice(0,sessionCount);
+    const classDays=new Set(selectedSessionRows.map(session=>tehranDateKey(session.starts_at)).filter(Boolean));
     const reportItems=Array.isArray(items)?items:[];
     const sentDays=new Set(reportItems.map(item=>tehranDateKey(item.created_at)).filter(Boolean));
     const completedDays=new Set(reportItems.filter(item=>!!item.is_completed).map(item=>tehranDateKey(item.created_at)).filter(Boolean));
