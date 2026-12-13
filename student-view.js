@@ -4,6 +4,8 @@
   const $=id=>document.getElementById(id);
   let activeTrainingReport=null;
   let refreshTrainingReportData=null;
+  // Prevent an older exercise/goal response from overwriting a newer checkbox state.
+  let studentExerciseLoadSequence=0;
   let activePlancheGroups=[];
   let activeTermReportItems=[];
   function parseExerciseTitle(rawTitle){
@@ -706,6 +708,7 @@
   async function loadStudentExercises(shortCode,token,client,selectedTerm){
     const panel=$('exercisePanel'),list=$('exerciseList'),archive=$('exerciseArchive'),feedback=$('exerciseFeedback'),groupList=$('groupExerciseList');
     if(!panel||!list||!archive)return;
+    const loadSequence=++studentExerciseLoadSequence;
     const selectedTermId=$('termSelect')?.value||'';
     if(list.dataset.loaded!=='1'){panel.classList.remove('hide');list.innerHTML='<div class="exercise-loading">در حال دریافت تمرین‌ها…</div>';}
     try{
@@ -714,18 +717,12 @@
         :await client.schema('gym20').rpc('get_student_exercises_by_token',{p_token:token});
       const {data,error}=exerciseResult;
       if(error)throw error;
+      if(loadSequence!==studentExerciseLoadSequence)return;
       const allItems=Array.isArray(data)?data:[];
-      activeTrainingReport=null;
-      if(shortCode){
-        const goalResult=await client.rpc('get_student_training_goals_by_code',{p_code:shortCode});
-        if(!goalResult.error)activeTrainingReport=goalResult.data||null;
-        else console.warn('GYM20 training report unavailable:',goalResult.error);
-      }
       const termStart=selectedTerm?.start_date?String(selectedTerm.start_date).slice(0,10):'';
       const termEnd=selectedTerm?.end_date?String(selectedTerm.end_date).slice(0,10):'';
-      // Terms can have overlapping Gregorian date ranges. Assign individual exercises
-      // to the term's actual Jalali month using the Tehran-local send date, not term_id
-      // or the broad start/end interval. This keeps Aban and Azar archives separate.
+      // Use exactly the individual exercise rows shown in this term's current list + archive.
+      // This keeps report volume aligned with archived rows, regardless of overlapping term date ranges.
       const selectedTermMonthKey=termStart?tehranJalaliMonthKey(termStart):'';
       const items=selectedTermId?allItems.filter(item=>{
         if(item.kind==='group')return false;
@@ -733,6 +730,18 @@
         if(selectedTermMonthKey&&sentMonthKey)return sentMonthKey===selectedTermMonthKey;
         return String(item.term_id||'')===String(selectedTermId);
       }):[];
+      let nextTrainingReport=null;
+      if(shortCode){
+        const goalResult=await client.rpc('get_student_training_goals_by_code_for_exercises',{
+          p_code:shortCode,
+          p_exercise_ids:items.map(item=>item.id)
+        });
+        if(goalResult.error)console.warn('GYM20 training report unavailable:',goalResult.error);
+        else nextTrainingReport=goalResult.data||null;
+      }
+      // Exercise rows and report metrics must come from the same newest refresh and same archive rows.
+      if(loadSequence!==studentExerciseLoadSequence)return;
+      activeTrainingReport=nextTrainingReport;
       termExerciseStats.set(String(selectedTermId),items);
       if(String(activeIndicatorTerm?.id||'')===String(selectedTermId)){activeIndicatorExercises=items;renderTermIndicators();}
       const groupItems=selectedTermId?allItems.filter(item=>{if(item.kind!=='group')return false;const day=tehranDateKey(item.created_at);return !!day&&(!termStart||day>=termStart)&&(!termEnd||day<=termEnd);}):[];
@@ -878,6 +887,7 @@
         });
       }
     }catch(err){
+      if(loadSequence!==studentExerciseLoadSequence)return;
       panel.classList.remove('hide');
       if(list.dataset.loaded!=='1')list.innerHTML='<div class="empty">در حال تلاش دوباره برای دریافت تمرین‌ها…</div>';
       feedback.textContent='اتصال موقتاً برقرار نشد؛ دریافت تمرین‌ها دوباره تلاش می‌شود.';
