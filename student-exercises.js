@@ -6,7 +6,7 @@
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function canonicalExerciseMovement(rawMovement){
     const clean=String(rawMovement??'').normalize('NFKC').trim();
-    const key=clean.toLocaleLowerCase().replace(/[\\s\\p{P}\\p{S}_-]/gu,'');
+    const key=clean.toLocaleLowerCase().replace(/[\s\p{P}\p{S}_-]/gu,'');
     const aliases={
       elbowlever:'Elbow Lever Full',elbowleverfull:'Elbow Lever Full',
       elbowleverstraddle:'Elbow Lever Straddle',straddleelbowlever:'Elbow Lever Straddle',
