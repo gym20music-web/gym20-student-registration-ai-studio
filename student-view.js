@@ -682,7 +682,7 @@
     const card=existingCard||document.createElement('section');card.className='g20-training-report-card';
     card.innerHTML='<div class="g20-report-kicker">GYM20 · PERFORMANCE</div><div class="g20-report-title-row"><h2>کارنامه عملکرد</h2><button type="button" class="g20-report-close" aria-label="بستن">×</button></div>'+
       '<div class="g20-report-mode-switch" role="tablist" aria-label="نوع کارنامه"><button type="button" role="tab" data-report-mode="term" aria-selected="'+(!isCourseMode)+'" class="'+(!isCourseMode?'active':'')+'">کارنامه ترم '+esc($('termSelect')?.selectedOptions?.[0]?.textContent?.trim()||'انتخاب‌شده')+'</button><button type="button" role="tab" data-report-mode="course" aria-selected="'+isCourseMode+'" class="'+(isCourseMode?'active':'')+'">کارنامه کل دوره</button></div>'+
-      '<div class="g20-report-period">'+(isCourseMode?'از زمان ثبت‌نام تا امروز · همه ترم‌ها':'فقط تمرین‌های ترم انتخاب‌شده')+'</div>'+
+      
       '<div class="g20-report-overall"><strong>'+fa(percent)+'٪</strong><span>'+(isCourseMode?'پیشرفت کل دوره':'پیشرفت این ترم')+'</span><small>'+fa(done)+' انجام‌شده · '+fa(pending)+' باقی‌مانده</small><div class="g20-report-track"><span style="width:'+percent+'%"></span></div></div>'+ 
       '<div class="g20-report-stats"><div class="g20-report-stat"><small>روزهای تمرین</small><strong>'+fa(activeDays)+'</strong></div><div class="g20-report-stat"><small>بهترین استمرار</small><strong>'+fa(bestStreak)+' روز</strong></div></div>'+
       '<div class="g20-report-volume"><div><small>مجموع REPS انجام‌شده</small><strong>'+fa(completedVolume.reps)+'</strong></div><div><small>مجموع زمان نگه‌داری</small><strong>'+fa(completedVolume.seconds)+' <i>SEC</i></strong></div></div>'+
