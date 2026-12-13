@@ -44,6 +44,7 @@
     return html+esc(source.slice(last));
   }
   let students = [];
+  let studentTerms = [];
   let currentStudentId = '';
   let currentTermId = '';
   let mounted = false;
@@ -255,6 +256,7 @@
       termSelect.innerHTML = uniqueTerms.length ? uniqueTerms.map(t =>
         '<option value="'+esc(t.id)+'">'+esc(t.term_name)+(t.status==='active'?' · فعال':'')+'</option>'
       ).join('') : '<option value="">ترمی برای این هنرجو ثبت نشده</option>';
+      studentTerms = uniqueTerms;
       const preferred = uniqueTerms.find(t=>t.status==='active') || uniqueTerms[0];
       currentTermId = preferred ? String(preferred.id) : '';
       termSelect.value = currentTermId;
@@ -308,7 +310,10 @@
       };
       const currentRows = rows.filter(item => !isArchived(item));
       currentRows.sort((a,b)=>Number(a.sort_order)-Number(b.sort_order)||Date.parse(a.created_at||0)-Date.parse(b.created_at||0));
-      const archivedRows = rows.filter(isArchived);
+      const selectedTerm = studentTerms.find(term => String(term.id) === requestedTermId);
+      const selectedTermMonth = selectedTerm?.start_date ? tehranJalaliMonthKey(selectedTerm.start_date) : '';
+      // Match the report-card term scope: show only the archive month in which this term starts.
+      const archivedRows = rows.filter(item => isArchived(item) && (!selectedTermMonth || tehranJalaliMonthKey(item.created_at) === selectedTermMonth));
       const pendingCount = rows.filter(item => !item.is_completed).length;
       const completedCount = rows.length - pendingCount;
       const renderExercise = (x,index,total,allowMove=false) => {
