@@ -644,7 +644,7 @@
     const plancheGroups=isCourseMode?activeCoursePlancheGroups:activePlancheGroups;
     const total=items.length,done=items.filter(item=>!!item.is_completed).length,pending=Math.max(0,total-done);
     const percent=total?Math.round(done/total*100):0;
-    const fa=value=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:0}).format(Number(value)||0);
+    const fa=value=>new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(Number(value)||0);
     const completedVolume=items.filter(item=>!!item.is_completed).reduce((sum,item)=>{const parsed=parseExerciseTitle(item.title),reps=Number(parsed.reps)||0,seconds=Number(parsed.seconds)||0;sum.reps+=reps;sum.seconds+=seconds*(reps>0?reps:1);return sum;},{reps:0,seconds:0});
     const movementStats=new Map();
     items.filter(item=>!!item.is_completed).forEach(item=>{const parsed=parseExerciseTitle(item.title),name=String(parsed.movement||'تمرین').trim(),normalizedName=name.normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}_-]/gu,'');if(!normalizedName)return;const key=normalizedName==='backbridge'?'bridge':normalizedName,displayName=key==='bridge'?'Bridge':name;const entry=movementStats.get(key)||{name:displayName,reps:0,seconds:0};const reps=Number(parsed.reps)||0,seconds=Number(parsed.seconds)||0;entry.reps+=reps;entry.seconds+=seconds*(reps>0?reps:1);movementStats.set(key,entry);});
@@ -663,7 +663,7 @@
     }).join('');
 
     const nextTarget=total&&percent<80?Math.max(0,Math.ceil(total*.8)-done):0;
-    const nextText=total?(percent>=100?'تمام تمرین‌های این ترم را تکمیل کردی؛ فوق‌العاده‌ای!':percent>=80?'از ۸۰٪ عبور کردی؛ به همین قدرت ادامه بده.':'فقط '+fa(nextTarget)+' تمرین تا رسیدن به ۸۰٪ باقی مانده.'):'با ثبت تمرین‌ها، کارنامه‌ات ساخته می‌شود.';
+    const nextText=total?(percent>=100?'تمام تمرین‌های این ترم را تکمیل کردی؛ فوق‌العاده‌ای!':percent>=80?'از 80٪ عبور کردی؛ به همین قدرت ادامه بده.':'فقط '+fa(nextTarget)+' تمرین تا رسیدن به 80٪ باقی مانده.'):'با ثبت تمرین‌ها، کارنامه‌ات ساخته می‌شود.';
     const card=existingCard||document.createElement('section');card.className='g20-training-report-card';
     card.innerHTML='<div class="g20-report-kicker">GYM20 · PERFORMANCE</div><div class="g20-report-title-row"><h2>کارنامه عملکرد</h2><button type="button" class="g20-report-close" aria-label="بستن">×</button></div>'+
       '<div class="g20-report-mode-switch" role="tablist" aria-label="نوع کارنامه"><button type="button" role="tab" data-report-mode="term" aria-selected="'+(!isCourseMode)+'" class="'+(!isCourseMode?'active':'')+'">کارنامه ترم '+esc($('termSelect')?.selectedOptions?.[0]?.textContent?.trim()||'انتخاب‌شده')+'</button><button type="button" role="tab" data-report-mode="course" aria-selected="'+isCourseMode+'" class="'+(isCourseMode?'active':'')+'">کارنامه کل دوره</button></div>'+
