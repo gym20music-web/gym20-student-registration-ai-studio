@@ -934,7 +934,7 @@ function renderRegistrationRequests(){
       '<div class="request-row-field request-row-birth"><span>تاریخ تولد</span><strong>'+escapeRequestHtml(formatRequestBirthDate(r.birth_date))+'</strong></div>'+
       '<div class="request-row-actions">'+
         '<button type="button" class="request-action-btn" data-request-action="details" data-request-id="'+id+'" aria-expanded="false">جزئیات</button>'+
-        '<button type="button" class="request-action-btn danger" data-request-action="delete" data-request-id="'+id+'" '+(isConverted||r.student_id?'disabled title="این درخواست به پرونده هنرجو متصل است و برای حفظ سابقه حذف نمی‌شود."':'')+'>حذف</button>'+
+        '<button type="button" class="request-action-btn danger" data-request-action="delete" data-request-id="'+id+'" title="'+(isConverted||r.student_id||r.converted_student_id?'حذف کامل هنرجو و اطلاعات وابسته':'حذف درخواست ثبت‌نام')+'">حذف</button>'+
       '</div>'+
       '<div class="request-row-details" id="request-details-'+id+'" hidden></div>'+
     '</article>';
@@ -985,15 +985,41 @@ function showRegistrationRequestDetails(id){
 }
 async function deleteRegistrationRequest(id){
   const r=registrationRequestsCache.find(x=>x.id===id);
-  if(!r||r.student_id||r.converted_student_id||r.status==='converted')return;
-  if(!confirm('این درخواست ثبت‌نام حذف شود؟ این کار قابل بازگشت نیست.'))return;
+  if(!r)return;
+  const linkedIds=[r.student_id,r.converted_student_id].filter(Boolean).map(String);
+  const uniqueLinkedIds=[...new Set(linkedIds)];
+  if(uniqueLinkedIds.length>1){
+    setRequestsFeedback('این درخواست به دو پرونده متفاوت متصل است؛ برای جلوگیری از حذف اشتباه، ابتدا باید ارتباط آن بررسی شود.',true);
+    return;
+  }
+  const studentId=uniqueLinkedIds[0]||null;
+  const isConverted=requestDisplayStatus(r)==='converted';
+  if(isConverted&&!studentId){
+    setRequestsFeedback('شناسه پرونده هنرجوی تبدیل‌شده پیدا نشد؛ حذف امن انجام نشد.',true);
+    return;
+  }
+  const promptText=studentId
+    ? 'هنرجوی «'+(r.full_name||'بدون نام')+'» به‌طور کامل حذف شود؟\n\nپرونده هنرجو، لینک عمومی، ترم‌ها، تمرین‌ها، اهداف، سوابق حضور و غیاب و تراکنش‌های مالی وابسته نیز حذف می‌شوند. اگر جلسه‌ای با هنرجوی دیگری مشترک باشد، خود جلسه حفظ و فقط ارتباط آن با این هنرجو قطع می‌شود.\n\nاین عملیات قابل بازگشت نیست.'
+    : 'درخواست ثبت‌نام «'+(r.full_name||'بدون نام')+'» حذف شود؟ این کار قابل بازگشت نیست.';
+  if(!confirm(promptText))return;
+  const trigger=Array.from(document.querySelectorAll('[data-request-action="delete"]')).find(el=>el.getAttribute('data-request-id')===String(id));
+  if(trigger){trigger.disabled=true;trigger.textContent='…';}
   try{
-    const {error}=await gym20AdminClient.schema('gym20').from('public_registration_requests')
-      .delete().eq('id',id).is('converted_student_id',null);
-    if(error)throw error;
+    if(studentId){
+      const {error}=await gym20AdminClient.schema('gym20').rpc('delete_student_completely',{p_student_id:studentId});
+      if(error)throw error;
+      window.dispatchEvent(new Event('gym20:student-deleted'));
+    }else{
+      const {error}=await gym20AdminClient.schema('gym20').from('public_registration_requests')
+        .delete().eq('id',id).is('converted_student_id',null).is('student_id',null);
+      if(error)throw error;
+    }
     await loadRegistrationRequests();
-    setRequestsFeedback('درخواست حذف شد.');
-  }catch(err){setRequestsFeedback(err.message||'حذف درخواست ناموفق بود.',true);}
+    setRequestsFeedback(studentId?'هنرجو و اطلاعات وابسته با موفقیت حذف شدند.':'درخواست ثبت‌نام حذف شد.');
+  }catch(err){
+    setRequestsFeedback(err.message||'حذف انجام نشد.',true);
+    if(trigger){trigger.disabled=false;trigger.textContent='حذف';}
+  }
 }
 document.getElementById('requestsSearch').addEventListener('input',renderRegistrationRequests);
 document.getElementById('requestsTableContainer').addEventListener('click',e=>{
@@ -1157,7 +1183,7 @@ function loadGym20AdminModules(){
     // Keep the student/term tab independent. Exercise tools are mounted lazily
     // after the student workspace is visible, so they cannot delay this tab.
     const requiredModules=[
-      '/student-terms.js?v=20261211-hspu-target-100-v6'
+      '/student-terms.js?v=20261213-complete-student-delete-v7'
     ];
     const optionalModules=[
       '/student-push-admin.js?v=20261125-push-independent-v1'
