@@ -729,7 +729,7 @@
       previousSerial=serial;
     });
     return {
-      periodDays,sessionCount,activeDays:inPeriodCompleted.size,bestStreak,
+      startDate:start,endDate:end,periodDays,sessionCount,activeDays:inPeriodCompleted.size,bestStreak,
       bestStreakDays,segments,
       untrainedDays:segments.filter(segment=>!segment.active).length,
       sentClassDays:classSentDays.length
@@ -815,6 +815,8 @@
     const activeDays=dayMetrics.activeDays;
     const bestStreak=dayMetrics.bestStreak;
     const faText=value=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:0}).format(Number(value)||0);
+    const jalaliReportDate=value=>{if(!value)return '—';const [year,month,day]=String(value).slice(0,10).split('-').map(Number);const date=new Date(Date.UTC(year,month-1,day,12));return new Intl.DateTimeFormat('fa-IR-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(date).replace(/\u200e/g,'');};
+    const reportPeriodLabel='از '+jalaliReportDate(dayMetrics.startDate)+' تا '+jalaliReportDate(dayMetrics.endDate)+' · تقویم شمسی، ساعت تهران';
     const streakDaySet=new Set(dayMetrics.bestStreakDays);
     const streakSegments=Array.from({length:dayMetrics.periodDays},(_,index)=>{
       const day=reportDateFromSerial(reportDateSerial((reportTerms.map(term=>String(term.start_date||'').slice(0,10)).filter(Boolean).sort()[0])||dayMetrics.bestStreakDays[0]||tehranDateKey(Date.now()))+index);
@@ -833,6 +835,7 @@
     card.innerHTML='<div class="g20-report-kicker">GYM20 · PERFORMANCE</div><div class="g20-report-title-row"><h2><span class="g20-report-trophy" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 3.5h10v3h3v4.1c0 2.7-1.8 4.6-4.6 4.9-.6.7-1.3 1.1-2.4 1.3v2.1h3v2H8v-2h3v-2.1c-1.1-.2-1.8-.6-2.4-1.3C5.8 15.2 4 13.3 4 10.6V6.5h3v-3zm0 8.2c.3 1.2 1 1.8 2.2 2.1-.8-1-1.3-2.2-1.7-3.8H6v.6c0 .4 0 .8.1 1.1H7zm10-1.7c-.4 1.6-.9 2.8-1.7 3.8 1.2-.3 1.9-.9 2.2-2.1.1-.3.1-.7.1-1.1V10h-.6z"/></svg></span>کارنامه عملکرد</h2><button type="button" class="g20-report-close" aria-label="بستن">×</button></div>'+
       '<div class="g20-report-mode-switch" role="tablist" aria-label="نوع کارنامه"><button type="button" role="tab" data-report-mode="term" aria-selected="'+(!isCourseMode)+'" class="'+(!isCourseMode?'active':'')+'">کارنامه ترم '+esc($('termSelect')?.selectedOptions?.[0]?.textContent?.trim()||'انتخاب‌شده')+'</button><button type="button" role="tab" data-report-mode="course" aria-selected="'+isCourseMode+'" class="'+(isCourseMode?'active':'')+'">کارنامه کل دوره</button></div>'+
       
+      '<div class="g20-report-period">'+reportPeriodLabel+'</div>'+\
       '<div class="g20-report-overall"><strong>'+fa(percent)+'٪</strong><span>'+(isCourseMode?'پیشرفت کل دوره':'پیشرفت این ترم')+'</span><small>'+fa(done)+' انجام‌شده · '+fa(pending)+' باقی‌مانده</small><div class="g20-report-track"><span style="width:'+percent+'%"></span></div></div>'+ 
       '<div class="g20-report-orbits"><div class="g20-report-orbit"><strong>روزهای تمرین · '+faText(activeDays)+'</strong>'+dayRing+'<small>'+faText(dayMetrics.segments.filter(segment=>segment.active).length)+' روز تمرین · '+faText(dayMetrics.untrainedDays)+' روز بدون تمرین</small></div><div class="g20-report-orbit"><strong>بهترین استمرار · '+faText(bestStreak)+' روز</strong>'+streakRing+'<small>از '+faText(dayMetrics.periodDays)+' روز بازه ترم</small></div></div>'+
       '<div class="g20-report-volume"><div><small>مجموع REPS انجام‌شده</small><strong>'+fa(completedVolume.reps)+'</strong></div><div><small>مجموع زمان نگه‌داری</small><strong>'+fa(completedVolume.seconds)+' <i>SEC</i></strong></div></div>'+
