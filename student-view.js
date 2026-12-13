@@ -4,6 +4,8 @@
   const $=id=>document.getElementById(id);
   let activeTrainingReport=null;
   let refreshTrainingReportData=null;
+  // Prevent an older exercise/goal response from overwriting a newer checkbox state.
+  let studentExerciseLoadSequence=0;
   let activePlancheGroups=[];
   let activeTermReportItems=[];
   function parseExerciseTitle(rawTitle){
@@ -706,6 +708,7 @@
   async function loadStudentExercises(shortCode,token,client,selectedTerm){
     const panel=$('exercisePanel'),list=$('exerciseList'),archive=$('exerciseArchive'),feedback=$('exerciseFeedback'),groupList=$('groupExerciseList');
     if(!panel||!list||!archive)return;
+    const loadSequence=++studentExerciseLoadSequence;
     const selectedTermId=$('termSelect')?.value||'';
     if(list.dataset.loaded!=='1'){panel.classList.remove('hide');list.innerHTML='<div class="exercise-loading">در حال دریافت تمرین‌ها…</div>';}
     try{
@@ -714,13 +717,17 @@
         :await client.schema('gym20').rpc('get_student_exercises_by_token',{p_token:token});
       const {data,error}=exerciseResult;
       if(error)throw error;
+      if(loadSequence!==studentExerciseLoadSequence)return;
       const allItems=Array.isArray(data)?data:[];
-      activeTrainingReport=null;
+      let nextTrainingReport=null;
       if(shortCode){
         const goalResult=await client.rpc('get_student_training_goals_by_code',{p_code:shortCode});
-        if(!goalResult.error)activeTrainingReport=goalResult.data||null;
-        else console.warn('GYM20 training report unavailable:',goalResult.error);
+        if(goalResult.error)console.warn('GYM20 training report unavailable:',goalResult.error);
+        else nextTrainingReport=goalResult.data||null;
       }
+      // Exercise rows and report metrics must come from the same newest refresh.
+      if(loadSequence!==studentExerciseLoadSequence)return;
+      activeTrainingReport=nextTrainingReport;
       const termStart=selectedTerm?.start_date?String(selectedTerm.start_date).slice(0,10):'';
       const termEnd=selectedTerm?.end_date?String(selectedTerm.end_date).slice(0,10):'';
       // Terms can have overlapping Gregorian date ranges. Assign individual exercises
@@ -878,6 +885,7 @@
         });
       }
     }catch(err){
+      if(loadSequence!==studentExerciseLoadSequence)return;
       panel.classList.remove('hide');
       if(list.dataset.loaded!=='1')list.innerHTML='<div class="empty">در حال تلاش دوباره برای دریافت تمرین‌ها…</div>';
       feedback.textContent='اتصال موقتاً برقرار نشد؛ دریافت تمرین‌ها دوباره تلاش می‌شود.';
