@@ -88,6 +88,11 @@
     const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value)).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
     return parts.year + '-' + parts.month + '-' + parts.day;
   }
+  function tehranJalaliMonthKey(value) {
+    if (!value) return '';
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {timeZone:'Asia/Tehran',year:'numeric',month:'2-digit'}).formatToParts(new Date(value)).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));
+    return parts.year + '/' + parts.month;
+  }
   function tehranDayLabel(value) {
     const date = new Date(value);
     const weekday = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {timeZone:'Asia/Tehran',weekday:'long'}).format(date);
@@ -327,7 +332,7 @@
       archivedRows.forEach(item => {
         const day = tehranDateKey(item.created_at);
         if (!day) return;
-        const month = day.slice(0, 7);
+        const month = tehranJalaliMonthKey(item.created_at);
         if (!monthGroups.has(month)) monthGroups.set(month, new Map());
         const days = monthGroups.get(month);
         if (!days.has(day)) days.set(day, []);
