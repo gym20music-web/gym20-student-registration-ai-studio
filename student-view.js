@@ -12,6 +12,21 @@
   let activeCourseTrainingReport=null;
   let activeCoursePlancheGroups=[];
   let trainingReportMode='term';
+  function canonicalExerciseMovement(rawMovement){
+    const clean=String(rawMovement??'').normalize('NFKC').trim();
+    const key=clean.toLocaleLowerCase().replace(/[\s\p{P}\p{S}_-]/gu,'');
+    const aliases={
+      elbowlever:'Elbow Lever Full',elbowleverfull:'Elbow Lever Full',
+      elbowleverstraddle:'Elbow Lever Straddle',straddleelbowlever:'Elbow Lever Straddle',
+      handstandpresswithjump:'Handstand Jump Press',handstandjumppress:'Handstand Jump Press',
+      parallelbarhandstand:'Handstand on Parallettes',handstandonparallettes:'Handstand on Parallettes',
+      windmill:'Windmill',windmills:'Windmill',abs:'ABS',
+      backbridge:'Back Bridge',backbridgepushup:'Back Bridge Push-Up',
+      handstandspushup:'Handstand Push-Up',pullupend:'Pull-Up',pushupend:'Push-Up',
+      supermanextensions:'Superman / Prone Back Extension'
+    };
+    return aliases[key]||clean;
+  }
   function parseExerciseTitle(rawTitle){
     const normalizeDigits=value=>String(value??'').replace(/[۰-۹٠-٩]/g,ch=>{const fa='۰۱۲۳۴۵۶۷۸۹',ar='٠١٢٣٤٥٦٧٨٩';return String(fa.indexOf(ch)>=0?fa.indexOf(ch):ar.indexOf(ch));});
     let text=normalizeDigits(rawTitle).replace(/[–—]/g,' ').replace(/\s+/g,' ').trim();
@@ -38,7 +53,7 @@
       if(match){setReps(match[1]);text=text.slice(0,match.index).trim();}
       else if(!seconds&&(match=text.match(/^(\d+(?:\.\d+)?)\s+(.+)$/))){setReps(match[1]);text=match[2].trim();}
     }
-    const movement=text.replace(/[|,:;()[\]{}]+/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g,'').trim()||'تمرین';
+    const movement=canonicalExerciseMovement(text.replace(/[|,:;()[\]{}]+/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g,'').trim()||'تمرین');
     return {movement,reps,seconds};
   }
   function createStudentClient(){
@@ -255,7 +270,7 @@
     };
     const render=()=>{
       const options=Array.from(select.options);
-      const signature=options.map(option=>option.value+'\\u0000'+option.textContent).join('\\u0001');
+      const signature=options.map(option=>option.value+'\u0000'+option.textContent).join('\u0001');
       if(tabs.dataset.termSignature===signature){sync();return;}
       tabs.dataset.termSignature=signature;
       tabs.innerHTML='';
@@ -647,7 +662,7 @@
     const fa=value=>new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(Number(value)||0);
     const completedVolume=items.filter(item=>!!item.is_completed).reduce((sum,item)=>{const parsed=parseExerciseTitle(item.title),reps=Number(parsed.reps)||0,seconds=Number(parsed.seconds)||0;sum.reps+=reps;sum.seconds+=seconds*(reps>0?reps:1);return sum;},{reps:0,seconds:0});
     const movementStats=new Map();
-    items.filter(item=>!!item.is_completed).forEach(item=>{const parsed=parseExerciseTitle(item.title),name=String(parsed.movement||'تمرین').trim(),normalizedName=name.normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}_-]/gu,'');if(!normalizedName)return;const key=normalizedName==='backbridge'?'bridge':normalizedName,displayName=key==='bridge'?'Bridge':name;const entry=movementStats.get(key)||{name:displayName,reps:0,seconds:0,count:0};const reps=Number(parsed.reps)||0,seconds=Number(parsed.seconds)||0;entry.count++;entry.reps+=reps;entry.seconds+=seconds*(reps>0?reps:1);movementStats.set(key,entry);});
+    items.filter(item=>!!item.is_completed).forEach(item=>{const parsed=parseExerciseTitle(item.title),name=String(parsed.movement||'تمرین').trim(),normalizedName=name.normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}_-]/gu,'');if(!normalizedName)return;const key=normalizedName,displayName=name;const entry=movementStats.get(key)||{name:displayName,reps:0,seconds:0,count:0};const reps=Number(parsed.reps)||0,seconds=Number(parsed.seconds)||0;entry.count++;entry.reps+=reps;entry.seconds+=seconds*(reps>0?reps:1);movementStats.set(key,entry);});
     const movementRows=Array.from(movementStats.values()).sort((a,b)=>(b.seconds-a.seconds)||(b.reps-a.reps)||(b.count-a.count)||a.name.localeCompare(b.name)).map(entry=>{const main=entry.seconds>0?'<strong>'+fa(entry.seconds)+' <i>SEC</i></strong><small>'+((entry.seconds/60).toFixed(2).replace(/\.?0+$/,''))+' MIN'+(entry.reps>0?' · '+fa(entry.reps)+' REPS':'')+'</small>':entry.reps>0?'<strong>'+fa(entry.reps)+' <i>REPS</i></strong><small>'+fa(entry.count)+' تمرین ثبت‌شده</small>':'<strong>'+fa(entry.count)+' <i>تمرین</i></strong><small>تعداد دفعات انجام حرکت</small>';return '<article class="g20-report-movement"><span>'+esc(entry.name)+'</span><div>'+main+'</div></article>';}).join('');
     const completedDays=Array.from(new Set(items.filter(item=>item.is_completed&&item.completed_at).map(item=>tehranDateKey(item.completed_at)).filter(Boolean))).sort();
     const activeDays=completedDays.length;

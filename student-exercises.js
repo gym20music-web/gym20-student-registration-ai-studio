@@ -4,6 +4,21 @@
   window.gym20ExerciseModuleError = '';
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function canonicalExerciseMovement(rawMovement){
+    const clean=String(rawMovement??'').normalize('NFKC').trim();
+    const key=clean.toLocaleLowerCase().replace(/[\s\p{P}\p{S}_-]/gu,'');
+    const aliases={
+      elbowlever:'Elbow Lever Full',elbowleverfull:'Elbow Lever Full',
+      elbowleverstraddle:'Elbow Lever Straddle',straddleelbowlever:'Elbow Lever Straddle',
+      handstandpresswithjump:'Handstand Jump Press',handstandjumppress:'Handstand Jump Press',
+      parallelbarhandstand:'Handstand on Parallettes',handstandonparallettes:'Handstand on Parallettes',
+      windmill:'Windmill',windmills:'Windmill',abs:'ABS',
+      backbridge:'Back Bridge',backbridgepushup:'Back Bridge Push-Up',
+      handstandspushup:'Handstand Push-Up',pullupend:'Pull-Up',pushupend:'Push-Up',
+      supermanextensions:'Superman / Prone Back Extension'
+    };
+    return aliases[key]||clean;
+  }
   function formatExerciseTitle(rawTitle){
     const normalizeDigits=value=>String(value??'').replace(/[۰-۹٠-٩]/g,ch=>{const fa='۰۱۲۳۴۵۶۷۸۹',ar='٠١٢٣٤٥٦٧٨٩';return String(fa.indexOf(ch)>=0?fa.indexOf(ch):ar.indexOf(ch));});
     let text=normalizeDigits(rawTitle).replace(/[–—]/g,' ').replace(/\s+/g,' ').trim();
@@ -30,7 +45,7 @@
       const trailing=text.match(/(?:^|\s)(\d+(?:\.\d+)?)\s*$/);
       if(trailing){setReps(trailing[1]);text=text.slice(0,trailing.index).trim();}
     }
-    const movement=text.replace(/[|,:;()[\]{}]+/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g,'').trim()||'تمرین';
+    const movement=canonicalExerciseMovement(text.replace(/[|,:;()[\]{}]+/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g,'').trim()||'تمرین');
     return (reps?'Reps '+reps+' ':'')+(seconds?(reps?'- ':'')+'Sec '+seconds+' ':'')+movement;
   }
   function highlightExerciseTitle(rawTitle){
@@ -52,16 +67,16 @@
   let selectedGroupId = '';
   let groupMembers = [];
   let selectionRevision = 0;
-  const EXERCISE_CATALOG = [["Arms","Chin-Up",0],["Arms","Close-Grip Chin-Up",0],["Arms","Commando Pull-Up",0],["Arms","Ring Biceps Curl",0],["Arms","Underhand Row",0],["Arms","Dip",0],["Arms","Bench Dip",0],["Arms","Diamond Push-Up",0],["Arms","Bodyweight Triceps Extension",0],["Arms","Tiger Bend Push-Up",0],["Chest & Shoulders","Push-Up",0],["Chest & Shoulders","Wide-Grip Push-Up",0],["Chest & Shoulders","Decline Push-Up",0],["Chest & Shoulders","Pike Push-Up",0],["Chest & Shoulders","Handstand",1],["Chest & Shoulders","Handstand Push-Up",0],["Chest & Shoulders","Planche",1],["Chest & Shoulders","Tuck Planche",1],["Chest & Shoulders","Planche Lean",1],["Chest & Shoulders","Elbow Lever",1],["Back","Pull-Up",0],["Back","Wide-Grip Pull-Up",0],["Back","Neutral-Grip Pull-Up",0],["Back","Explosive Pull-Up",0],["Back","Scapular Pull-Up",0],["Back","Australian Pull-Up",0],["Back","Muscle-Up",0],["Back","Front Lever",1],["Back","Tuck Front Lever",1],["Back","Superman / Prone Back Extension",0],["Abs & Core","Forearm Plank",1],["Abs & Core","High Plank",1],["Abs & Core","Side Plank",1],["Abs & Core","Hollow Body Hold",1],["Abs & Core","Straight-Leg Sit-Up",0],["Abs & Core","Bent-Knee Sit-Up",0],["Abs & Core","Lying Leg Raise",0],["Abs & Core","Toes to Bar",0],["Abs & Core","L-Sit",1],["Abs & Core","V-Sit",1],["Legs & Glutes","Squat",0],["Legs & Glutes","Jump Squat",0],["Legs & Glutes","Pistol Squat",0],["Legs & Glutes","Assisted Pistol Squat",0],["Legs & Glutes","Reverse Lunge",0],["Legs & Glutes","Walking Lunge",0],["Legs & Glutes","Bulgarian Split Squat",0],["Legs & Glutes","Glute Bridge",0],["Legs & Glutes","Calf Raise",0],["Legs & Glutes","Deep Squat",0]];
+  const EXERCISE_CATALOG = [["Arms","Chin-Up",0],["Arms","Close-Grip Chin-Up",0],["Arms","Commando Pull-Up",0],["Arms","Ring Biceps Curl",0],["Arms","Underhand Row",0],["Arms","Dip",0],["Arms","Bench Dip",0],["Arms","Diamond Push-Up",0],["Arms","Bodyweight Triceps Extension",0],["Arms","Tiger Bend Push-Up",0],["Chest & Shoulders","Push-Up",0],["Chest & Shoulders","Wide-Grip Push-Up",0],["Chest & Shoulders","Decline Push-Up",0],["Chest & Shoulders","Pike Push-Up",0],["Chest & Shoulders","Handstand",1],["Chest & Shoulders","Handstand Push-Up",0],["Chest & Shoulders","Planche",1],["Chest & Shoulders","Tuck Planche",1],["Chest & Shoulders","Planche Lean",1],["Chest & Shoulders","Elbow Lever Full",1],["Chest & Shoulders","Elbow Lever Straddle",1],["Chest & Shoulders","One-Arm Handstand",1],["Chest & Shoulders","Handstand on Parallettes",1],["Chest & Shoulders","Handstand Walk",0],["Chest & Shoulders","Single-Leg Handstand Press",0],["Chest & Shoulders","Handstand Jump Press",0],["Chest & Shoulders","Tuck Planche Push-Up",0],["Back","Pull-Up",0],["Back","Wide-Grip Pull-Up",0],["Back","Neutral-Grip Pull-Up",0],["Back","Explosive Pull-Up",0],["Back","Scapular Pull-Up",0],["Back","Australian Pull-Up",0],["Back","Muscle-Up",0],["Back","Front Lever",1],["Back","Tuck Front Lever",1],["Back","Superman / Prone Back Extension",0],["Back","Back Bridge",1],["Back","Back Bridge Push-Up",0],["Back","Backbend Kickover",0],["Abs & Core","Forearm Plank",1],["Abs & Core","High Plank",1],["Abs & Core","Side Plank",1],["Abs & Core","Hollow Body Hold",1],["Abs & Core","Straight-Leg Sit-Up",0],["Abs & Core","Bent-Knee Sit-Up",0],["Abs & Core","Lying Leg Raise",0],["Abs & Core","Toes to Bar",0],["Abs & Core","L-Sit",1],["Abs & Core","V-Sit",1],["Abs & Core","ABS",0],["Legs & Glutes","Squat",0],["Legs & Glutes","Jump Squat",0],["Legs & Glutes","Pistol Squat",0],["Legs & Glutes","Assisted Pistol Squat",0],["Legs & Glutes","Reverse Lunge",0],["Legs & Glutes","Walking Lunge",0],["Legs & Glutes","Bulgarian Split Squat",0],["Legs & Glutes","Glute Bridge",0],["Legs & Glutes","Calf Raise",0],["Legs & Glutes","Deep Squat",0],["Dance","Windmill",0],["Dance","Shuffle Dance",1],["Martial Arts","Nunchaku",0],["Martial Arts","Katana",0],["Martial Arts","Bo",0]];
   const EXERCISE_PERSIAN_NAMES = {
     'Chin-Up':'بارفیکس دست برعکس','Close-Grip Chin-Up':'بارفیکس دست جمع برعکس','Commando Pull-Up':'بارفیکس کماندویی','Ring Biceps Curl':'جلو بازو با حلقه','Underhand Row':'زیربغل قایقی دست برعکس','Dip':'پارالل','Bench Dip':'دیپ روی نیمکت','Diamond Push-Up':'شنا الماسی','Bodyweight Triceps Extension':'پشت بازو با وزن بدن','Tiger Bend Push-Up':'شنا تایگر بند',
-    'Push-Up':'شنا','Wide-Grip Push-Up':'شنا دست باز','Decline Push-Up':'شنا پا بالا','Pike Push-Up':'شنا پایک','Handstand':'تعادل روی دست','Handstand Push-Up':'شنا روی دست','Planche':'پلنچ','Tuck Planche':'پلنچ جمع','Planche Lean':'خم‌شدن به جلو در حالت پلنچ','Elbow Lever':'اهرم آرنج',
+    'Push-Up':'شنا','Wide-Grip Push-Up':'شنا دست باز','Decline Push-Up':'شنا پا بالا','Pike Push-Up':'شنا پایک','Handstand':'تعادل روی دست','Handstand Push-Up':'شنا روی دست','Planche':'پلنچ','Tuck Planche':'پلنچ جمع','Planche Lean':'خم‌شدن به جلو در حالت پلنچ','Elbow Lever Full':'اهرم آرنج کامل','Elbow Lever Straddle':'اهرم آرنج باز',
     'Pull-Up':'بارفیکس','Wide-Grip Pull-Up':'بارفیکس دست باز','Neutral-Grip Pull-Up':'بارفیکس دست موازی','Explosive Pull-Up':'بارفیکس انفجاری','Scapular Pull-Up':'جمع‌کردن کتف در بارفیکس','Australian Pull-Up':'بارفیکس استرالیایی','Muscle-Up':'ماسل‌آپ','Front Lever':'فرانت لور (اهرم افقی جلو)','Tuck Front Lever':'فرانت لور جمع','Superman / Prone Back Extension':'سوپرمن / بازکردن پشت در حالت دمر',
     'Forearm Plank':'پلانک ساعد','High Plank':'پلانک دست صاف','Side Plank':'پلانک پهلو','Hollow Body Hold':'نگه‌داشتن بدن قایقی','Straight-Leg Sit-Up':'درازونشست پا صاف','Bent-Knee Sit-Up':'درازونشست زانو خم','Lying Leg Raise':'بالا آوردن پا در حالت خوابیده','Toes to Bar':'بالا آوردن پنجه پا تا میله','L-Sit':'ال‌سیت','V-Sit':'وی‌سیت',
-    'Squat':'اسکوات','Jump Squat':'اسکوات پرشی','Pistol Squat':'اسکوات تک‌پا','Assisted Pistol Squat':'اسکوات تک‌پا کمکی','Reverse Lunge':'لانج معکوس','Walking Lunge':'لانج راه‌رفتنی','Bulgarian Split Squat':'اسکوات بلغاری','Glute Bridge':'پل باسن','Calf Raise':'ساق پا ایستاده','Deep Squat':'اسکوات عمیق'
+    'Squat':'اسکوات','Jump Squat':'اسکوات پرشی','Pistol Squat':'اسکوات تک‌پا','Assisted Pistol Squat':'اسکوات تک‌پا کمکی','Reverse Lunge':'لانج معکوس','Walking Lunge':'لانج راه‌رفتنی','Bulgarian Split Squat':'اسکوات بلغاری','Glute Bridge':'پل باسن','Calf Raise':'ساق پا ایستاده','Deep Squat':'اسکوات عمیق','One-Arm Handstand':'تعادل روی یک دست','Handstand on Parallettes':'تعادل روی دست با پارالل','Handstand Walk':'راه‌رفتن روی دست','Single-Leg Handstand Press':'پرس هندستند تک‌پا','Handstand Jump Press':'پرس هندستند پرشی','Tuck Planche Push-Up':'شنا پلنچ جمع','Back Bridge':'پل پشت','Back Bridge Push-Up':'شنا در پل پشت','Backbend Kickover':'کیک‌اور از پل','ABS':'درازونشست','Windmill':'ویندمیل بریک‌دنس','Shuffle Dance':'شافل دنس','Nunchaku':'نانچیکو','Katana':'کاتانا','Bo':'چوب بو'
   };
   function buildExerciseCatalogMarkup() {
-    const categoryNames = {'Arms':'دست و بازو','Chest & Shoulders':'سینه و سرشانه','Back':'پشت و زیربغل','Abs & Core':'شکم و میان‌تنه','Legs & Glutes':'پا و باسن'};
+    const categoryNames = {'Arms':'دست و بازو','Chest & Shoulders':'سینه و سرشانه','Back':'پشت و زیربغل','Abs & Core':'شکم و میان‌تنه','Legs & Glutes':'پا و باسن','Dance':'دنس','Martial Arts':'رزمی'};
     let currentCategory = '';
     const rows = EXERCISE_CATALOG.map(item => {
       const category=item[0], name=item[1], timeDefault=!!item[2];
