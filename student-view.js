@@ -742,7 +742,7 @@
       const color=segment.active?'#39F99A':'#FF3455';
       return '<circle cx="50" cy="50" r="'+radius+'" fill="none" stroke="'+color+'" stroke-width="7" stroke-linecap="butt" stroke-dasharray="'+dash.toFixed(2)+' '+(circumference-dash).toFixed(2)+'" stroke-dashoffset="'+(-index*step).toFixed(2)+'" transform="rotate(-90 50 50)"/>';
     }).join('');
-    return '<svg class="g20-report-ring" viewBox="0 0 100 100" role="img" aria-label="'+ariaLabel+'"><circle cx="50" cy="50" r="'+radius+'" fill="none" stroke="#34404A" stroke-width="7"/>'+parts+'<circle cx="50" cy="50" r="27" fill="#17212A"/></svg>';
+    return '<svg class="g20-report-ring" viewBox="0 0 100 100" role="img" aria-label="'+ariaLabel+'"><circle cx="50" cy="50" r="'+radius+'" fill="none" stroke="#34404A" stroke-width="7"/>'+parts+'<circle cx="50" cy="50" r="27" fill="#17212A"/><text x="50" y="54" text-anchor="middle" dominant-baseline="middle" fill="#F4F7F3" font-family="Montserrat,Vazirmatn,sans-serif" font-size="17" font-weight="900">'+centerValue+'</text></svg>';
   }
   function openTrainingReport(){
     let overlay=$('g20TrainingReport');
@@ -821,7 +821,7 @@
       return {day,active:streakDaySet.has(day),kind:'streak'};
     });
     const dayRing=reportRingSvg(dayMetrics.segments,faText(dayMetrics.segments.length),'روز پایه',faText(dayMetrics.segments.length)+' قطعه؛ '+faText(activeDays)+' روز تمرین تکمیل‌شده و '+faText(dayMetrics.untrainedDays)+' روز بدون تمرین');
-    const streakRing=reportRingSvg(streakSegments,faText(bestStreak),'روز متوالی','بهترین استمرار '+faText(bestStreak)+' روز');
+    const streakRing=reportRingSvg(streakSegments,faText(streakSegments.length),'روز متوالی',faText(streakSegments.length)+' قطعه؛ بهترین استمرار '+faText(bestStreak)+' روز');
     const plancheRows=plancheGroups.map(group=>{
       const groupPercent=group.total?Math.round(group.done/group.total*100):0;
       return '<article class="g20-report-planche"><div class="g20-report-metric-head"><strong>'+esc(group.name)+'</strong><b>'+fa(groupPercent)+'٪</b></div><div class="g20-report-track planche"><span style="width:'+groupPercent+'%"></span></div><small>'+fa(group.done)+' از '+fa(group.total)+' تمرین انجام‌شده</small></article>';
