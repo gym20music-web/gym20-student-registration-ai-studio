@@ -342,7 +342,7 @@
       const monthLabel = key => {
         const parts = key.split('/').map(Number);
         return parts.length === 2 && parts[1] >= 1 && parts[1] <= 12
-          ? monthNames[parts[1] - 1] + ' ' + fa(parts[0])
+          ? monthNames[parts[1] - 1] + ' ' + String(parts[0]).replace(/\d/g, digit => '۰۱۲۳۴۵۶۷۸۹'[Number(digit)])
           : key;
       };
       const monthEntries = Array.from(monthGroups.entries()).sort((a,b)=>b[0].localeCompare(a[0]));
