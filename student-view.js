@@ -716,7 +716,8 @@
     const danceEntries=movementEntries.filter(entry=>entry.key==='windmill'||entry.key.includes('dance')||entry.key.includes('shuffle')).sort((a,b)=>a.name.localeCompare(b.name));
     const danceRows=danceEntries.map(entry=>renderMovementProgress(entry,goalMetricForMovement(entry.name))).join('');
     const categorizedGoalKeys=new Set([...mainMovementNames,...martialMovementNames,...danceEntries.map(entry=>entry.name)].map(movementKey));
-    const customGoalRows=reportGoalMetrics.filter(metric=>!['pushups','pullups','handstand_pushups','squats','handstand','plank'].includes(String(metric.id))&&!categorizedGoalKeys.has(movementKey(metric.name))).map(metric=>renderMovementProgress({name:metric.name,total:0,done:0,reps:0,seconds:0},metric)).join('');
+    const customGoalMetrics=reportGoalMetrics.filter(metric=>!['pushups','pullups','handstand_pushups','squats','handstand','plank'].includes(String(metric.id))&&!categorizedGoalKeys.has(movementKey(metric.name)));
+    const customGoalRows=customGoalMetrics.map(metric=>renderMovementProgress({name:metric.name,total:0,done:0,reps:0,seconds:0},metric)).join('');
     const allMovementRows=movementEntries.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(entry=>renderMovementProgress(entry,goalMetricForMovement(entry.name))).join('');
     const detailsMovementCount=movementEntries.length;    const completedDays=Array.from(new Set(items.filter(item=>item.is_completed&&item.completed_at).map(item=>tehranDateKey(item.completed_at)).filter(Boolean))).sort();
     const activeDays=completedDays.length;
