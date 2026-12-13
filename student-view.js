@@ -669,6 +669,7 @@
     }
     const existingCard=overlay.querySelector('.g20-training-report-card');
     const previousScroll=existingCard?.scrollTop||0;
+    const previousDetailsExpanded=existingCard?.querySelector('.g20-report-details-toggle')?.getAttribute('aria-expanded')==='true';
     const isCourseMode=trainingReportMode==='course';
     const items=Array.isArray(isCourseMode?activeCourseReportItems:activeTermReportItems)?(isCourseMode?activeCourseReportItems:activeTermReportItems):[];
     const reportData=isCourseMode?activeCourseTrainingReport:activeTrainingReport;
@@ -719,7 +720,8 @@
     const mainMovementNames=['Pull-Up','Push-Up','Handstand','Handstand Push-Up','Handstand Hold','Plank','Superman / Prone Back Extension','Squat'];
     const martialMovementNames=['Nunchaku','Bo','Katana','Box'];
     const mainMovementRows=findMovement(mainMovementNames).map(renderMovementProgress).join('');
-    const martialMovementRows=findMovement(martialMovementNames).map(renderMovementProgress).join('');
+    const martialEntries=findMovement(martialMovementNames);
+    const martialMovementRows=martialEntries.map(renderMovementProgress).join('');
     const danceEntries=movementEntries.filter(entry=>entry.key==='windmill'||entry.key.includes('dance')||entry.key.includes('shuffle')).sort((a,b)=>a.name.localeCompare(b.name));
     const danceRows=danceEntries.map(renderMovementProgress).join('');
     const allMovementRows=movementEntries.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(renderMovementProgress).join('');
@@ -747,12 +749,14 @@
       '<div class="g20-report-stats"><div class="g20-report-stat"><small>روزهای تمرین</small><strong>'+fa(activeDays)+'</strong></div><div class="g20-report-stat"><small>بهترین استمرار</small><strong>'+fa(bestStreak)+' روز</strong></div></div>'+
       '<div class="g20-report-volume"><div><small>مجموع REPS انجام‌شده</small><strong>'+fa(completedVolume.reps)+'</strong></div><div><small>مجموع زمان نگه‌داری</small><strong>'+fa(completedVolume.seconds)+' <i>SEC</i></strong></div></div>'+
       '<div class="g20-report-section-title"><span>حرکات اصلی</span><small>حجم واقعی انجام‌شده</small></div><div class="g20-report-progress-list">'+(mainMovementRows||'<div class="g20-report-empty">هنوز حرکتی ثبت نشده است.</div>')+'</div>'+
-      '<div class="g20-report-section-title"><span>رزمی</span><small>۴ حرکت</small></div><div class="g20-report-progress-list">'+martialMovementRows+'</div>'+
+      '<div class="g20-report-section-title"><span>رزمی</span><small>'+fa(martialEntries.length)+' حرکت</small></div><div class="g20-report-progress-list">'+(martialMovementRows||'<div class="g20-report-empty">هنوز حرکت رزمی ثبت نشده است.</div>')+'</div>'+
       '<div class="g20-report-section-title"><span>دنس</span><small>'+fa(danceEntries.length)+' حرکت</small></div><div class="g20-report-progress-list">'+(danceRows||'<div class="g20-report-empty">هنوز حرکت دنس یا Windmill ثبت نشده است.</div>')+'</div>'+
-      '<button type="button" class="g20-report-details-toggle" aria-expanded="false">جزئیات همه تمرینات · '+fa(detailsMovementCount)+' حرکت</button>'+
+      '<button type="button" class="g20-report-details-toggle" aria-expanded="'+String(previousDetailsExpanded)+'">'+(previousDetailsExpanded?'بستن جزئیات تمرینات':'جزئیات همه تمرینات · '+fa(detailsMovementCount)+' حرکت')+'</button>'+
       '<div class="g20-report-details-panel" hidden><div class="g20-report-section-title"><span>تمام حرکات ثبت‌شده</span><small>'+fa(detailsMovementCount)+' حرکت مستقل</small></div><div class="g20-report-progress-list">'+(allMovementRows||'<div class="g20-report-empty">تمرینی ثبت نشده است.</div>')+'</div></div>'+
       '<div class="g20-report-next"><b>هدف بعدی</b><span>'+nextText+'</span></div>'+
       '<button type="button" class="g20-report-done">ادامه مسیر قدرت</button>';
+    const restoredDetailsPanel=card.querySelector('.g20-report-details-panel');
+    if(restoredDetailsPanel)restoredDetailsPanel.hidden=!previousDetailsExpanded;
     if(!existingCard)overlay.appendChild(card);
     if(isNew){
       overlay._g20Close=()=>{overlay.remove();document.removeEventListener('keydown',overlay._g20KeyHandler);};
