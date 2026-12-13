@@ -144,8 +144,7 @@ begin
     'remaining_seconds',greatest(0,floor(extract(epoch from(v_deadline-now()))))
   );
 end;
-$function$
-
+$function$;
 
 revoke all on function gym20.get_student_training_goals_by_code_for_exercises(text,uuid[]) from public;
 grant execute on function gym20.get_student_training_goals_by_code_for_exercises(text,uuid[]) to anon,authenticated;
