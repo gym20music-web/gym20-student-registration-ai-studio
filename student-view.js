@@ -726,14 +726,13 @@
     };
   }
   function reportRingSvg(segments,centerValue,centerLabel,ariaLabel){
-    const count=Math.max(1,segments.length),radius=35,circumference=2*Math.PI*radius;
-    const step=circumference/count,gap=Math.min(3.2,step*.34),dash=Math.max(.7,step-gap);
+    const count=Math.max(1,segments.length),radius=37,circumference=2*Math.PI*radius;
+    const step=circumference/count,gap=Math.min(5,step*.2),dash=Math.max(.7,step-gap);
     const parts=segments.map((segment,index)=>{
-      const color=segment.active?'#00F5A0':'#FF4968';
-      const glow=segment.active?'url(#g20OrbitGreen)':'url(#g20OrbitRed)';
-      return '<circle cx="50" cy="50" r="'+radius+'" fill="none" stroke="'+color+'" filter="'+glow+'" stroke-width="5.2" stroke-linecap="round" stroke-dasharray="'+dash.toFixed(2)+' '+(circumference-dash).toFixed(2)+'" stroke-dashoffset="'+(-index*step).toFixed(2)+'" transform="rotate(-90 50 50)"/>';
+      const color=segment.active?'#39F99A':'#FF3455';
+      return '<circle cx="50" cy="50" r="'+radius+'" fill="none" stroke="'+color+'" stroke-width="7" stroke-linecap="butt" stroke-dasharray="'+dash.toFixed(2)+' '+(circumference-dash).toFixed(2)+'" stroke-dashoffset="'+(-index*step).toFixed(2)+'" transform="rotate(-90 50 50)"/>';
     }).join('');
-    return '<svg class="g20-report-ring" viewBox="0 0 100 100" role="img" aria-label="'+ariaLabel+'"><defs><filter id="g20OrbitGreen" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="g20OrbitRed" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.1" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="50" cy="50" r="'+radius+'" fill="none" stroke="#26343A" stroke-width="4.2"/>'+parts+'<circle cx="50" cy="50" r="27" fill="#151D1A"/></svg>';
+    return '<svg class="g20-report-ring" viewBox="0 0 100 100" role="img" aria-label="'+ariaLabel+'"><circle cx="50" cy="50" r="'+radius+'" fill="none" stroke="#34404A" stroke-width="7"/>'+parts+'<circle cx="50" cy="50" r="27" fill="#17212A"/></svg>';
   }
   function openTrainingReport(){
     let overlay=$('g20TrainingReport');
