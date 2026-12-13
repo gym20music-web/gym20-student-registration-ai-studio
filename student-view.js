@@ -31,8 +31,8 @@
     const normalizeDigits=value=>String(value??'').replace(/[۰-۹٠-٩]/g,ch=>{const fa='۰۱۲۳۴۵۶۷۸۹',ar='٠١٢٣٤٥٦٧٨٩';return String(fa.indexOf(ch)>=0?fa.indexOf(ch):ar.indexOf(ch));});
     let text=normalizeDigits(rawTitle).replace(/[–—]/g,' ').replace(/\s+/g,' ').trim();
     let reps='',seconds='';
-    const setReps=value=>{if(!reps&&Number(value)>0)reps=String(Math.round(Number(value)));};
-    const setSeconds=value=>{if(!seconds&&Number(value)>0)seconds=String(Math.round(Number(value)));};
+    const setReps=value=>{const amount=Number(value);if(!reps&&Number.isFinite(amount)&&amount>0&&amount<=10000)reps=String(Math.round(amount));};
+    const setSeconds=value=>{const amount=Number(value);if(!seconds&&Number.isFinite(amount)&&amount>0&&amount<=86400)seconds=String(Math.round(amount));};
     const take=(pattern,assign)=>{text=text.replace(pattern,(_,value)=>{assign(value);return ' ';});};
     take(/هر\s*تکرار\s*(\d+(?:\.\d+)?)\s*(?:ثانیه‌ای|ثانیه)/g,setSeconds);
     take(/\b(?:reps?|repetitions?)\s*[:：=-]?\s*(\d+(?:\.\d+)?)/gi,setReps);
@@ -48,10 +48,9 @@
     take(/دقیقه\s*[:：=-]?\s*(\d+(?:\.\d+)?)/g,value=>setSeconds(Number(value)*60));
     take(/(\d+(?:\.\d+)?)\s*دقیقه/g,value=>setSeconds(Number(value)*60));
     text=text.replace(/\b(?:each|every|per|hold|reps?|repetitions?|secs?|seconds?|mins?|minutes?)\b|هر|به\s*مدت|تکرار|بار|ثانیه‌ای|ثانیه|دقیقه/g,' ');
-    if(!reps){
-      let match=text.match(/(?:^|\s)(\d+(?:\.\d+)?)\s*$/);
-      if(match){setReps(match[1]);text=text.slice(0,match.index).trim();}
-      else if(!seconds&&(match=text.match(/^(\d+(?:\.\d+)?)\s+(.+)$/))){setReps(match[1]);text=match[2].trim();}
+    if(!reps&&!seconds){
+      const match=text.match(/^(\d{1,4})\s+(.+)$/);
+      if(match&&Number(match[1])<=1000){setReps(match[1]);text=match[2].trim();}
     }
     const movement=canonicalExerciseMovement(text.replace(/[|,:;()[\]{}]+/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g,'').trim()||'تمرین');
     return {movement,reps,seconds};
@@ -686,39 +685,22 @@
       movementStats.set(key,entry);
     });
     const movementEntries=Array.from(movementStats.values());
-    const reportGoalMetrics=Array.isArray(reportData?.metrics)?reportData.metrics:[];
-    const goalIdByMovementKey={pullup:'pullups',pushup:'pushups',handstandpushup:'handstand_pushups',squat:'squats',handstandhold:'handstand',plank:'plank'};
-    const goalMetricForMovement=name=>{
-      const key=movementKey(name),goalId=goalIdByMovementKey[key];
-      return reportGoalMetrics.find(metric=>(goalId&&String(metric.id)===goalId)||movementKey(metric.name)===key)||null;
+    const renderMovementProgress=entry=>{
+      const movementPercent=entry.total?Math.round(entry.done/entry.total*100):0;
+      const volumes=[];
+      if(entry.reps>0)volumes.push(fa(entry.reps)+' REPS');
+      if(entry.seconds>0)volumes.push(fa(entry.seconds)+' SEC');
+      const volumeLabel=volumes.join(' · ')||'0 REPS · 0 SEC';
+      return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+fa(entry.done)+' انجام‌شده</b></div><div class="g20-report-track movement-progress"><span style="width:'+movementPercent+'%"></span></div><small>'+volumeLabel+'</small></article>';
     };
-    const renderMovementProgress=(entry,goalMetric=null)=>{
-      const hasTarget=!!goalMetric&&Number(goalMetric.target)>0;
-      const movementPercent=hasTarget?Math.min(100,Math.max(0,Number(goalMetric.percent)||0)):(entry.total?Math.round(entry.done/entry.total*100):0);
-      let volumeLabel='';
-      if(hasTarget){
-        const unit=goalMetric.unit==='seconds'?'SEC':'REPS';
-        volumeLabel=fa(goalMetric.completed)+' / '+fa(goalMetric.target)+' '+unit;
-      }else{
-        const volumes=[];
-        if(entry.reps>0)volumes.push(fa(entry.reps)+' REPS');
-        if(entry.seconds>0)volumes.push(fa(entry.seconds)+' SEC');
-        volumeLabel=volumes.join(' · ')||'0 REPS · 0 SEC';
-      }
-      const displayName=hasTarget?goalMetric.name:entry.name;
-      return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(displayName)+'</strong><b>'+fa(movementPercent)+'٪</b></div><div class="g20-report-track movement-progress"><span style="width:'+movementPercent+'%"></span></div><small>'+volumeLabel+'</small></article>';
-    };
-    const findMovement=names=>names.map(name=>{const key=movementKey(name),found=movementEntries.find(entry=>entry.key===key);return found||{key,name,total:0,done:0,reps:0,seconds:0};});
+    const findMovement=names=>names.map(name=>movementEntries.find(entry=>entry.key===movementKey(name))).filter(Boolean);
     const mainMovementNames=['Pull-Up','Push-Up','Handstand','Handstand Push-Up','Handstand Hold','Plank','Superman / Prone Back Extension','Squat'];
     const martialMovementNames=['Nunchaku','Bo','Katana','Box'];
-    const mainMovementRows=findMovement(mainMovementNames).map(entry=>renderMovementProgress(entry,goalMetricForMovement(entry.name))).join('');
-    const martialMovementRows=findMovement(martialMovementNames).map(entry=>renderMovementProgress(entry,goalMetricForMovement(entry.name))).join('');
+    const mainMovementRows=findMovement(mainMovementNames).map(renderMovementProgress).join('');
+    const martialMovementRows=findMovement(martialMovementNames).map(renderMovementProgress).join('');
     const danceEntries=movementEntries.filter(entry=>entry.key==='windmill'||entry.key.includes('dance')||entry.key.includes('shuffle')).sort((a,b)=>a.name.localeCompare(b.name));
-    const danceRows=danceEntries.map(entry=>renderMovementProgress(entry,goalMetricForMovement(entry.name))).join('');
-    const categorizedGoalKeys=new Set([...mainMovementNames,...martialMovementNames,...danceEntries.map(entry=>entry.name)].map(movementKey));
-    const customGoalMetrics=reportGoalMetrics.filter(metric=>!['pushups','pullups','handstand_pushups','squats','handstand','plank'].includes(String(metric.id))&&!categorizedGoalKeys.has(movementKey(metric.name)));
-    const customGoalRows=customGoalMetrics.map(metric=>renderMovementProgress({name:metric.name,total:0,done:0,reps:0,seconds:0},metric)).join('');
-    const allMovementRows=movementEntries.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(entry=>renderMovementProgress(entry,goalMetricForMovement(entry.name))).join('');
+    const danceRows=danceEntries.map(renderMovementProgress).join('');
+    const allMovementRows=movementEntries.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(renderMovementProgress).join('');
     const detailsMovementCount=movementEntries.length;
     const completedDays=Array.from(new Set(items.filter(item=>item.is_completed&&item.completed_at).map(item=>tehranDateKey(item.completed_at)).filter(Boolean))).sort();
     const activeDays=completedDays.length;
@@ -742,7 +724,7 @@
       '<div class="g20-report-overall"><strong>'+fa(percent)+'٪</strong><span>'+(isCourseMode?'پیشرفت کل دوره':'پیشرفت این ترم')+'</span><small>'+fa(done)+' انجام‌شده · '+fa(pending)+' باقی‌مانده</small><div class="g20-report-track"><span style="width:'+percent+'%"></span></div></div>'+ 
       '<div class="g20-report-stats"><div class="g20-report-stat"><small>روزهای تمرین</small><strong>'+fa(activeDays)+'</strong></div><div class="g20-report-stat"><small>بهترین استمرار</small><strong>'+fa(bestStreak)+' روز</strong></div></div>'+
       '<div class="g20-report-volume"><div><small>مجموع REPS انجام‌شده</small><strong>'+fa(completedVolume.reps)+'</strong></div><div><small>مجموع زمان نگه‌داری</small><strong>'+fa(completedVolume.seconds)+' <i>SEC</i></strong></div></div>'+
-      '<div class="g20-report-section-title"><span>حرکات اصلی</span><small>اهداف و حجم تمرین</small></div><div class="g20-report-progress-list">'+mainMovementRows+'</div>'+(customGoalRows?'<div class="g20-report-section-title"><span>اهداف اختصاصی</span><small>'+fa(customGoalMetrics.length)+' هدف</small></div><div class="g20-report-progress-list">'+customGoalRows+'</div>':'')+
+      '<div class="g20-report-section-title"><span>حرکات اصلی</span><small>حجم واقعی انجام‌شده</small></div><div class="g20-report-progress-list">'+(mainMovementRows||'<div class="g20-report-empty">هنوز حرکتی ثبت نشده است.</div>')+'</div>'+
       '<div class="g20-report-section-title"><span>رزمی</span><small>۴ حرکت</small></div><div class="g20-report-progress-list">'+martialMovementRows+'</div>'+
       '<div class="g20-report-section-title"><span>دنس</span><small>'+fa(danceEntries.length)+' حرکت</small></div><div class="g20-report-progress-list">'+(danceRows||'<div class="g20-report-empty">هنوز حرکت دنس یا Windmill ثبت نشده است.</div>')+'</div>'+
       '<button type="button" class="g20-report-details-toggle" aria-expanded="false">جزئیات همه تمرینات · '+fa(detailsMovementCount)+' حرکت</button>'+
