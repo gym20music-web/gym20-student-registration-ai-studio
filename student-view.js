@@ -703,7 +703,7 @@
       let volumeMarkup='';
       if(entry.key==='handstand'){
         if(entry.seconds>0){
-          const minutes=(entry.seconds/60).toFixed(2).replace(/\\.?0+$/,'');
+          const minutes=(entry.seconds/60).toFixed(2).replace(/\.?0+$/,'');
           volumeMarkup='<small>'+fa(entry.seconds)+' SEC <span class="g20-report-minutes">('+minutes+' MIN)</span></small>';
         }
       }else{
