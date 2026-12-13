@@ -379,7 +379,7 @@
           '</svg>' +
           '</div>' +
           (currentRows.length ? currentRows.map((item,index)=>renderExercise(item,index,currentRows.length,true)).join('') : '<p class="hint">برای امروز تمرین در انتظاری ندارید.</p>') +
-          (groups.size ? '<div class="gym20-ex-archive-days">' + archiveMarkup + '</div>' : '')
+          (monthGroups.size ? '<div class="gym20-ex-archive-days">' + archiveMarkup + '</div>' : '')
         : '<p class="hint">برای این هنرجو هنوز تمرینی ثبت نشده است.</p>';
       say('');
     } catch (e) {
@@ -978,7 +978,7 @@
       #gym20ExerciseList .gym20-ex-archive>summary,#gym20ExerciseList .gym20-ex-archive-day>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;padding:6px 9px;cursor:pointer;list-style:none;color:#e2e8f0;font-size:9px;font-weight:800}
       #gym20ExerciseList summary::-webkit-details-marker{display:none}
       #gym20ExerciseList .gym20-ex-archive summary span{font-size:8px;color:var(--text-secondary,#aab0b9);font-weight:600}
-      #gym20ExerciseList .gym20-ex-archive-days{display:flex;flex-direction:column;gap:5px;padding:0 6px 6px}
+      #gym20ExerciseList .gym20-ex-archive-days{display:flex;flex-direction:column;gap:5px;padding:0 6px 6px}#gym20ExerciseList .gym20-ex-archive-month{border:1px solid rgba(215,194,142,.22);border-radius:8px;background:rgba(215,194,142,.035);overflow:hidden}#gym20ExerciseList .gym20-ex-archive-month>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;padding:6px 9px;cursor:pointer;list-style:none;color:#d7c28e;font-size:9px;font-weight:900}#gym20ExerciseList .gym20-ex-archive-month>summary::-webkit-details-marker{display:none}#gym20ExerciseList .gym20-ex-archive-month>.gym20-ex-archive-days{padding-top:2px}
       #gym20ExerciseList .gym20-ex-archive-day{border:1px solid rgba(255,255,255,.07);border-radius:7px;background:rgba(0,0,0,.12);overflow:hidden}
       #gym20ExerciseList .gym20-ex-archive-day>summary{color:#d7dce4;font-size:8px}
       #gym20ExerciseList .gym20-ex-archive-list{display:flex;flex-direction:column;gap:5px;padding:0 5px 5px}
