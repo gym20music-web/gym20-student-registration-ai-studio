@@ -831,11 +831,18 @@
       const allItems=Array.isArray(data)?data:[];
       const termStart=selectedTerm?.start_date?String(selectedTerm.start_date).slice(0,10):'';
       const termEnd=selectedTerm?.end_date?String(selectedTerm.end_date).slice(0,10):'';
-      // A report must use the term assignment stored on each exercise row.
-      // Calendar-month filtering mixes adjacent terms and misattributes older archived work.
-      // Rows with a NULL term_id remain unassigned and are intentionally excluded from term reports.
+      // Assign each exercise to the newest published term that had started on its Tehran-local creation date.
+      // This keeps overlapping term ranges and stale stored term_id values from mixing archive periods.
+      const effectiveTermIdForExercise=item=>{
+        const day=tehranDateKey(item.created_at);
+        if(!day)return String(item.term_id||'');
+        const matchingTerms=(Array.isArray(terms)?terms:[])
+          .filter(term=>term?.id&&term?.start_date&&String(term.start_date).slice(0,10)<=day)
+          .sort((a,b)=>String(b.start_date).localeCompare(String(a.start_date)));
+        return matchingTerms.length?String(matchingTerms[0].id):String(item.term_id||'');
+      };
       const items=selectedTermId?allItems.filter(item=>
-        item.kind!=='group'&&String(item.term_id||'')===String(selectedTermId)
+        item.kind!=='group'&&effectiveTermIdForExercise(item)===String(selectedTermId)
       ):[];
       let nextTrainingReport=null,nextCourseTrainingReport=null;
       if(shortCode){
