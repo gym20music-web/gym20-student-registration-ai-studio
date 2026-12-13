@@ -693,7 +693,7 @@
       start=reportDateFromSerial(reportDateSerial(end)-29);
     }
     const first=reportDateSerial(start),last=reportDateSerial(end);
-    const periodDays=Number.isFinite(first)&&Number.isFinite(last)&&last>=first?Math.min(366,Math.max(1,last-first+1)):30;
+    const periodDays=Number.isFinite(first)&&Number.isFinite(last)&&last>=first?Math.min(366,Math.max(0,last-first)):30;
     const dayKeys=Array.from({length:periodDays},(_,index)=>reportDateFromSerial(first+index));
     const inPeriodSent=new Set(sentSorted.filter(day=>day>=start&&day<=end));
     const inPeriodCompleted=new Set(Array.from(completedDays).filter(day=>day>=start&&day<=end));
@@ -711,7 +711,7 @@
     const classDays=new Set(selectedSessionRows.map(session=>tehranDateKey(session.starts_at)).filter(Boolean));
     const nonClassDays=dayKeys.filter(day=>!classDays.has(day));
     const classSentDays=dayKeys.filter(day=>classDays.has(day)&&inPeriodSent.has(day));
-    // Keep total pieces fixed at inclusive term days minus selected calendar sessions.
+    // Keep total pieces fixed at elapsed Jalali days (end minus start) minus selected calendar sessions.
     // A class-day exercise may occupy one of those pieces, but never increase the total.
     const targetSegmentCount=Math.max(0,periodDays-sessionCount);
     const includedClassDays=classSentDays.slice(0,targetSegmentCount);
