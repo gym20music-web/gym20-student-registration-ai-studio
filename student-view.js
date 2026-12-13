@@ -3,6 +3,7 @@
   const SUPABASE_KEY='sb_publishable_hqqbaInJ5kXtySlybUdwjA_i0QHxpV3';
   const $=id=>document.getElementById(id);
   let activeTrainingReport=null;
+  let refreshTrainingReportData=null;
   let activePlancheGroups=[];
   let activeTermReportItems=[];
   function parseExerciseTitle(rawTitle){
@@ -346,8 +347,9 @@
       reportTrigger.setAttribute('aria-label','باز کردن کارنامه تمرین‌ها');
       if(!reportTrigger.dataset.reportBound){
         reportTrigger.dataset.reportBound='1';
-        reportTrigger.addEventListener('click',openTrainingReport);
-        reportTrigger.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openTrainingReport();}});
+        const showTrainingReport=()=>{openTrainingReport();refreshTrainingReportData?.();};
+        reportTrigger.addEventListener('click',showTrainingReport);
+        reportTrigger.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();showTrainingReport();}});
       }
     }
     const pendingDots=Array.from(box.querySelectorAll('.g20-pending-exercise-dot'));
@@ -612,9 +614,14 @@
     updateIndividualExerciseProgress(progress,total,done);
   }
   function openTrainingReport(){
-    const old=$('g20TrainingReport');if(old)old.remove();
-    const overlay=document.createElement('div');overlay.id='g20TrainingReport';overlay.className='g20-training-report-overlay';
-    overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','کارنامه عملکرد');
+    let overlay=$('g20TrainingReport');
+    const isNew=!overlay;
+    if(!overlay){
+      overlay=document.createElement('div');overlay.id='g20TrainingReport';overlay.className='g20-training-report-overlay';
+      overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','کارنامه عملکرد');
+    }
+    const existingCard=overlay.querySelector('.g20-training-report-card');
+    const previousScroll=existingCard?.scrollTop||0;
     const items=Array.isArray(activeTermReportItems)?activeTermReportItems:[];
     const total=items.length,done=items.filter(item=>!!item.is_completed).length,pending=Math.max(0,total-done);
     const percent=total?Math.round(done/total*100):0;
@@ -643,7 +650,7 @@
     }).join('');
     const nextTarget=total&&percent<80?Math.max(0,Math.ceil(total*.8)-done):0;
     const nextText=total?(percent>=100?'تمام تمرین‌های این ترم را تکمیل کردی؛ فوق‌العاده‌ای!':percent>=80?'از ۸۰٪ عبور کردی؛ به همین قدرت ادامه بده.':'فقط '+fa(nextTarget)+' تمرین تا رسیدن به ۸۰٪ باقی مانده.'):'با ثبت تمرین‌ها، کارنامه‌ات ساخته می‌شود.';
-    const card=document.createElement('section');card.className='g20-training-report-card';
+    const card=existingCard||document.createElement('section');card.className='g20-training-report-card';
     card.innerHTML='<div class="g20-report-kicker">GYM20 · PERFORMANCE</div><div class="g20-report-title-row"><h2>کارنامه عملکرد</h2><button type="button" class="g20-report-close" aria-label="بستن">×</button></div>'+
       '<div class="g20-report-overall"><strong>'+fa(percent)+'٪</strong><span>پیشرفت این ترم</span><small>'+fa(done)+' انجام‌شده · '+fa(pending)+' باقی‌مانده</small><div class="g20-report-track"><span style="width:'+percent+'%"></span></div></div>'+
       '<div class="g20-report-stats"><div class="g20-report-stat"><small>روزهای تمرین</small><strong>'+fa(activeDays)+'</strong></div><div class="g20-report-stat"><small>بهترین استمرار</small><strong>'+fa(bestStreak)+' روز</strong></div></div>'+
@@ -651,13 +658,18 @@
       (activePlancheGroups.length?'<div class="g20-report-section-title"><span>عملکرد تخصصی · PLANCHE</span><small>'+fa(activePlancheGroups.length)+' حرکت</small></div>'+plancheRows:'')+
       '<div class="g20-report-next"><b>هدف بعدی</b><span>'+nextText+'</span></div>'+
       '<button type="button" class="g20-report-done">ادامه مسیر قدرت</button>';
-    overlay.appendChild(card);document.body.appendChild(overlay);
-    const close=()=>{overlay.remove();document.removeEventListener('keydown',onKey);};
-    const onKey=e=>{if(e.key==='Escape')close();};
-    overlay.querySelectorAll('.g20-report-close,.g20-report-done').forEach(button=>button.addEventListener('click',close));
-    overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
-    document.addEventListener('keydown',onKey);
-    overlay.querySelector('.g20-report-close')?.focus({preventScroll:true});
+    if(!existingCard)overlay.appendChild(card);
+    if(isNew){
+      overlay._g20Close=()=>{overlay.remove();document.removeEventListener('keydown',overlay._g20KeyHandler);};
+      overlay._g20KeyHandler=e=>{if(e.key==='Escape')overlay._g20Close();};
+      overlay.addEventListener('click',e=>{if(e.target===overlay)overlay._g20Close();});
+      document.body.appendChild(overlay);
+      document.addEventListener('keydown',overlay._g20KeyHandler);
+    }else{
+      card.scrollTop=previousScroll;
+    }
+    overlay.querySelectorAll('.g20-report-close,.g20-report-done').forEach(button=>button.addEventListener('click',()=>overlay._g20Close()));
+    if(isNew)overlay.querySelector('.g20-report-close')?.focus({preventScroll:true});
   }
   function buildPlancheGroups(items){
     const groups=new Map();
@@ -754,6 +766,8 @@
       renderIndividualExerciseProgress(mainItems.length,mainItems.filter(item=>!!item.is_completed).length);
       activeTermReportItems=items.slice();
       activePlancheGroups=buildPlancheGroups(items);
+      // Keep an already-open report in sync with the freshly fetched exercise and goal data.
+      if($('g20TrainingReport'))openTrainingReport();
       const mainRows=Array.from(list.querySelectorAll('.exercise-row'));
       list.style.display='flex';list.style.flexDirection='column';list.style.gap='7px';
       mainRows.forEach(row=>{row.style.flex='0 0 auto';});
@@ -938,6 +952,7 @@
         try{await loadStudentExercises(shortCode,token,client,terms.find(term=>String(term.id)===String($('termSelect')?.value||''))||null);}
         finally{exerciseRefreshInFlight=false;}
       };
+      refreshTrainingReportData=refreshStudentExercises;
       // Exercise loading starts after the schedule has selected the active term.
       // This avoids an initial request with no term ID, which used to delay individual tasks.
       const updateTermOptions=(selectedId)=>{
@@ -987,7 +1002,10 @@
       try{localStorage.setItem(cacheKey,JSON.stringify(data));}catch(_){}
       applyScheduleData(data);
       // Start periodic exercise refresh only after the active term is available.
-      window.setInterval(refreshStudentExercises,10000)
+      window.setInterval(refreshStudentExercises,10000);
+      // While the performance report is open, check for changes more frequently.
+      // loadStudentExercises updates the existing dialog in place, without a page reload.
+      window.setInterval(()=>{if($('g20TrainingReport'))refreshStudentExercises();},2500);
       document.addEventListener('visibilitychange',()=>{
         if(document.visibilityState==='visible')refreshStudentExercises();
       });
