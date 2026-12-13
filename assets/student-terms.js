@@ -1293,6 +1293,9 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     }catch(e){say(e.message||'دریافت هنرجویان ناموفق بود.',true);}
   }
 
+  // Refresh the student/term selector immediately after a complete student deletion.
+  window.addEventListener('gym20:student-deleted',()=>loadStudents());
+
   async function loadStudent(id){
     S.studentId=id;S.allPublishedSessions=[];if($('stPushActiveCount')){$('stPushActiveCount').textContent=id?'…':'';$('stPushActiveCount').classList.remove('is-active','is-inactive');}if($('stStudentSelected'))$('stStudentSelected').dataset.studentId=id||'';S.termId='';S.term=null;S.terms=[];S.enrollments=[];S.rows=[];S.manualDates=[];S.draftId='';S.publishedId=null;S.publishedReadOnly=false;$('stManualCalendar').textContent='▦ انتخاب جلسات از تقویم';$('stManualCalendar').hidden=false;$('stPublish').hidden=false;$('stPublish').textContent='ثبت نهایی';$('stMain').classList.toggle('st-hide',!id);$('stSchedule').classList.add('st-hide');const reminderCard=$('stPushCard');if(reminderCard){reminderCard.hidden=false;reminderCard.classList.toggle('st-needs-student',!id);}if(!id){loadTrainingGoals('');const emptyContext={studentId:'',termId:'',studentName:'',terms:[]};window.gym20SelectedStudentContext=emptyContext;window.dispatchEvent(new CustomEvent('gym20:student-selected',{detail:emptyContext}));return;}
     try{say('در حال دریافت پرونده هنرجو…');const student=S.students.find(x=>x.id===id);
