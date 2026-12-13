@@ -20,6 +20,7 @@ as $function$
 declare
   v_term_ids uuid[] := array[]::uuid[];
   v_enrollment_ids uuid[] := array[]::uuid[];
+  v_schedule_version_ids uuid[] := array[]::uuid[];
 begin
   if auth.uid() is null or not (select gym20.is_active_owner()) then
     raise exception 'اجازه انجام این عملیات را ندارید.' using errcode = '42501';
@@ -43,6 +44,11 @@ begin
     into v_enrollment_ids
     from gym20.enrollments
    where student_id = p_student_id;
+
+  select coalesce(array_agg(id), array[]::uuid[])
+    into v_schedule_version_ids
+    from gym20.term_schedule_versions
+   where term_id = any(v_term_ids);
 
   -- Remove student-specific attendance and enrollment links first.
   delete from gym20.attendance
@@ -70,13 +76,20 @@ begin
   -- Detach sessions from the student's terms/enrollments before deleting those
   -- records. Shared sessions remain available to other students.
   update gym20.class_sessions
-     set term_id = null,
-         schedule_version_id = null,
+     set term_id = case
+           when term_id = any(v_term_ids) then null
+           else term_id
+         end,
+         schedule_version_id = case
+           when schedule_version_id = any(v_schedule_version_ids) then null
+           else schedule_version_id
+         end,
          enrollment_id = case
            when enrollment_id = any(v_enrollment_ids) then null
            else enrollment_id
          end
    where term_id = any(v_term_ids)
+      or schedule_version_id = any(v_schedule_version_ids)
       or enrollment_id = any(v_enrollment_ids);
 
   delete from gym20.student_terms
