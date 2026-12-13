@@ -742,7 +742,7 @@
       const color=segment.active?'#39F99A':'#FF3455';
       return '<circle cx="50" cy="50" r="'+radius+'" fill="none" stroke="'+color+'" stroke-width="7" stroke-linecap="butt" stroke-dasharray="'+dash.toFixed(2)+' '+(circumference-dash).toFixed(2)+'" stroke-dashoffset="'+(-index*step).toFixed(2)+'" transform="rotate(-90 50 50)"/>';
     }).join('');
-    return '<svg class="g20-report-ring" viewBox="0 0 100 100" role="img" aria-label="'+ariaLabel+'"><circle cx="50" cy="50" r="'+radius+'" fill="none" stroke="#34404A" stroke-width="7"/>'+parts+'<circle cx="50" cy="50" r="27" fill="#17212A"/></svg>';
+    return '<svg class="g20-report-ring" viewBox="0 0 100 100" role="img" aria-label="'+ariaLabel+'"><circle cx="50" cy="50" r="'+radius+'" fill="none" stroke="#34404A" stroke-width="7"/>'+parts+'<circle cx="50" cy="50" r="27" fill="#17212A"/><text x="50" y="54" text-anchor="middle" dominant-baseline="middle" fill="#F8FAFC" font-family="Montserrat,Vazirmatn,sans-serif" font-size="19" font-weight="800">'+String(centerValue)+'</text></svg>';
   }
   function openTrainingReport(){
     let overlay=$('g20TrainingReport');
