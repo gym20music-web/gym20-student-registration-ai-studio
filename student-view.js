@@ -114,12 +114,12 @@
     .g20-report-overall small{grid-column:1;grid-row:2;color:#aab8ad;font:600 9px Vazirmatn,sans-serif}
     .g20-report-track{grid-column:1/-1;height:7px;overflow:hidden;border-radius:99px;background:#344137;margin-top:8px}
     .g20-report-track span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#83bb43,#c6ff72);box-shadow:0 0 13px rgba(185,243,107,.27)}
-    .g20-report-orbits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:9px;padding:10px 6px;border:1px solid rgba(255,255,255,.055);border-radius:15px;background:linear-gradient(120deg,rgba(255,255,255,.025),rgba(255,255,255,.008))}
-    .g20-report-orbit{display:flex;min-width:0;flex-direction:column;align-items:center;gap:5px;text-align:center}
+    .g20-report-orbits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:9px;padding:8px 5px;border:1px solid rgba(255,255,255,.055);border-radius:15px;background:linear-gradient(120deg,rgba(255,255,255,.025),rgba(255,255,255,.008))}
+    .g20-report-orbit{display:flex;min-width:0;flex-direction:column;align-items:center;gap:4px;text-align:center}
     .g20-report-orbit>strong{color:#e6eee8;font:800 9px Vazirmatn,sans-serif;white-space:nowrap}
-    .g20-report-ring{display:block;width:92px;height:92px;max-width:100%;overflow:visible}
-    .g20-report-orbit small{color:#9eada2;font:600 7px Vazirmatn,sans-serif;line-height:1.8}
-    @media(max-width:360px){.g20-report-orbits{gap:5px;padding:8px 3px}.g20-report-ring{width:82px;height:82px}.g20-report-orbit>strong{font-size:8px}}
+    .g20-report-ring{display:block;width:76px;height:76px;max-width:100%;overflow:visible}
+    .g20-report-orbit small{color:#aebdc4;font:650 7px Vazirmatn,sans-serif;line-height:1.8}
+    @media(max-width:360px){.g20-report-orbits{gap:5px;padding:7px 3px}.g20-report-ring{width:70px;height:70px}.g20-report-orbit>strong{font-size:8px}}
     .g20-report-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 7px;color:#dce8dd;font:800 10px Vazirmatn,sans-serif}
     .g20-report-section-title small{color:#91a096;font:600 8px Vazirmatn,sans-serif}
     .g20-report-planche{margin:6px 0;padding:10px 11px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.025)}
@@ -727,12 +727,13 @@
   }
   function reportRingSvg(segments,centerValue,centerLabel,ariaLabel){
     const count=Math.max(1,segments.length),radius=35,circumference=2*Math.PI*radius;
-    const step=circumference/count,gap=Math.min(2.2,step*.28),dash=Math.max(.8,step-gap);
+    const step=circumference/count,gap=Math.min(3.2,step*.34),dash=Math.max(.7,step-gap);
     const parts=segments.map((segment,index)=>{
-      const color=segment.active?'#43D6A2':(segment.kind==='base'?'#E45C61':'#343B3D');
-      return '<circle cx="50" cy="50" r="'+radius+'" fill="none" stroke="'+color+'" stroke-width="4.6" stroke-linecap="round" stroke-dasharray="'+dash.toFixed(2)+' '+(circumference-dash).toFixed(2)+'" stroke-dashoffset="'+(-index*step).toFixed(2)+'" transform="rotate(-90 50 50)"/>';
+      const color=segment.active?'#00F5A0':'#FF4968';
+      const glow=segment.active?'url(#g20OrbitGreen)':'url(#g20OrbitRed)';
+      return '<circle cx="50" cy="50" r="'+radius+'" fill="none" stroke="'+color+'" filter="'+glow+'" stroke-width="5.2" stroke-linecap="round" stroke-dasharray="'+dash.toFixed(2)+' '+(circumference-dash).toFixed(2)+'" stroke-dashoffset="'+(-index*step).toFixed(2)+'" transform="rotate(-90 50 50)"/>';
     }).join('');
-    return '<svg class="g20-report-ring" viewBox="0 0 100 100" role="img" aria-label="'+ariaLabel+'"><circle cx="50" cy="50" r="'+radius+'" fill="none" stroke="#30383A" stroke-width="4.6"/>'+parts+'<circle cx="50" cy="50" r="27" fill="#151D1A"/><text x="50" y="49" text-anchor="middle" fill="#F1F7F3" font-size="17" font-weight="900">'+centerValue+'</text><text x="50" y="61" text-anchor="middle" fill="#9EADA2" font-size="6.2">'+centerLabel+'</text></svg>';
+    return '<svg class="g20-report-ring" viewBox="0 0 100 100" role="img" aria-label="'+ariaLabel+'"><defs><filter id="g20OrbitGreen" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="g20OrbitRed" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="2.1" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><circle cx="50" cy="50" r="'+radius+'" fill="none" stroke="#26343A" stroke-width="4.2"/>'+parts+'<circle cx="50" cy="50" r="27" fill="#151D1A"/></svg>';
   }
   function openTrainingReport(){
     let overlay=$('g20TrainingReport');
