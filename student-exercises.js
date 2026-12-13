@@ -294,12 +294,16 @@
         say('');
         return;
       }
+      // Load this student's exercise history once. Current-term metrics stay scoped
+      // to the selected term, while the archive is assigned by each exercise's own
+      // Tehran Jalali month so cross-month term boundaries cannot hide records.
       const {data, error} = await db().from('student_exercises')
         .select('id,term_id,title,is_completed,completed_at,created_at,sort_order')
-        .eq('student_id', currentStudentId).eq('term_id',currentTermId).order('sort_order', {ascending:true}).order('created_at', {ascending:true});
+        .eq('student_id', currentStudentId).order('sort_order', {ascending:true}).order('created_at', {ascending:true});
       if (error) throw error;
       if(revision!==selectionRevision||String(select.value||'')!==requestedStudentId||String($('gym20ExerciseTermSelect')?.value||'')!==requestedTermId)return;
-      const rows = data || [];
+      const allRows = data || [];
+      const rows = allRows.filter(item => String(item.term_id) === requestedTermId);
       const today = tehranDateKey(Date.now());
       const openDays = new Set(Array.from(list.querySelectorAll('details[data-exercise-day][open]')).map(node => node.dataset.exerciseDay || ''));
       const openMonths = new Set(Array.from(list.querySelectorAll('details[data-exercise-month][open]')).map(node => node.dataset.exerciseMonth || ''));
@@ -312,8 +316,11 @@
       currentRows.sort((a,b)=>Number(a.sort_order)-Number(b.sort_order)||Date.parse(a.created_at||0)-Date.parse(b.created_at||0));
       const selectedTerm = studentTerms.find(term => String(term.id) === requestedTermId);
       const selectedTermMonth = selectedTerm?.start_date ? tehranJalaliMonthKey(selectedTerm.start_date) : '';
-      // Match the report-card term scope: show only the archive month in which this term starts.
-      const archivedRows = rows.filter(item => isArchived(item) && (!selectedTermMonth || tehranJalaliMonthKey(item.created_at) === selectedTermMonth));
+      // Archive belongs to the selected Jalali calendar month, independent of the
+      // exercise's term_id. This keeps month 08 in Aban and month 09 in Azar.
+      const archivedRows = selectedTermMonth
+        ? allRows.filter(item => isArchived(item) && tehranJalaliMonthKey(item.created_at) === selectedTermMonth)
+        : [];
       const pendingCount = rows.filter(item => !item.is_completed).length;
       const completedCount = rows.length - pendingCount;
       const renderExercise = (x,index,total,allowMove=false) => {
