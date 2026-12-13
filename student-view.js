@@ -137,7 +137,7 @@
     .g20-report-track.movement-progress span{background:linear-gradient(90deg,#168f91,#43e0c4);box-shadow:0 0 10px rgba(57,214,197,.2)}
     .g20-report-progress-row small{display:block;margin-top:6px;color:#9eada2;font:600 8px Vazirmatn,sans-serif}
     .g20-report-details-toggle{width:100%;height:36px;margin-top:11px;border:1px solid rgba(57,214,197,.3);border-radius:10px;background:linear-gradient(110deg,rgba(57,214,197,.14),rgba(57,214,197,.045));color:#cffff6;font:800 10px Vazirmatn,sans-serif}
-    .g20-report-details-panel{max-height:260px;margin-top:8px;padding:8px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(0,0,0,.2);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+    .g20-report-details-panel{max-height:none;height:auto;margin-top:8px;padding:8px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(0,0,0,.2);overflow:visible;overscroll-behavior:auto}
     .g20-report-details-panel[hidden]{display:none!important}
     .g20-report-goal{margin:6px 0;padding:10px 11px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.025)}
     .g20-report-goal .g20-report-metric-head{margin-bottom:8px}
@@ -750,7 +750,7 @@
       '<div class="g20-report-volume"><div><small>مجموع REPS انجام‌شده</small><strong>'+fa(completedVolume.reps)+'</strong></div><div><small>مجموع زمان نگه‌داری</small><strong>'+fa(completedVolume.seconds)+' <i>SEC</i></strong></div></div>'+
       '<div class="g20-report-section-title"><span>حرکات اصلی</span><small>حجم واقعی انجام‌شده</small></div><div class="g20-report-progress-list">'+(mainMovementRows||'<div class="g20-report-empty">هنوز حرکتی ثبت نشده است.</div>')+'</div>'+
       '<div class="g20-report-section-title"><span>رزمی</span><small>'+fa(martialEntries.length)+' حرکت</small></div><div class="g20-report-progress-list">'+(martialMovementRows||'<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>رزمی</strong><b>۰٪</b></div><div class="g20-report-track movement-progress"><span style="width:0%"></span></div></article>')+'</div>'+
-      '<div class="g20-report-section-title"><span>دنس</span><small>'+fa(danceEntries.length)+' حرکت</small></div><div class="g20-report-progress-list">'+(danceRows||'<div class="g20-report-empty">هنوز حرکت دنس یا Windmill ثبت نشده است.</div>')+'</div>'+
+      '<div class="g20-report-section-title"><span>دنس</span><small>'+fa(danceEntries.length)+' حرکت</small></div><div class="g20-report-progress-list">'+(danceRows||'<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>دنس</strong><b>۰٪</b></div><div class="g20-report-track movement-progress"><span style="width:0%"></span></div></article>')+'</div>'+
       '<button type="button" class="g20-report-details-toggle" aria-expanded="'+String(previousDetailsExpanded)+'">'+(previousDetailsExpanded?'بستن جزئیات تمرینات':'جزئیات همه تمرینات · '+fa(detailsMovementCount)+' حرکت')+'</button>'+
       '<div class="g20-report-details-panel" hidden><div class="g20-report-section-title"><span>تمام حرکات ثبت‌شده</span><small>'+fa(detailsMovementCount)+' حرکت مستقل</small></div><div class="g20-report-progress-list">'+(allMovementRows||'<div class="g20-report-empty">تمرینی ثبت نشده است.</div>')+'</div></div>'+
       '<div class="g20-report-next"><b>هدف بعدی</b><span>'+nextText+'</span></div>'+
