@@ -1010,9 +1010,10 @@ async function deleteRegistrationRequest(id){
       if(error)throw error;
       window.dispatchEvent(new Event('gym20:student-deleted'));
     }else{
-      const {error}=await gym20AdminClient.schema('gym20').from('public_registration_requests')
-        .delete().eq('id',id).is('converted_student_id',null).is('student_id',null);
+      const {data,error}=await gym20AdminClient.schema('gym20').from('public_registration_requests')
+        .delete().eq('id',id).is('converted_student_id',null).is('student_id',null).select('id').maybeSingle();
       if(error)throw error;
+      if(!data)throw new Error('این درخواست به پرونده هنرجو متصل شده یا تغییر کرده است؛ فهرست را بروزرسانی کنید.');
     }
     await loadRegistrationRequests();
     setRequestsFeedback(studentId?'هنرجو و اطلاعات وابسته با موفقیت حذف شدند.':'درخواست ثبت‌نام حذف شد.');
