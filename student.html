@@ -694,6 +694,154 @@ label{font-size:10px;color:var(--gold);font-weight:700}select{width:100%;height:
   }
 }
 
+
+/* GYM20 FIX: cover the actual compact session-card markup and every archive row */
+@media(max-width:520px){
+  #schedule .session-list.view-list .session-card.session-compact-row{
+    display:block!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:auto!important;
+    min-height:0!important;
+    overflow:visible!important;
+  }
+  #schedule .session-list.view-list .session-compact-row .session-inline{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    align-items:stretch!important;
+    gap:6px!important;
+    width:100%!important;
+    min-width:0!important;
+    overflow:visible!important;
+  }
+  #schedule .session-list.view-list .session-compact-row .session-fact{
+    box-sizing:border-box!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:flex-start!important;
+    justify-content:center!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:42px!important;
+    height:auto!important;
+    overflow:visible!important;
+    white-space:normal!important;
+  }
+  #schedule .session-list.view-list .session-compact-row .session-fact i,
+  #schedule .session-list.view-list .session-compact-row .session-fact b{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    white-space:normal!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+    line-height:1.55!important;
+  }
+  #schedule .session-list.view-list .session-compact-row .session-fact b{
+    font-size:9px!important;
+  }
+  #schedule .session-list.view-list .session-compact-row .session-status-fact .status{
+    display:inline-flex!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    justify-content:center!important;
+    white-space:normal!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+    overflow-wrap:anywhere!important;
+    line-height:1.5!important;
+  }
+
+  #individualExerciseBox,
+  #individualExerciseContent,
+  #exerciseArchive,
+  .exercise-archive,
+  .exercise-archive-list,
+  .group-exercise-archive,
+  .group-exercise-archive-days,
+  .group-exercise-archive-day,
+  .group-exercise-set,
+  .group-exercise-members{
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  .exercise-archive-list .exercise-row{
+    box-sizing:border-box!important;
+    display:flex!important;
+    flex-flow:row wrap!important;
+    align-items:center!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:auto!important;
+    min-height:42px!important;
+    overflow:visible!important;
+    white-space:normal!important;
+    gap:4px!important;
+  }
+  .exercise-archive-list .exercise-row>.exercise-title{
+    display:block!important;
+    flex:1 1 100%!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    white-space:normal!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+    line-height:1.65!important;
+  }
+  .exercise-archive-list .exercise-row>.exercise-checkmark{
+    flex:0 0 12px!important;
+    width:12px!important;
+  }
+  .group-exercise-archive{
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  .group-exercise-card,
+  .group-exercise-title,
+  .group-exercise-title strong,
+  .group-member-status,
+  .group-member-status span,
+  .group-member-self,
+  .group-member-self span{
+    box-sizing:border-box!important;
+    min-width:0!important;
+    max-width:100%!important;
+    height:auto!important;
+    white-space:normal!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+    overflow-wrap:anywhere!important;
+    line-height:1.65!important;
+  }
+}
+@media(max-width:360px){
+  #schedule .session-list.view-list .session-compact-row .session-inline{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:4px!important;
+  }
+  #schedule .session-list.view-list .session-compact-row .session-fact{
+    padding:5px 6px!important;
+  }
+  #schedule .session-list.view-list .session-compact-row .session-fact b{
+    font-size:8.5px!important;
+  }
+}
+
 </style></head>
 <body><main><div class="brand">GYM20 · POWER · FOCUS · ENERGY</div>
 <header><h1>برنامه کلاس‌های من</h1><div id="studentName" class="muted">در حال دریافت برنامه…</div><div id="pushControls" class="push-controls hide"><button type="button" id="pushToggle" class="push-toggle">فعال‌سازی اعلان کلاس‌ها</button><span id="pushStatus" class="push-status" aria-live="polite"></span></div></header>
