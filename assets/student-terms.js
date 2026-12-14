@@ -2346,6 +2346,66 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       .st-jcal .st-jcal-grid>span,.st-jcal .st-jcal-grid>i,.st-jcal .st-jcal-grid>.st-jcal-day{height:27px!important;min-height:27px!important;max-height:27px!important}
     }
   `;
+
+  /* Mobile admin session cards: readable two-column fields for every student/term. */
+  sessionAndCalendarFinalCss.textContent += `
+    @media(max-width:600px){
+      #adminModal #studentTermsTab .st-session-card{
+        display:block!important;width:100%!important;min-width:0!important;
+        height:auto!important;min-height:0!important;padding:8px!important;
+        overflow:visible!important;
+      }
+      #adminModal #studentTermsTab .st-session-head{
+        display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+        gap:6px!important;min-width:0!important;margin-bottom:7px!important;
+      }
+      #adminModal #studentTermsTab .st-session-head strong{
+        min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;
+        line-height:1.6!important;font-size:10px!important;
+      }
+      #adminModal #studentTermsTab .st-session-state{
+        max-width:100%!important;white-space:normal!important;line-height:1.5!important;
+      }
+      #adminModal #studentTermsTab .st-session-fields-modern{
+        display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+        gap:8px!important;align-items:end!important;width:100%!important;min-width:0!important;
+      }
+      #adminModal #studentTermsTab .st-session-fields-modern>.st-session-weekday,
+      #adminModal #studentTermsTab .st-session-fields-modern>.st-session-field{
+        box-sizing:border-box!important;width:100%!important;min-width:0!important;
+        max-width:100%!important;margin:0!important;
+      }
+      #adminModal #studentTermsTab .st-session-fields-modern>.st-session-field{
+        display:flex!important;flex-direction:column!important;align-items:stretch!important;
+        justify-content:flex-end!important;gap:4px!important;white-space:normal!important;
+        text-align:right!important;font-size:9px!important;line-height:1.5!important;
+      }
+      #adminModal #studentTermsTab .st-session-fields-modern>.st-session-weekday{
+        height:34px!important;min-height:34px!important;max-height:34px!important;
+        padding:0 5px!important;white-space:normal!important;overflow:visible!important;
+        font-size:9px!important;line-height:1.5!important;
+      }
+      #adminModal #studentTermsTab .st-session-fields-modern>.st-session-field>input,
+      #adminModal #studentTermsTab .st-session-fields-modern>.st-session-field>.st-custom-select,
+      #adminModal #studentTermsTab .st-session-fields-modern>.st-session-field>.st-custom-select>.st-custom-select-trigger,
+      #adminModal #studentTermsTab .st-session-fields-modern>.st-session-field>select{
+        box-sizing:border-box!important;width:100%!important;min-width:0!important;
+        height:34px!important;min-height:34px!important;max-height:34px!important;
+        padding:0 6px!important;line-height:32px!important;
+      }
+      #adminModal #studentTermsTab .st-session-fields-modern .st-date-input,
+      #adminModal #studentTermsTab .st-session-fields-modern .st-time-input{
+        font-size:9px!important;letter-spacing:0!important;
+      }
+      #adminModal #studentTermsTab .st-session-fields-modern .st-custom-select-trigger{
+        font-size:9px!important;white-space:normal!important;overflow:visible!important;
+      }
+      #adminModal #studentTermsTab .st-session-fields-modern .st-custom-value{
+        white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+        overflow-wrap:anywhere!important;line-height:1.4!important;
+      }
+    }
+  `;
   document.head.appendChild(sessionAndCalendarFinalCss);
 
 })();
