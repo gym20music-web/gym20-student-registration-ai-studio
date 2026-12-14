@@ -569,6 +569,44 @@ label{font-size:10px;color:var(--gold);font-weight:700}select{width:100%;height:
  .exercise-section-content{padding:2px 1px 1px}
  .group-exercise-title{justify-content:flex-start}
  @media(max-width:520px){.exercise-box{padding:6px;gap:6px}.exercise-section-toggle{height:32px!important;min-height:32px!important;font-size:9px!important}.exercise-section-expand{height:32px;min-height:32px;width:32px;flex-basis:32px}}
+
+/* Mobile session cards: show complete weekday, date, time and status */
+@media(max-width:520px){
+ #schedule .session-list.view-list .session-compact-row .session-inline{
+   grid-template-columns:repeat(3,minmax(0,1fr))!important;
+   align-items:stretch!important;
+   gap:5px!important;
+ }
+ #schedule .session-list.view-list .session-compact-row .session-fact{
+   min-width:0!important;
+   min-height:42px!important;
+   padding:5px 3px!important;
+ }
+ #schedule .session-list.view-list .session-compact-row .session-fact b{
+   white-space:normal!important;
+   overflow:visible!important;
+   text-overflow:clip!important;
+   overflow-wrap:anywhere!important;
+   word-break:normal!important;
+   line-height:1.55!important;
+ }
+ #schedule .session-list.view-list .session-compact-row .session-status-fact .status{
+   width:100%!important;
+   max-width:100%!important;
+   white-space:normal!important;
+   overflow:visible!important;
+   text-overflow:clip!important;
+   overflow-wrap:anywhere!important;
+   justify-content:center!important;
+   line-height:1.55!important;
+ }
+}
+@media(max-width:360px){
+ #schedule .session-list.view-list .session-compact-row .session-inline{gap:4px!important}
+ #schedule .session-list.view-list .session-compact-row .session-fact b{font-size:7.5px!important}
+ #schedule .session-list.view-list .session-compact-row .session-status-fact .status{font-size:7px!important}
+}
+
 </style></head>
 <body><main><div class="brand">GYM20 · POWER · FOCUS · ENERGY</div>
 <header><h1>برنامه کلاس‌های من</h1><div id="studentName" class="muted">در حال دریافت برنامه…</div><div id="pushControls" class="push-controls hide"><button type="button" id="pushToggle" class="push-toggle">فعال‌سازی اعلان کلاس‌ها</button><span id="pushStatus" class="push-status" aria-live="polite"></span></div></header>
