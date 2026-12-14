@@ -607,6 +607,93 @@ label{font-size:10px;color:var(--gold);font-weight:700}select{width:100%;height:
  #schedule .session-list.view-list .session-compact-row .session-status-fact .status{font-size:7px!important}
 }
 
+
+/* GYM20: universal mobile readability for every student archive and schedule card */
+@media(max-width:520px){
+  #schedule .session-card .session-facts-clear.session-detail-row,
+  .session-card .session-facts-clear.session-detail-row,
+  #schedule .session-list .session-detail-row{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:6px!important;
+    align-items:stretch!important;
+  }
+  #schedule .session-card .session-detail-row .session-fact,
+  .session-card .session-detail-row .session-fact{
+    min-width:0!important;
+    padding:6px 7px!important;
+  }
+  #schedule .session-card .session-detail-row .session-fact i,
+  .session-card .session-detail-row .session-fact i{
+    white-space:normal!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+    line-height:1.5!important;
+  }
+  #schedule .session-card .session-detail-row .session-fact b,
+  .session-card .session-detail-row .session-fact b{
+    white-space:normal!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+    overflow-wrap:anywhere!important;
+    word-break:normal!important;
+    line-height:1.6!important;
+    font-size:9px!important;
+  }
+  .exercise-archive,
+  .exercise-archive-list,
+  .group-exercise-archive-days,
+  .group-exercise-set,
+  .group-exercise-members{
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    max-height:none!important;
+    overflow:visible!important;
+  }
+  .exercise-archive-day,
+  .group-exercise-archive-day{
+    width:100%!important;
+    min-width:0!important;
+    overflow:visible!important;
+  }
+  .exercise-archive-day>summary,
+  .group-exercise-archive-day>summary,
+  .group-exercise-set-title{
+    display:flex!important;
+    flex-wrap:wrap!important;
+    align-items:center!important;
+    gap:4px 7px!important;
+    white-space:normal!important;
+    overflow:visible!important;
+    overflow-wrap:anywhere!important;
+    line-height:1.8!important;
+    min-width:0!important;
+  }
+  .exercise-archive-list .exercise-row,
+  .group-exercise-card{
+    width:100%!important;
+    min-width:0!important;
+    height:auto!important;
+    min-height:42px!important;
+    overflow:visible!important;
+    flex-wrap:wrap!important;
+  }
+  .exercise-archive-list .exercise-row>.exercise-title,
+  .group-exercise-title,
+  .group-exercise-title strong,
+  .group-member-status span,
+  .group-member-self span{
+    min-width:0!important;
+    max-width:100%!important;
+    white-space:normal!important;
+    overflow:visible!important;
+    text-overflow:clip!important;
+    overflow-wrap:anywhere!important;
+    line-height:1.65!important;
+  }
+}
+
 </style></head>
 <body><main><div class="brand">GYM20 · POWER · FOCUS · ENERGY</div>
 <header><h1>برنامه کلاس‌های من</h1><div id="studentName" class="muted">در حال دریافت برنامه…</div><div id="pushControls" class="push-controls hide"><button type="button" id="pushToggle" class="push-toggle">فعال‌سازی اعلان کلاس‌ها</button><span id="pushStatus" class="push-status" aria-live="polite"></span></div></header>
