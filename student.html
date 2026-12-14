@@ -283,12 +283,12 @@ label{font-size:10px;color:var(--gold);font-weight:700}select{width:100%;height:
 .exercise-row:has(input:disabled){opacity:.75}
 .exercise-feedback{min-height:18px;margin-top:8px;color:#86efac;font-size:10px;line-height:1.7}
 .exercise-archive{display:flex;flex-direction:column;gap:6px;margin-top:8px}
-.exercise-archive-day{border:1px solid rgba(214,179,90,.25);border-radius:9px;background:linear-gradient(135deg,rgba(214,179,90,.07),rgba(255,255,255,.018));overflow:hidden}
+.exercise-archive-day{border:0;border-radius:0;background:transparent;overflow:visible}
 .exercise-archive-day summary{padding:9px 11px;color:#e8c46b;font-size:10px;font-weight:800;cursor:pointer;list-style:none}
 .exercise-archive-day summary::-webkit-details-marker{display:none}
 .exercise-archive-day summary:after{content:'⌄';float:left;color:#d7c28e;font-size:14px;line-height:1}
 .exercise-archive-day[open] summary:after{content:'⌃'}
-.exercise-archive-list{display:flex;flex-direction:column;gap:7px;padding:0 8px 8px;max-height:238px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.exercise-archive-list{display:flex;flex-direction:column;gap:7px;padding:0 2px 2px;max-height:none;overflow:visible;overscroll-behavior:auto;-webkit-overflow-scrolling:auto}
 .exercise-archive-list .exercise-row{flex:0 0 auto}
 .exercise-archive-day:not([open]) .exercise-archive-list{display:none}
 
