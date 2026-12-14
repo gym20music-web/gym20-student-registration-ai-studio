@@ -292,6 +292,16 @@ label{font-size:10px;color:var(--gold);font-weight:700}select{width:100%;height:
 .exercise-archive-list .exercise-row{flex:0 0 auto}
 .exercise-archive-day:not([open]) .exercise-archive-list{display:none}
 
+/* GYM20 archive: restore full width and prevent date/status text clipping */
+#individualExerciseBox{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#individualExerciseBox .exercise-section-content{width:100%;min-width:0;overflow:visible}
+.exercise-archive-day summary,.group-exercise-archive-day>summary{display:flex;align-items:center;flex-wrap:wrap;gap:3px 7px;min-width:0;white-space:normal;overflow:visible;line-height:1.9;padding:8px 4px}
+.exercise-archive-day summary:after{float:none;margin-inline-start:auto;flex:0 0 auto}
+.exercise-archive-pending{white-space:normal;overflow-wrap:anywhere}
+.exercise-archive-list .exercise-row{height:auto;min-height:42px;overflow:visible!important;flex-wrap:wrap!important}
+.exercise-archive-list .exercise-row>.exercise-title{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;line-height:1.6}
+
+
 /* GYM20 premium 3D milestone celebration */
 .exercise-celebration{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;align-content:center;gap:0;padding:18px;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 42%,rgba(34,38,31,.78),rgba(4,7,11,.96) 66%);backdrop-filter:blur(13px) saturate(1.15);-webkit-backdrop-filter:blur(13px) saturate(1.15);opacity:0;animation:exOverlayIn .45s ease-out forwards}
 .exercise-celebration::before{content:"";position:absolute;inset:-30%;z-index:-1;background:conic-gradient(from 0deg at 50% 50%,transparent 0 20%,rgba(232,196,107,.045) 24%,transparent 31% 48%,rgba(232,196,107,.06) 52%,transparent 60% 78%,rgba(232,196,107,.04) 82%,transparent 90%);animation:achievementLightSweep 18s linear infinite}
