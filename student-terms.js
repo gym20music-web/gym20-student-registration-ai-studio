@@ -2621,3 +2621,55 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   `;
   document.head.appendChild(stModernTermActionIcons);
 })();
+
+
+/* Mobile session editor: keep weekday, date, time and coach on one line. */
+(function(){
+  const style=document.createElement('style');
+  style.id='stSessionFieldsSingleRowMobile';
+  style.textContent=`
+    @media(max-width:600px){
+      #adminModal #studentTermsTab .st-session-fields-modern{
+        display:grid!important;
+        grid-template-columns:minmax(34px,.52fr) minmax(68px,1.08fr) minmax(56px,.82fr) minmax(64px,1fr)!important;
+        gap:4px!important;align-items:end!important;width:100%!important;
+      }
+      #adminModal #studentTermsTab .st-session-fields-modern>.st-session-weekday,
+      #adminModal #studentTermsTab .st-session-fields-modern>.st-session-field{
+        width:100%!important;min-width:0!important;max-width:100%!important;
+        box-sizing:border-box!important;margin:0!important;
+      }
+      #adminModal #studentTermsTab .st-session-fields-modern>.st-session-field{
+        display:flex!important;flex-direction:column!important;gap:2px!important;
+        font-size:8px!important;line-height:1.25!important;white-space:nowrap!important;
+      }
+      #adminModal #studentTermsTab .st-session-fields-modern>.st-session-weekday{
+        height:29px!important;min-height:29px!important;padding:0 2px!important;
+        display:flex!important;align-items:center!important;justify-content:center!important;
+        font-size:8px!important;white-space:nowrap!important;
+      }
+      #adminModal #studentTermsTab .st-session-fields-modern input,
+      #adminModal #studentTermsTab .st-session-fields-modern .st-coach-swipe,
+      #adminModal #studentTermsTab .st-session-fields-modern .st-custom-select-trigger{
+        width:100%!important;min-width:0!important;max-width:100%!important;
+        height:29px!important;min-height:29px!important;max-height:29px!important;
+        box-sizing:border-box!important;padding:2px 3px!important;font-size:8px!important;
+        border-radius:5px!important;
+      }
+      #adminModal #studentTermsTab .st-session-fields-modern .st-time-input{
+        font-size:9px!important;text-align:center!important;
+      }
+      #adminModal #studentTermsTab .st-session-fields-modern .st-coach-swipe-name{
+        display:block!important;max-width:100%!important;overflow:hidden!important;
+        text-overflow:ellipsis!important;white-space:nowrap!important;font-size:8px!important;
+      }
+    }
+    @media(max-width:360px){
+      #adminModal #studentTermsTab .st-session-fields-modern{
+        grid-template-columns:minmax(30px,.48fr) minmax(62px,1.05fr) minmax(52px,.8fr) minmax(58px,.95fr)!important;
+        gap:3px!important;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+})();
