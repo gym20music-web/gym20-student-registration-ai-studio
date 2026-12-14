@@ -876,6 +876,60 @@
     const exerciseCardsStyle=document.createElement('style');
     exerciseCardsStyle.id='gym20ExerciseCardsStyle';
     exerciseCardsStyle.textContent='.gym20-exercise-individual-card[hidden],.gym20-exercise-group-card[hidden]{display:none!important}.gym20-exercise-card{--border:rgba(148,163,184,.20);--surface:#191c23;--surface-card:#232732;--text-primary:#f8fafc;--text-secondary:#94a3b8;--neon-blue:#e2e8f0;--neon-shadow:0 0 12px rgba(226,232,240,.15);--btn-active:linear-gradient(135deg,#cbd5e1,#64748b);box-sizing:border-box;display:flex;flex-direction:column;gap:8px;min-width:0;margin:0 0 10px;padding:10px;border:1px solid var(--border);border-radius:var(--radius-md,10px);background:var(--surface);box-shadow:0 5px 16px rgba(0,0,0,.10);color:var(--text-primary)}.gym20-exercise-card-title{margin:0;color:#e2e8f0;font:800 10px Vazirmatn,sans-serif;line-height:1.7}.gym20-exercise-notify-card{flex-direction:row;align-items:center;justify-content:space-between;gap:8px}.gym20-exercise-notify-card .admin-section-subhead{flex:1;min-width:0;margin:0!important}.gym20-exercise-group-card .gym20-group-toggle,.gym20-exercise-individual-card .gym20-group-toggle{box-sizing:border-box;display:flex;width:100%;height:32px;min-height:32px;margin:0;align-self:stretch;padding:0 10px;line-height:1.2}.gym20-exercise-individual-heading{display:flex;align-items:center;gap:8px;min-width:0;width:100%}.gym20-exercise-individual-heading #gym20ExerciseIndividualToggle{flex:1 1 auto;width:auto;min-width:0}.gym20-exercise-persian-toggle{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:0 0 auto;white-space:nowrap;color:#d7dce4;font:700 8px Vazirmatn,sans-serif;cursor:pointer}.gym20-exercise-persian-toggle input{width:14px;height:14px;margin:0;accent-color:#d7c28e}.gym20-exercise-individual-card .admin-grid-2{margin:0}.gym20-exercise-individual-card #gym20ExerciseList{width:calc(100% + 18px)!important;max-width:none!important;box-sizing:border-box!important;margin:2px -9px 0!important}.gym20-exercise-individual-card .gym20-group-panel{border:0!important;box-shadow:none!important}.gym20-exercise-individual-card #gym20ExerciseIndividualToggle{justify-content:space-between!important;text-align:right!important}#gym20ExerciseCatalog .gym20-ex-catalog-row .gym20-ex-catalog-name{display:flex;flex-direction:column;justify-content:center;gap:1px;min-width:0;overflow:hidden;white-space:normal}#gym20ExerciseCatalog .gym20-ex-catalog-row .gym20-ex-catalog-english{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:left;color:#e2e8f0;font:8px Montserrat,Vazirmatn,sans-serif}#gym20ExerciseCatalog .gym20-ex-catalog-row .gym20-ex-catalog-persian{display:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:right;color:#d7c28e;font:700 7px Vazirmatn,sans-serif}#gym20ExerciseCatalog.gym20-show-persian-names .gym20-ex-catalog-row .gym20-ex-catalog-persian{display:block}.gym20-exercise-panel-chevron{flex:0 0 auto;color:#d7c28e;font:700 13px Arial,sans-serif}#gym20ExerciseList .gym20-ex-archive-pending{color:#ff6262!important;font-weight:700!important}#gym20ExerciseList .gym20-ex-archive-list{max-height:238px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}';
+
+    /* Admin archive: no internal height cap; apply to every selected student and term. */
+    exerciseCardsStyle.textContent += `
+      #gym20ExerciseList .gym20-ex-archive-list{
+        display:flex!important;flex-direction:column!important;gap:6px!important;
+        max-height:none!important;height:auto!important;overflow:visible!important;
+        overflow-y:visible!important;overscroll-behavior:auto!important;
+      }
+      #gym20ExerciseList .gym20-ex-archive-day{
+        width:100%!important;max-width:100%!important;height:auto!important;
+        max-height:none!important;overflow:visible!important;
+      }
+      #gym20ExerciseList .gym20-ex-archive-day>summary{
+        display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+        justify-content:flex-start!important;gap:4px 7px!important;
+        min-width:0!important;white-space:normal!important;overflow:visible!important;
+        overflow-wrap:anywhere!important;line-height:1.7!important;
+      }
+      #gym20ExerciseList .gym20-ex-admin-row,
+      #gym20ExerciseList .gym20-ex-info,
+      #gym20ExerciseList .gym20-ex-title,
+      #gym20ExerciseList .gym20-ex-date,
+      #gym20ExerciseList .gym20-ex-time{
+        min-width:0!important;max-width:100%!important;
+      }
+      @media(max-width:600px){
+        #gym20ExerciseList .gym20-ex-admin-row{
+          display:flex!important;flex-wrap:wrap!important;align-items:flex-start!important;
+          width:100%!important;height:auto!important;min-height:0!important;
+          overflow:visible!important;gap:5px!important;padding:7px 8px!important;
+        }
+        #gym20ExerciseList .gym20-ex-info{
+          display:flex!important;flex:1 1 100%!important;flex-direction:column!important;
+          align-items:flex-start!important;width:100%!important;overflow:visible!important;
+          white-space:normal!important;gap:3px!important;
+        }
+        #gym20ExerciseList .gym20-ex-title{
+          display:flex!important;flex-wrap:wrap!important;width:100%!important;
+          white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+          overflow-wrap:anywhere!important;word-break:normal!important;line-height:1.65!important;
+        }
+        #gym20ExerciseList .gym20-ex-status,
+        #gym20ExerciseList .gym20-ex-date,
+        #gym20ExerciseList .gym20-ex-time{
+          display:block!important;width:auto!important;max-width:100%!important;
+          white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+          overflow-wrap:anywhere!important;line-height:1.65!important;
+        }
+        #gym20ExerciseList .gym20-ex-actions{
+          display:flex!important;flex:0 0 auto!important;flex-direction:row!important;
+          align-items:center!important;justify-content:flex-end!important;margin-inline-start:auto!important;
+        }
+      }
+    `;
     document.head.appendChild(exerciseCardsStyle);
     const notifyCard=document.createElement('section');
     notifyCard.className='gym20-exercise-card gym20-exercise-notify-card';
