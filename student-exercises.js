@@ -49,14 +49,16 @@
     return (reps?'Reps '+reps+' ':'')+(seconds?(reps?'- ':'')+'Sec '+seconds+' ':'')+movement;
   }
   function highlightExerciseTitle(rawTitle){
-    const source=String(rawTitle??'');
-    const pattern=/\b(?:Reps|Sec)\s+\d+(?:\.\d+)?/gi;
-    let html='',last=0,match;
-    while((match=pattern.exec(source))){
-      html+=esc(source.slice(last,match.index))+'<span class="gym20-ex-admin-highlight">'+esc(match[0])+'</span>';
-      last=match.index+match[0].length;
-    }
-    return html+esc(source.slice(last));
+    const source=String(rawTitle??'').trim();
+    const parsed=source.match(/^(?:Reps\s+(\d+(?:\.\d+)?)\s*)?(?:(?:-\s*)?Sec\s+(\d+(?:\.\d+)?)\s*)?(.*)$/i);
+    if(!parsed)return esc(source);
+    const reps=parsed[1]||'',seconds=parsed[2]||'',movement=(parsed[3]||'').trim();
+    const metric=(unit,value)=>'<span class="gym20-ex-admin-metric"><span class="gym20-ex-admin-unit">'+unit+'</span><b class="gym20-ex-admin-number">'+esc(value)+'</b></span>';
+    const parts=[];
+    if(reps)parts.push(metric('Reps',reps));
+    if(seconds)parts.push(metric('Sec',seconds));
+    const metrics=parts.length?'<span class="gym20-ex-admin-metrics">'+parts.join('<span class="gym20-ex-admin-separator">-</span>')+'</span>':'';
+    return metrics+(movement?'<span class="gym20-ex-admin-movement">'+esc(movement)+'</span>':'');
   }
   let students = [];
   let studentTerms = [];
@@ -1095,9 +1097,10 @@
       #gym20ExerciseList .gym20-ex-actions button.gym20-ex-restore{width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;padding:0!important;border-radius:5px!important;font:700 14px/1 Arial,sans-serif!important;color:#aeb8c6!important}
       @media(max-width:480px){#gym20ExerciseList .gym20-ex-admin-row{gap:5px;padding:6px!important}#gym20ExerciseList .gym20-ex-title{font-size:9px!important}#gym20ExerciseList .gym20-ex-actions{flex-basis:24px;gap:3px}#gym20ExerciseList .gym20-ex-actions button{width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;padding:0!important;font-size:10px!important}}
       #gym20ExerciseList .gym20-ex-info{width:100%;min-width:0}
-      #gym20ExerciseList .gym20-ex-title{display:block!important;width:100%!important;min-width:0!important;font-size:9px!important;line-height:1.6!important;direction:auto!important;unicode-bidi:plaintext!important;text-align:start!important;white-space:normal!important;overflow-wrap:anywhere!important}
+      #gym20ExerciseList .gym20-ex-title{display:flex!important;flex-wrap:wrap!important;align-items:center!important;width:100%!important;min-width:0!important;font-size:9px!important;line-height:1.6!important;direction:ltr!important;unicode-bidi:isolate!important;text-align:left!important;white-space:normal!important;overflow-wrap:normal!important}
       #gym20ExerciseList .gym20-ex-admin-highlight{display:inline!important;color:#f59e0b!important;-webkit-text-fill-color:#f59e0b!important;font-weight:800!important}
-      #gym20ExerciseList .gym20-ex-admin-metric{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;gap:3px!important;white-space:nowrap!important}
+      #gym20ExerciseList .gym20-ex-admin-metrics{display:inline-flex!important;flex:0 0 auto!important;flex-wrap:nowrap!important;align-items:center!important;gap:3px!important;white-space:nowrap!important;direction:ltr!important}
+      #gym20ExerciseList .gym20-ex-admin-metric{display:inline-flex!important;flex:0 0 auto!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:3px!important;white-space:nowrap!important}
       #gym20ExerciseList .gym20-ex-admin-separator{font:700 8px Montserrat,Arial,sans-serif!important;color:#f59e0b!important;flex:0 0 auto!important;margin:0 2px!important;direction:ltr!important}
 .gym20-ex-admin-unit{font:700 8px Montserrat,Arial,sans-serif!important;color:#f59e0b!important;text-align:center!important;direction:ltr!important;white-space:nowrap!important}
       #gym20ExerciseList .gym20-ex-admin-number{font:800 9px Montserrat,Arial,sans-serif!important;color:#f59e0b!important;text-align:center!important;direction:ltr!important;font-variant-numeric:tabular-nums!important}
