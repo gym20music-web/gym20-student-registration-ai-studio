@@ -796,10 +796,10 @@
       if(isMartialMovement)return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+fa(entry.done)+' انجام‌شده</b></div></article>';
       let volumeMarkup='';
       const volumes=[];
-      if(entry.reps>0)volumes.push(fa(entry.reps)+' REPS');
+      if(entry.key!=='plank'&&entry.reps>0)volumes.push(fa(entry.reps)+' REPS');
       if(entry.seconds>0){
         volumes.push(fa(entry.seconds)+' SEC');
-        if(entry.key==='handstand'){
+        if(entry.key==='handstand'||entry.key==='plank'){
           const minutes=(entry.seconds/60).toFixed(2).replace(/\.?0+$/,'');
           volumes.push('<span class="g20-report-minutes">('+minutes+' MIN)</span>');
         }
