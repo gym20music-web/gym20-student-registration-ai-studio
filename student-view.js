@@ -133,6 +133,7 @@
     .g20-report-planche small{display:block;margin-top:6px;color:#9eada2;font:600 8px Vazirmatn,sans-serif}
     .g20-report-movements{display:grid;gap:6px}.g20-report-movement{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid rgba(57,214,197,.12);border-radius:12px;background:rgba(255,255,255,.025)}.g20-report-movement>span{min-width:0;color:#e7eee8;font:700 10px Vazirmatn,sans-serif;overflow-wrap:anywhere}.g20-report-movement>div{text-align:left;flex:0 0 auto}.g20-report-movement strong{display:block;color:#dffff8;font:900 13px Montserrat,Vazirmatn,sans-serif;direction:ltr}.g20-report-movement strong i{font:600 8px Vazirmatn,sans-serif;color:#aab8ad}.g20-report-movement small{display:block;margin-top:2px;color:#91a096;font:600 8px Montserrat,Vazirmatn,sans-serif;direction:ltr;text-align:left}
     .g20-report-progress-row small .g20-report-minutes{display:inline-block;margin-left:4px;color:#91a096;font:600 7px Montserrat,Vazirmatn,sans-serif;letter-spacing:.1px} 
+    .g20-report-duration{display:flex;align-items:baseline;gap:6px;margin-top:6px;direction:ltr}.g20-report-duration strong{font:800 11px Montserrat,Vazirmatn,sans-serif;color:#dffff8}.g20-report-duration small{margin:0;color:#91a096;font:600 7px Montserrat,Vazirmatn,sans-serif}.g20-report-total-minutes{display:block;margin-top:2px;color:#91a096;font:600 8px Montserrat,Vazirmatn,sans-serif;direction:ltr}
     .g20-report-progress-list{display:grid;gap:6px}
     .g20-report-progress-row{padding:9px 10px;border:1px solid rgba(57,214,197,.13);border-radius:11px;background:linear-gradient(120deg,rgba(57,214,197,.045),rgba(255,255,255,.018))}
     .g20-report-progress-row .g20-report-metric-head{margin-bottom:6px}
@@ -798,13 +799,12 @@
       const volumes=[];
       if(entry.key!=='plank'&&entry.key!=='handstand'&&entry.reps>0)volumes.push(fa(entry.reps)+' REPS');
       if(entry.seconds>0){
-        volumes.push(fa(entry.seconds)+' SEC');
         if(entry.key==='handstand'||entry.key==='plank'){
           const minutes=(entry.seconds/60).toFixed(2).replace(/\.?0+$/,'');
-          volumes.push('<span class="g20-report-minutes">('+minutes+' MIN)</span>');
-        }
+          volumeMarkup='<div class="g20-report-duration"><strong>'+fa(entry.seconds)+' SEC</strong><small>('+minutes+' MIN)</small></div>';
+        }else volumes.push(fa(entry.seconds)+' SEC');
       }
-      if(volumes.length)volumeMarkup='<small>'+volumes.join(' · ')+'</small>';
+      if(!volumeMarkup&&volumes.length)volumeMarkup='<small>'+volumes.join(' · ')+'</small>';
       return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+fa(entry.done)+' انجام‌شده</b></div><div class="g20-report-track movement-progress"><span style="width:'+movementPercent+'%"></span></div>'+volumeMarkup+'</article>';
     };
     const findMovement=names=>names.map(name=>movementEntries.find(entry=>entry.key===movementKey(name))).filter(Boolean);
@@ -843,7 +843,7 @@
       '<div class="g20-report-period">'+reportPeriodLabel+'</div>'+
       '<div class="g20-report-overall"><strong>'+fa(percent)+'٪</strong><span>'+(isCourseMode?'پیشرفت کل دوره':'پیشرفت این ترم')+'</span><small>'+fa(done)+' انجام‌شده · '+fa(pending)+' باقی‌مانده</small><div class="g20-report-track"><span style="width:'+percent+'%"></span></div></div>'+ 
       '<div class="g20-report-orbits"><div class="g20-report-orbit"><strong>روزهای تمرین · '+faText(activeDays)+'</strong>'+dayRing+'<small>'+faText(dayMetrics.segments.filter(segment=>segment.active).length)+' روز تمرین · '+faText(dayMetrics.untrainedDays)+' روز بدون تمرین</small></div><div class="g20-report-orbit"><strong>بهترین استمرار · '+faText(bestStreak)+' روز</strong>'+streakRing+'<small>از '+faText(dayMetrics.periodDays)+' روز بازه ترم</small></div></div>'+
-      '<div class="g20-report-volume"><div><small>مجموع REPS انجام‌شده</small><strong>'+fa(completedVolume.reps)+'</strong></div><div><small>مجموع زمان نگه‌داری</small><strong>'+fa(completedVolume.seconds)+' <i>SEC</i></strong></div></div>'+
+      '<div class="g20-report-volume"><div><small>مجموع REPS انجام‌شده</small><strong>'+fa(completedVolume.reps)+'</strong></div><div><small>مجموع زمان نگه‌داری</small><strong>'+fa(completedVolume.seconds)+' <i>SEC</i></strong><em class="g20-report-total-minutes">('+((completedVolume.seconds/60).toFixed(2).replace(/\\.?0+$/,''))+' MIN)</em></div></div>'+
       '<div class="g20-report-section-title"><span>حرکات اصلی</span><small>حجم واقعی انجام‌شده</small></div><div class="g20-report-progress-list">'+(mainMovementRows||'<div class="g20-report-empty">هنوز حرکتی ثبت نشده است.</div>')+'</div>'+
       '<div class="g20-report-section-title"><span>رزمی</span><small>'+fa(martialEntries.length)+' حرکت</small></div><div class="g20-report-progress-list">'+(martialMovementRows||'<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>رزمی</strong><b>۰٪</b></div><div class="g20-report-track movement-progress"><span style="width:0%"></span></div></article>')+'</div>'+
       '<div class="g20-report-section-title"><span>دنس</span><small>'+fa(danceEntries.length)+' حرکت</small></div><div class="g20-report-progress-list">'+(danceRows||'<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>دنس</strong><b>۰٪</b></div><div class="g20-report-track movement-progress"><span style="width:0%"></span></div></article>')+'</div>'+
