@@ -46,7 +46,9 @@
       if(trailing){setReps(trailing[1]);text=text.slice(0,trailing.index).trim();}
     }
     const movement=canonicalExerciseMovement(text.replace(/[|,:;()[\]{}]+/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g,'').trim()||'تمرین');
-    return (reps?'Reps '+reps+' ':'')+(seconds?(reps?'- ':'')+'Sec '+seconds+' ':'')+movement;
+    // Store paired values in the legacy raw order; admin/student parsers normalize them for display.
+    if(reps&&seconds)return 'Reps '+seconds+' - Sec '+reps+' '+movement;
+    return (reps?'Reps '+reps+' ':'')+(seconds?'Sec '+seconds+' ':'')+movement;
   }
   function highlightExerciseTitle(rawTitle){
     const source=String(rawTitle??'').trim();
