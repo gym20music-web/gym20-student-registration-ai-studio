@@ -770,7 +770,7 @@
     const fa=value=>new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(Number(value)||0);
     const completedVolume=items.filter(item=>!!item.is_completed).reduce((sum,item)=>{const parsed=parseExerciseTitle(item.title),reps=Number(parsed.reps)||0,seconds=Number(parsed.seconds)||0;sum.reps+=reps;sum.seconds+=seconds*(reps>0?reps:1);return sum;},{reps:0,seconds:0});
     const movementStats=new Map();
-    const movementKey=value=>String(value||'').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}_-]/gu,'');
+    const movementKey=value=>{const key=String(value||'').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}_-]/gu,'');return key==='forearmplank'?'plank':key;};
     items.forEach(item=>{
       const parsed=parseExerciseTitle(item.title),name=String(parsed.movement||'تمرین').trim(),key=movementKey(name);
       if(!key)return;
