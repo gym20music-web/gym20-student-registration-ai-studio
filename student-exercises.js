@@ -52,7 +52,9 @@
     const source=String(rawTitle??'').trim();
     const parsed=source.match(/^(?:Reps\s+(\d+(?:\.\d+)?)\s*)?(?:(?:-\s*)?Sec\s+(\d+(?:\.\d+)?)\s*)?(.*)$/i);
     if(!parsed)return esc(source);
-    const reps=parsed[1]||'',seconds=parsed[2]||'',movement=(parsed[3]||'').trim();
+    let reps=parsed[1]||'',seconds=parsed[2]||'';const movement=(parsed[3]||'').trim();
+    // Existing combined titles have the two numeric values reversed; correct paired values only.
+    if(reps&&seconds){const originalReps=reps;reps=seconds;seconds=originalReps;}
     const metric=(unit,value)=>'<span class="gym20-ex-admin-metric"><span class="gym20-ex-admin-unit">'+unit+'&nbsp;</span><b class="gym20-ex-admin-number">'+esc(value)+'</b></span>';
     const parts=[];
     if(reps)parts.push(metric('Reps',reps));

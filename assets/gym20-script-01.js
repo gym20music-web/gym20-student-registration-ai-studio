@@ -1153,7 +1153,7 @@ function waitForGym20StudentTab(){
 let gym20ExerciseModulePromise=null;
 function loadGym20ExerciseAdminModule(){
   if(!gym20ExerciseModulePromise){
-    const src='/student-exercises.js?v=20261213-month-archive-all-terms-v27&20261215-admin-explicit-exercise-spacing-v4';
+    const src='/student-exercises.js?v=20261213-month-archive-all-terms-v27&20261215-admin-reps-sec-value-swap-v5';
     gym20ExerciseModulePromise=loadGym20Module(src)
       .then(()=>new Promise((resolve,reject)=>{
         const started=Date.now();
