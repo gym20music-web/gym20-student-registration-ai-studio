@@ -50,7 +50,7 @@
   }
   function highlightExerciseTitle(rawTitle){
     const source=String(rawTitle??'').trim();
-    const parsed=source.match(/^(?:Reps\s+(\d+(?:\.\d+)?)\s*)?(?:-\s*Sec\s+(\d+(?:\.\d+)?)\s*)?(.*)$/i);
+    const parsed=source.match(/^(?:Reps\s+(\d+(?:\.\d+)?)\s*)?(?:(?:-\s*)?Sec\s+(\d+(?:\.\d+)?)\s*)?(.*)$/i);
     if(!parsed)return esc(source);
     const reps=parsed[1]||'',seconds=parsed[2]||'',movement=(parsed[3]||'').trim();
     const metric=(unit,value)=>'<span class="gym20-ex-admin-metric"><span class="gym20-ex-admin-unit">'+unit+'</span><b class="gym20-ex-admin-number">'+esc(value)+'</b></span>';
