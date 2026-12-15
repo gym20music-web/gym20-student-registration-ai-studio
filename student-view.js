@@ -772,7 +772,7 @@
     const movementStats=new Map();
     const movementKey=value=>{const key=String(value||'').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}_-]/gu,'');return key==='forearmplank'?'plank':key;};
     items.forEach(item=>{
-      const parsed=parseExerciseTitle(item.title),name=String(parsed.movement||'تمرین').trim(),key=movementKey(name);
+      const parsed=parseExerciseTitle(item.title),rawName=String(parsed.movement||'تمرین').trim(),key=movementKey(rawName),name=key==='plank'?'Plank':rawName;
       if(!key)return;
       const entry=movementStats.get(key)||{key,name,total:0,done:0,reps:0,seconds:0};
       entry.total++;
