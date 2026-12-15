@@ -842,6 +842,99 @@ label{font-size:10px;color:var(--gold);font-weight:700}select{width:100%;height:
   }
 }
 
+
+/* Restore the original single-line student session row (Dec 13 layout).
+   Scope is limited to the public student schedule; archive and other cards stay untouched. */
+@media(max-width:520px){
+  #schedule .session-list.view-list .session-card.session-compact-row{
+    display:block!important;
+    box-sizing:border-box!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    overflow:visible!important;
+  }
+  #schedule .session-list.view-list .session-compact-row .session-inline{
+    direction:rtl!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,.58fr) minmax(0,.88fr) minmax(0,.92fr) minmax(0,.78fr) minmax(0,.82fr) minmax(0,1.28fr)!important;
+    align-items:center!important;
+    gap:3px!important;
+    width:100%!important;
+    min-width:0!important;
+    overflow:visible!important;
+  }
+  #schedule .session-list.view-list .session-compact-row .session-fact{
+    box-sizing:border-box!important;
+    display:flex!important;
+    flex-direction:column!important;
+    justify-content:center!important;
+    align-items:flex-start!important;
+    min-width:0!important;
+    min-height:0!important;
+    height:auto!important;
+    padding:3px 2px!important;
+    gap:2px!important;
+    overflow:hidden!important;
+    white-space:nowrap!important;
+  }
+  #schedule .session-list.view-list .session-compact-row .session-fact i{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    font-size:6.5px!important;
+    line-height:1.2!important;
+    color:#91a0b2!important;
+    font-style:normal!important;
+    white-space:nowrap!important;
+  }
+  #schedule .session-list.view-list .session-compact-row .session-fact b{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    font-size:7.5px!important;
+    line-height:1.45!important;
+    font-weight:750!important;
+    color:#edf1f7!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+  }
+  #schedule .session-list.view-list .session-compact-row .session-number{font-size:8.5px!important;color:#f3d58b!important}
+  #schedule .session-list.view-list .session-compact-row .session-time{
+    direction:ltr!important;
+    text-align:right!important;
+    font-family:Montserrat,Arial,sans-serif!important;
+    font-variant-numeric:lining-nums!important;
+  }
+  #schedule .session-list.view-list .session-compact-row .session-status-fact .status{
+    display:inline-flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:3px!important;
+    width:max-content!important;
+    max-width:100%!important;
+    min-width:0!important;
+    padding:2px 3px!important;
+    font-size:6.5px!important;
+    line-height:1.4!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+  }
+}
+@media(max-width:360px){
+  #schedule .session-list.view-list .session-compact-row .session-inline{
+    grid-template-columns:minmax(0,.55fr) minmax(0,.82fr) minmax(0,.9fr) minmax(0,.76fr) minmax(0,.78fr) minmax(0,1.2fr)!important;
+    gap:2px!important;
+  }
+  #schedule .session-list.view-list .session-compact-row .session-fact{padding:3px 1px!important;gap:2px!important}
+  #schedule .session-list.view-list .session-compact-row .session-fact i{font-size:6px!important}
+  #schedule .session-list.view-list .session-compact-row .session-fact b{font-size:7px!important}
+  #schedule .session-list.view-list .session-compact-row .session-number{font-size:8px!important}
+  #schedule .session-list.view-list .session-compact-row .session-status-fact .status{font-size:6px!important;padding:2px 2px!important}
+}
+
 </style></head>
 <body><main><div class="brand">GYM20 · POWER · FOCUS · ENERGY</div>
 <header><h1>برنامه کلاس‌های من</h1><div id="studentName" class="muted">در حال دریافت برنامه…</div><div id="pushControls" class="push-controls hide"><button type="button" id="pushToggle" class="push-toggle">فعال‌سازی اعلان کلاس‌ها</button><span id="pushStatus" class="push-status" aria-live="polite"></span></div></header>
