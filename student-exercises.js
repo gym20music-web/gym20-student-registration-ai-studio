@@ -53,12 +53,12 @@
     const parsed=source.match(/^(?:Reps\s+(\d+(?:\.\d+)?)\s*)?(?:(?:-\s*)?Sec\s+(\d+(?:\.\d+)?)\s*)?(.*)$/i);
     if(!parsed)return esc(source);
     const reps=parsed[1]||'',seconds=parsed[2]||'',movement=(parsed[3]||'').trim();
-    const metric=(unit,value)=>'<span class="gym20-ex-admin-metric"><span class="gym20-ex-admin-unit">'+unit+'</span><b class="gym20-ex-admin-number">'+esc(value)+'</b></span>';
+    const metric=(unit,value)=>'<span class="gym20-ex-admin-metric"><span class="gym20-ex-admin-unit">'+unit+'&nbsp;</span><b class="gym20-ex-admin-number">'+esc(value)+'</b></span>';
     const parts=[];
     if(reps)parts.push(metric('Reps',reps));
     if(seconds)parts.push(metric('Sec',seconds));
-    const metrics=parts.length?'<span class="gym20-ex-admin-metrics">'+parts.join('<span class="gym20-ex-admin-separator">-</span>')+'</span>':'';
-    return metrics+(movement?'<span class="gym20-ex-admin-movement">'+esc(movement)+'</span>':'');
+    const metrics=parts.length?'<span class="gym20-ex-admin-metrics">'+parts.join('<span class="gym20-ex-admin-separator">&nbsp;-&nbsp;</span>')+'</span>':'';
+    return metrics+(movement?'<span class="gym20-ex-admin-movement">&nbsp;'+esc(movement)+'</span>':'');
   }
   let students = [];
   let studentTerms = [];
