@@ -56,8 +56,6 @@
       else if(trailing&&Number(trailing[2])<=1000){setReps(trailing[2]);text=trailing[1].trim();}
     }
     const movement=canonicalExerciseMovement(text.replace(/[|,:;()[\]{}]+/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g,'').trim()||'تمرین');
-    // Existing combined titles have the two numeric values reversed; correct paired values only.
-    if(reps&&seconds){const originalReps=reps;reps=seconds;seconds=originalReps;}
     return {movement,reps,seconds};
   }
   function createStudentClient(){
