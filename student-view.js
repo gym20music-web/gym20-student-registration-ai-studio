@@ -261,23 +261,23 @@
     pendingClassNotice="";
     requestAnimationFrame(()=>showClassNotice(notice));
   }
-  // Center each field's label and value inside its own box on mobile and desktop.
-  const studentFieldCenterStyle=document.createElement('style');
-  studentFieldCenterStyle.textContent=`
+  // Keep every session label and value aligned to the same RTL edge.
+  const studentFieldRightStyle=document.createElement('style');
+  studentFieldRightStyle.textContent=`
     #schedule .session-compact-row .session-inline .session-fact{
       display:flex!important;flex-direction:column!important;
-      align-items:center!important;justify-content:center!important;
-      text-align:center!important;
+      align-items:flex-start!important;justify-content:flex-start!important;
+      text-align:right!important;
     }
     #schedule .session-compact-row .session-inline .session-fact>i,
     #schedule .session-compact-row .session-inline .session-fact>b{
-      display:block!important;width:100%!important;text-align:center!important;
+      display:block!important;width:100%!important;text-align:right!important;
     }
     #schedule .session-compact-row .session-inline .session-status-fact .status{
-      display:inline-flex!important;align-items:center!important;justify-content:center!important;
-      margin-inline:auto!important;
+      display:inline-flex!important;align-items:flex-start!important;justify-content:flex-start!important;
+      margin-inline:0!important;
     }`;
-  document.head.appendChild(studentFieldCenterStyle);
+  document.head.appendChild(studentFieldRightStyle);
   const faDate=v=>{if(!v)return '—';const p=String(v).slice(0,10).split('-').map(Number);if(p.length!==3||!p.every(Number.isFinite))return '—';if(p[0]<1700)return p.map((x,i)=>String(x).padStart(i===0?4:2,'0')).join('/');const parts=Object.fromEntries(new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(v)).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));return parts.year+'/'+parts.month+'/'+parts.day;};
   const faDateTime=v=>{if(!v)return '—';const d=new Date(v),fmt=new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}),p=Object.fromEntries(fmt.formatToParts(d).filter(x=>x.type!=='literal').map(x=>[x.type,x.value])),weekday=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'Asia/Tehran',weekday:'long'}).format(d);return weekday+' · '+p.year+'/'+p.month+'/'+p.day;};
   const faTime=v=>v?new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(v)):'—';
