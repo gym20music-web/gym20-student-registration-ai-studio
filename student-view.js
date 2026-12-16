@@ -274,7 +274,7 @@
       display:block!important;width:100%!important;text-align:right!important;
     }
     #schedule .session-compact-row .session-inline .session-status-fact .status{
-      display:inline-flex!important;align-items:flex-start!important;justify-content:flex-start!important;
+      display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;
       margin-inline:0!important;
     }`;
   document.head.appendChild(studentFieldRightStyle);
