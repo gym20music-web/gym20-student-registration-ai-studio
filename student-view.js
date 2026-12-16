@@ -809,17 +809,16 @@
         ?Math.min(100,Math.max(0,Number(goalMetric.percent)||0))
         :(entry.total?Math.round(entry.done/entry.total*100):0);
       const isMartialMovement=['nunchaku','bo','katana','box'].includes(entry.key);
-      if(isMartialMovement)return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+fa(entry.done)+' انجام‌شده</b></div></article>';
       let volumeMarkup='';
       const volumes=[];
-      if(entry.key!=='plank'&&entry.key!=='handstand'&&entry.reps>0)volumes.push(fa(entry.reps)+' REPS');
       if(entry.seconds>0){
-        if(entry.key==='handstand'||entry.key==='plank'){
-          const minutes=(entry.seconds/60).toFixed(2).replace(/\.?0+$/,'');
-          volumeMarkup='<div class="g20-report-duration"><strong>'+fa(entry.seconds)+' SEC</strong><small>('+minutes+' MIN)</small></div>';
-        }else volumes.push(fa(entry.seconds)+' SEC');
+        const minutes=(entry.seconds/60).toFixed(2).replace(/\.?0+$/,'');
+        volumeMarkup='<div class="g20-report-duration"><strong>'+fa(entry.seconds)+' SEC</strong><small>('+minutes+' MIN)</small></div>';
+      }else if(entry.key!=='plank'&&entry.key!=='handstand'&&entry.reps>0){
+        volumes.push(fa(entry.reps)+' REPS');
       }
       if(!volumeMarkup&&volumes.length)volumeMarkup='<small>'+volumes.join(' · ')+'</small>';
+      if(isMartialMovement)return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+fa(entry.done)+' انجام‌شده</b></div>'+(entry.seconds>0?volumeMarkup:'')+'</article>';
       return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+fa(entry.done)+' انجام‌شده</b></div><div class="g20-report-track movement-progress"><span style="width:'+movementPercent+'%"></span></div>'+volumeMarkup+'</article>';
     };
     const findMovement=names=>names.map(name=>movementEntries.find(entry=>entry.key===movementKey(name))).filter(Boolean);
