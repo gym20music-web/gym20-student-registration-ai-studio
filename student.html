@@ -7,7 +7,7 @@
 <title>برنامه کلاس‌های من | GYM20</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://ubrafxjpnqtjnjdaskba.supabase.co" crossorigin>
-<link rel="preload" href="/student-view.js?v=20261216-reps-sec-order-v35" as="script" fetchpriority="high">
+<link rel="preload" href="/student-view.js?v=20261216-right-alignment-v36" as="script" fetchpriority="high">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet"></noscript>
 <style>
@@ -935,6 +935,26 @@ label{font-size:10px;color:var(--gold);font-weight:700}select{width:100%;height:
   #schedule .session-list.view-list .session-compact-row .session-status-fact .status{font-size:6px!important;padding:2px 2px!important}
 }
 
+
+/* Unified right alignment for the Persian student dashboard */
+main{direction:rtl!important;text-align:right!important}
+main .brand{text-align:right!important}
+main header,main .card,main h1,main label,main .muted,main footer,main .empty{text-align:right!important}
+#schedule .session-list.view-list .session-card .session-top{justify-content:flex-start!important;direction:rtl!important}
+#schedule .session-list.view-list .session-card .session-top .status{margin-inline:0!important}
+#schedule .session-list.view-list .session-compact-row .session-fact,
+#schedule .session-list.view-list .session-compact-row .session-fact i,
+#schedule .session-list.view-list .session-compact-row .session-fact b{
+  align-items:flex-start!important;text-align:right!important;
+}
+#schedule .session-list.view-list .session-compact-row .session-status-fact .status{
+  justify-content:flex-start!important;margin-inline:0!important;
+}
+.exercise-row{direction:rtl!important;justify-content:flex-start!important}
+.exercise-row>.exercise-title{direction:ltr!important;text-align:right!important}
+.exercise-row>.exercise-checkmark{text-align:right!important}
+.exercise-row>.exercise-metrics{direction:ltr!important}
+
 </style></head>
 <body><main><div class="brand">GYM20 · POWER · FOCUS · ENERGY</div>
 <header><h1>برنامه کلاس‌های من</h1><div id="studentName" class="muted">در حال دریافت برنامه…</div><div id="pushControls" class="push-controls hide"><button type="button" id="pushToggle" class="push-toggle">فعال‌سازی اعلان کلاس‌ها</button><span id="pushStatus" class="push-status" aria-live="polite"></span></div></header>
@@ -992,7 +1012,7 @@ label{font-size:10px;color:var(--gold);font-weight:700}select{width:100%;height:
     history.replaceState(null,"","/s/"+code+location.hash);
   }
 })();;
-</script><script defer src="/student-view.js?v=20261216-reps-sec-order-v35"></script>
+</script><script defer src="/student-view.js?v=20261216-right-alignment-v36"></script>
 
 </body></html>
 
