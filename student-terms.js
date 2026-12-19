@@ -1609,7 +1609,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
         const rangeChanged=Boolean(S.termId&&!addingToExisting);
         if(!startDate||!endDate||endDate<startDate){say('ابتدا تاریخ شروع و پایان ترم را درست انتخاب کن.',true);return;}
         if(rangeChanged){say('بازه تاریخ ترم تغییر کرده است؛ ابتدا «ذخیره مشخصات ترم» را بزن، سپس جلسات را از تقویم انتخاب کن.',true);return;}
-        if(addingToExisting&&!S.draftId&&S.publishedId){say('نسخه ویرایشی این ترم آماده نیست؛ دوباره ترم را انتخاب کن.',true);return;}
+        if(addingToExisting&&!S.draftId){say('این ترم نسخه قابل ویرایش ندارد؛ ابتدا یک برنامه منتشرشده برای آن ثبت کن.',true);return;}
         document.querySelectorAll('.st-jcal').forEach(x=>x.remove());
         const pop=document.createElement('div');pop.className='st-jcal';document.body.appendChild(pop);
         const startJ=enDigits(jalaliInput(startDate)).split('/').map(Number),endJ=enDigits(jalaliInput(endDate)).split('/').map(Number);
@@ -1640,7 +1640,6 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
           pop.querySelector('[data-confirm]').onclick=async()=>{
             if(!chosen.size)return;const dates=Array.from(chosen).sort();pop.remove();
             if(!addingToExisting){stageNewTerm(dates);return;}
-            if(!S.draftId)await ensureActiveDraft();
             const ids=S.termEnrollmentIds.length?S.termEnrollmentIds:S.enrollments.filter(e=>e.status==='active').map(e=>e.id),mins=Number(S.term?.duration_minutes)||60;
             dates.forEach(d=>{const starts=localISO(d,'18:00');S.rows.push({enrollment_ids:ids,session_number:S.rows.length+1,starts_at:starts,ends_at:new Date(new Date(starts).getTime()+mins*60000).toISOString(),venue:null,coach_name:null,notes:null});});
             normalizeDraftSessionNumbers();drawDraft();say(fa(dates.length)+' جلسه به ترم موجود اضافه شد؛ ساعت و مربی هر جلسه را تنظیم کن و ثبت نهایی را بزن.');
