@@ -977,7 +977,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     document.addEventListener('pointerdown',e=>{if(!e.target.closest('.st-student-picker')){$('stStudentMenu').hidden=true;$('stStudentTrigger').setAttribute('aria-expanded','false');}});
     $('stSummary').addEventListener('click',e=>{if(e.target.closest('#stPublicLinkBtn'))makeStudentPublicLink();});
     $('stCreate').addEventListener('submit',e=>e.preventDefault());
-    $('stName').addEventListener('input',()=>{$('stName').dataset.userEdited='1';});
+    $('stName').addEventListener('input',()=>{$('stName').dataset.userEdited='1';$('stName').dataset.manuallyEdited='1';});
     $('stStart').addEventListener('change',syncTermName);
     $('stSaveTermDetails').addEventListener('click',saveTermDetails);
     $('stTerm').addEventListener('change',e=>{$('stDeleteTerm').disabled=!e.target.value;loadTerm(e.target.value);if(window.gym20SelectedStudentContext)window.gym20SelectedStudentContext.termId=String(e.target.value||'');window.dispatchEvent(new CustomEvent('gym20:student-term-selected',{detail:{studentId:String(S.studentId||''),termId:String(e.target.value||'')}}));});
@@ -1361,6 +1361,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   async function stageNewTerm(selectedDates){
     const previousTermName=String(S.term?.term_name||'').trim();
     const enteredTermName=String($('stName')?.value||'').trim();
+    const manuallyEnteredTermName=$('stName')?.dataset.manuallyEdited==='1';
     try{
       let activeEnrollments=S.enrollments.filter(e=>e.status==='active'||e.status==='paused');
       if(!activeEnrollments.length&&S.studentId){
@@ -1386,7 +1387,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       // When converting the selected term's date range into a new term, never
       // carry the old term name into the new-term flow. Preserve a name the
       // admin has already changed manually (for example, "ترم دی ۱۴۰۵").
-      if(previousTermName&&enteredTermName===previousTermName){$('stName').value='';$('stName').dataset.userEdited='1';$('stName').setCustomValidity('');}
+      if(!manuallyEnteredTermName||(previousTermName&&enteredTermName===previousTermName)){$('stName').value='';$('stName').dataset.userEdited='0';$('stName').dataset.manuallyEdited='0';$('stName').setCustomValidity('');syncTermName();}else{$('stName').dataset.userEdited='1';}
       $('stSaveTermDetails').hidden=true;
       const termSelect=$('stTerm');if(termSelect){termSelect.value='';const wrap=termSelect.closest('.st-custom-select');if(wrap)syncCustomSelect(wrap);}
       const mins=60;
@@ -1448,8 +1449,8 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   async function loadTerm(id){
     S.manualDates=[];S.termId=id;S.term=S.terms.find(x=>x.id===id)||null;S.reminderDraft={};
     S.draftId='';S.rows=[];S.publishedId=null;S.publishedReadOnly=false;
-    if(S.term){$('stStart').value=jalaliInput(S.term.start_date||'');$('stEnd').value=jalaliInput(S.term.end_date||'');$('stName').value=S.term.term_name||'';$('stName').dataset.userEdited='1';$('stSaveTermDetails').hidden=false;}
-    else{$('stName').dataset.userEdited='0';syncTermName();$('stSaveTermDetails').hidden=true;}
+    if(S.term){$('stStart').value=jalaliInput(S.term.start_date||'');$('stEnd').value=jalaliInput(S.term.end_date||'');$('stName').value=S.term.term_name||'';$('stName').dataset.userEdited='1';$('stName').dataset.manuallyEdited='0';$('stSaveTermDetails').hidden=false;}
+    else{$('stName').dataset.userEdited='0';$('stName').dataset.manuallyEdited='0';syncTermName();$('stSaveTermDetails').hidden=true;}
     $('stSchedule').classList.toggle('st-hide',!id);
     $('stManualCalendar').textContent='▦ انتخاب جلسات از تقویم';
     setTimeout(()=>enhanceAllSelects($('studentTermsTab')),0);
