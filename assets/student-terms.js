@@ -1704,7 +1704,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
         const saved=await db().rpc('replace_term_draft_sessions',{p_version_id:S.draftId,p_sessions:payload});if(saved.error)throw saved.error;
         const pub=await db().rpc('publish_term_schedule',{p_term_id:S.termId,p_version_id:S.draftId});if(pub.error)throw pub.error;
         const createdTermId=S.termId;await loadStudent(S.studentId);
-        if(createdTermId){const termSelect=$('stTerm');termSelect.value=createdTermId;const wrap=termSelect.closest('.st-custom-select');if(wrap)syncCustomSelect(wrap);await loadTerm(createdTermId);}
+        if(createdTermId){const termSelect=$('stTerm');termSelect.value=createdTermId;const wrap=termSelect.closest('.st-custom-select');if(wrap)syncCustomSelect(wrap);if(String(S.termId)!==String(createdTermId))await loadTerm(createdTermId);}
         say('ترم «'+termName+'» و برنامه جلسات ثبت شد.');
         return;
       }
