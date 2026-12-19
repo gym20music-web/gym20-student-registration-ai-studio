@@ -84,6 +84,9 @@ jobs:
           assert "new Set(S.allPublishedSessions.map(x=>localDate(x.starts_at)))" in stage, "New terms must not allow duplicate dates from another published term"
           assert "enteredTermName===previousTermName" in stage, "A new term must not inherit the selected term name"
           assert "$('stName').value=''" in stage, "The previous term name must be cleared when starting a new term"
+          assert "manuallyEnteredTermName=$('stName')?.dataset.manuallyEdited==='1'" in stage, "Only actual user-entered names may be preserved when staging a new term"
+          assert "dataset.manuallyEdited='1'" in root, "Manual name edits must be tracked separately from programmatic field population"
+          assert "dataset.manuallyEdited='0'" in root, "Selecting an existing term must reset the manual edit marker"
           print("Calendar drawer regression checks passed")
           PY
       - name: Check calendar module cache-busting
@@ -91,7 +94,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          version = "20261219-term-management-v2"
+          version = "20261219-term-management-v3"
           for path in ("admin.html", "assets/gym20-script-01.js"):
               source = Path(path).read_text(encoding="utf-8")
               assert version in source, f"{path} is missing the current student-terms cache key"
