@@ -130,7 +130,7 @@ jobs:
           const publish = source.slice(source.indexOf('async function publish'), source.indexOf('async function loadAttendance'));
           if (!stage.includes("$('stName').dataset.userEdited='1'") || stage.includes('syncTermName();')) throw new Error('Starting a new term must leave the name blank instead of auto-generating the old month name');
           if (!publish.includes('نام تازه‌ای وارد کن') || publish.includes('ترم «\'+termName+\'» از قبل وجود داشت و انتخاب شد')) throw new Error('Duplicate term names must not switch the editor to an existing term');
-          for (const path of ['admin.html','assets/gym20-script-01.js']) if (!fs.readFileSync(path,'utf8').includes('20261219-term-management-v4')) throw new Error(path + ' cache key is stale');
+          for (const path of ['admin.html','assets/gym20-script-01.js']) if (!fs.readFileSync(path,'utf8').includes('20261219-term-management-v3-fix2')) throw new Error(path + ' cache key is stale');
           console.log('New-term naming, duplicate handling, module parity, and cache keys verified.');
           NODE
 
