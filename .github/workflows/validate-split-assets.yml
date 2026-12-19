@@ -119,6 +119,21 @@ jobs:
           console.log('Validated ordered CSS bundle from ' + css.length + ' source files and ' + scripts.length + ' ordered JavaScript assets.');
           NODE
 
+      - name: Verify new student term naming regression
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const source = fs.readFileSync('student-terms.js', 'utf8');
+          const assets = fs.readFileSync('assets/student-terms.js', 'utf8');
+          if (source !== assets) throw new Error('Student term modules must remain byte-identical');
+          const stage = source.slice(source.indexOf('async function stageNewTerm'), source.indexOf('async function saveTermDetails'));
+          const publish = source.slice(source.indexOf('async function publish'), source.indexOf('async function loadAttendance'));
+          if (!stage.includes("$('stName').dataset.userEdited='1'") || stage.includes('syncTermName();')) throw new Error('Starting a new term must leave the name blank instead of auto-generating the old month name');
+          if (!publish.includes('نام تازه‌ای وارد کن') || publish.includes('ترم «\'+termName+\'» از قبل وجود داشت و انتخاب شد')) throw new Error('Duplicate term names must not switch the editor to an existing term');
+          for (const path of ['admin.html','assets/gym20-script-01.js']) if (!fs.readFileSync(path,'utf8').includes('20261219-term-management-v3-fix2')) throw new Error(path + ' cache key is stale');
+          console.log('New-term naming, duplicate handling, module parity, and cache keys verified.');
+          NODE
+
       - name: Check CSS brace balance
         run: |
           node <<'NODE'

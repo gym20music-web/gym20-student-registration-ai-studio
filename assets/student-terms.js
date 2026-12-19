@@ -1387,7 +1387,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       // When converting the selected term's date range into a new term, never
       // carry the old term name into the new-term flow. Preserve a name the
       // admin has already changed manually (for example, "ترم دی ۱۴۰۵").
-      if(!manuallyEnteredTermName||(previousTermName&&enteredTermName===previousTermName)){$('stName').value='';$('stName').dataset.userEdited='0';$('stName').dataset.manuallyEdited='0';$('stName').setCustomValidity('');syncTermName();}else{$('stName').dataset.userEdited='1';}
+      if(!manuallyEnteredTermName||(previousTermName&&enteredTermName===previousTermName)){$('stName').value='';$('stName').dataset.userEdited='1';$('stName').dataset.manuallyEdited='0';$('stName').setCustomValidity('');}else{$('stName').dataset.userEdited='1';}
       $('stSaveTermDetails').hidden=true;
       const termSelect=$('stTerm');if(termSelect){termSelect.value='';const wrap=termSelect.closest('.st-custom-select');if(wrap)syncCustomSelect(wrap);}
       const mins=60;
@@ -1695,10 +1695,9 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
         const exists=await db().from('student_terms').select('id,term_name').eq('student_id',S.studentId).eq('term_name',termName);if(exists.error)throw exists.error;
         const duplicate=(exists.data||[]).find(t=>String(t.term_name||'').trim()===termName);
         if(duplicate){
-          const enteredStart=$('stStart').value,enteredEnd=$('stEnd').value;
-          await loadStudent(S.studentId);$('stTerm').value=duplicate.id;const termWrap=$('stTerm').closest('.st-custom-select');if(termWrap)syncCustomSelect(termWrap);await loadTerm(duplicate.id);
-          $('stName').value=termName;$('stName').dataset.userEdited='1';$('stStart').value=enteredStart;$('stEnd').value=enteredEnd;
-          say('ترم «'+termName+'» از قبل وجود داشت و انتخاب شد. برای اعمال نام و بازه واردشده، «ذخیره مشخصات ترم» را بزن؛ سپس جلسات را ویرایش کن.',true);return;
+          $('stName').focus();
+          say('ترم «'+termName+'» از قبل وجود دارد. برای ساخت ترم مستقل، نام تازه‌ای وارد کن؛ ترم قبلی و تاریخ‌های آن تغییر نمی‌کنند.',true);
+          return;
         }
         const ids=S.enrollments.filter(e=>e.status==='active'||e.status==='paused').map(e=>e.id);
         if(!ids.length)throw Error('برای این هنرجو سبک فعالی پیدا نشد.');
