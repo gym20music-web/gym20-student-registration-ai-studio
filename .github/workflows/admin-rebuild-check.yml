@@ -82,6 +82,8 @@ jobs:
           stage_end = root.index("async function deleteSelectedTerm", stage_start)
           stage = root[stage_start:stage_end]
           assert "new Set(S.allPublishedSessions.map(x=>localDate(x.starts_at)))" in stage, "New terms must not allow duplicate dates from another published term"
+          assert "enteredTermName===previousTermName" in stage, "A new term must not inherit the selected term name"
+          assert "$('stName').value=''" in stage, "The previous term name must be cleared when starting a new term"
           print("Calendar drawer regression checks passed")
           PY
       - name: Check calendar module cache-busting
@@ -89,7 +91,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          version = "20261219-term-management-v1"
+          version = "20261219-term-management-v2"
           for path in ("admin.html", "assets/gym20-script-01.js"):
               source = Path(path).read_text(encoding="utf-8")
               assert version in source, f"{path} is missing the current student-terms cache key"
