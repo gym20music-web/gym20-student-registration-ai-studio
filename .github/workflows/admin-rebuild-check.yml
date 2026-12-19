@@ -89,11 +89,26 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          version = "20261211-hspu-target-100-v6"
+          version = "20261219-term-management-v1"
           for path in ("admin.html", "assets/gym20-script-01.js"):
               source = Path(path).read_text(encoding="utf-8")
               assert version in source, f"{path} is missing the current student-terms cache key"
           print("Calendar module cache-busting check passed")
+          PY
+      - name: Check manual term management regression
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          source = Path("student-terms.js").read_text(encoding="utf-8")
+          assert 'id="stName" type="text"' in source, "Term name must be editable"
+          assert "async function saveTermDetails()" in source, "Existing term metadata must be editable"
+          assert "term_name:name,start_date:startDate,end_date:endDate" in source, "Term name and date range must be saved together"
+          assert "const termName=String($('stName').value||'').trim()" in source, "New terms must use the manually entered name"
+          assert "ترم «'+termName+'» از قبل وجود داشت و انتخاب شد." in source, "Duplicate term names must select the existing term"
+          assert "بازه تاریخ ترم تغییر کرده است؛ ابتدا «ذخیره مشخصات ترم» را بزن" in source, "Save edited term range before adding sessions"
+          assert "async function deleteSelectedTerm()" in source and "stDeleteTerm" in source, "Selected-term deletion must remain available"
+          print("Manual term management regression checks passed")
           PY
       - name: Check schedule migration regression
         run: |
