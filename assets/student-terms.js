@@ -1359,6 +1359,8 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   }
 
   async function stageNewTerm(selectedDates){
+    const previousTermName=String(S.term?.term_name||'').trim();
+    const enteredTermName=String($('stName')?.value||'').trim();
     try{
       let activeEnrollments=S.enrollments.filter(e=>e.status==='active'||e.status==='paused');
       if(!activeEnrollments.length&&S.studentId){
@@ -1381,12 +1383,17 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       if(selectedDates.some(d=>occupiedDates.has(d)))throw Error('برای بعضی از تاریخ‌ها در ترم دیگری جلسه ثبت شده است؛ تاریخ‌های تکراری را انتخاب نکن.');
       if(selectedDates.some(d=>d<startDate||d>endDate))throw Error('همه تاریخ‌ها باید داخل بازه شروع و پایان ترم باشند.');
       S.termId='';S.term=null;S.draftId='';S.publishedId=null;S.publishedReadOnly=false;S.manualDates=selectedDates.slice().sort();
+      // When converting the selected term's date range into a new term, never
+      // carry the old term name into the new-term flow. Preserve a name the
+      // admin has already changed manually (for example, "ترم دی ۱۴۰۵").
+      if(previousTermName&&enteredTermName===previousTermName){$('stName').value='';$('stName').dataset.userEdited='1';$('stName').setCustomValidity('');}
+      $('stSaveTermDetails').hidden=true;
       const termSelect=$('stTerm');if(termSelect){termSelect.value='';const wrap=termSelect.closest('.st-custom-select');if(wrap)syncCustomSelect(wrap);}
       const mins=60;
       S.rows=S.manualDates.map((d,i)=>{const startAt=localISO(d,'18:00');return {enrollment_ids:ids,session_number:i+1,starts_at:startAt,ends_at:new Date(new Date(startAt).getTime()+mins*60000).toISOString(),venue:null,coach_name:'هانیه',notes:null};});
       $('stManualCount').textContent=fa(S.rows.length)+' جلسه انتخاب شده';
       $('stPublish').hidden=false;$('stPublish').textContent='ثبت نهایی';$('stSchedule').classList.remove('st-hide');
-      drawDraft();say('جلسات آماده‌اند؛ ساعت و مربی را بررسی کن و فقط «ثبت نهایی» را بزن.');
+      drawDraft();say('جلسات آماده‌اند؛ نام ترم جدید را در کادر «نام ترم» وارد کن، ساعت و مربی را بررسی کن و فقط «ثبت نهایی» را بزن.');
     }catch(e){say(e.message||'آماده‌سازی ترم ناموفق بود.',true);}
   }
 
