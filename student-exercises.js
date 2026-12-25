@@ -85,7 +85,18 @@
   function buildExerciseCatalogMarkup() {
     const categoryNames = {'Arms':'دست و بازو','Chest & Shoulders':'سینه و سرشانه','Back':'پشت و زیربغل','Abs & Core':'شکم و میان‌تنه','Legs & Glutes':'پا و باسن','Dance':'دنس','Martial Arts':'رزمی'};
     let currentCategory = '';
-    const rows = [...EXERCISE_CATALOG,...CUSTOM_EXERCISE_CATALOG].map(item => {
+    const categoryOrder=['Arms','Chest & Shoulders','Back','Abs & Core','Legs & Glutes','Dance','Martial Arts'];
+    const catalogItems=[...EXERCISE_CATALOG,...CUSTOM_EXERCISE_CATALOG]
+      .map((item,index)=>({item,index}))
+      .sort((a,b)=>{
+        const aCategory=categoryOrder.indexOf(a.item[0]);
+        const bCategory=categoryOrder.indexOf(b.item[0]);
+        const aOrder=aCategory<0?categoryOrder.length:aCategory;
+        const bOrder=bCategory<0?categoryOrder.length:bCategory;
+        return aOrder-bOrder||a.index-b.index;
+      })
+      .map(entry=>entry.item);
+    const rows = catalogItems.map(item => {
       const category=item[0], name=item[1], timeDefault=!!item[2];
       const heading=category!==currentCategory?'<div class="gym20-ex-catalog-category">'+esc(categoryNames[category]||category)+'</div>':'';
       currentCategory=category;
