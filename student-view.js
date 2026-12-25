@@ -61,8 +61,7 @@
       if(leading&&Number(leading[1])<=1000){setReps(leading[1]);text=leading[2].trim();}
       else if(trailing&&Number(trailing[2])<=1000){setReps(trailing[2]);text=trailing[1].trim();}
     }
-    // Only unmarked historical rows use the old reversed storage convention.
-    if(reps&&seconds&&!isV2){const originalReps=reps;reps=seconds;seconds=originalReps;}
+    // Reps and Sec are stored in their labeled order for both legacy and G20V2 rows.
     const movement=canonicalExerciseMovement(text.replace(/[|,:;()[\]{}]+/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g,'').trim()||'تمرین');
     return {movement,reps,seconds};
   }
