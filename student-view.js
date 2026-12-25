@@ -673,7 +673,7 @@
       const stamp=Date.parse(item.created_at||'');
       const {movement,reps,seconds}=parseExerciseTitle(item.title);
       const metrics=(reps||seconds)?'<span class="exercise-metrics">'+(reps?'<span class="exercise-metric"><span class="exercise-unit">Reps&nbsp;</span><b class="exercise-number">'+esc(reps)+'</b></span>':'')+(reps&&seconds?'<span class="exercise-metric-separator">&nbsp;-&nbsp;</span>':'')+(seconds?'<span class="exercise-metric"><span class="exercise-unit">Sec&nbsp;</span><b class="exercise-number">'+esc(seconds)+'</b></span>':'')+'</span>':'';
-      return '<label class="exercise-row '+(done?'completed':'')+'" data-exercise-row="'+esc(item.id)+'" data-created-at="'+(Number.isFinite(stamp)?stamp:0)+'"><input type="checkbox" data-exercise-id="'+esc(item.id)+'" '+(done?'checked':'')+'>'+metrics+'<span class="exercise-title">&nbsp;'+esc(movement)+'</span><span class="exercise-checkmark">'+(done?'✓':'')+'</span></label>';
+      return '<label class="exercise-row '+(done?'completed':'')+'" data-exercise-row="'+esc(item.id)+'" data-created-at="'+(Number.isFinite(stamp)?stamp:0)+'"><input type="checkbox" data-exercise-id="'+esc(item.id)+'" '+(done?'checked':'')+'><span class="exercise-line" style="display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;white-space:nowrap;direction:ltr;overflow:hidden">'+metrics+'<span class="exercise-title" style="display:block;flex:1 1 auto;min-width:0;margin:0;font-size:10px;color:#fff;line-height:1.5;text-align:left;direction:ltr;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">&nbsp;'+esc(movement)+'</span></span><span class="exercise-checkmark">'+(done?'✓':'')+'</span></label>';
     }).join('');
   }
   function updateIndividualExerciseProgress(progress,total,done){
