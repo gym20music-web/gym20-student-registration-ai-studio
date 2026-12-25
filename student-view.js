@@ -1254,7 +1254,8 @@
       try{localStorage.setItem(cacheKey,JSON.stringify(data));}catch(_){}
       applyScheduleData(data);
       // Start periodic exercise refresh only after the active term is available.
-      window.setInterval(refreshStudentExercises,10000);
+      // Keep the student exercise card close to real time without requiring a page reload.
+      window.setInterval(refreshStudentExercises,5000);
       // While the performance report is open, check for changes more frequently.
       // loadStudentExercises updates the existing dialog in place, without a page reload.
       window.setInterval(()=>{if($('g20TrainingReport'))refreshStudentExercises();},2500);
