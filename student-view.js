@@ -15,18 +15,22 @@
   let trainingReportMode='term';
   function canonicalExerciseMovement(rawMovement){
     const clean=String(rawMovement??'').normalize('NFKC').trim();
-    const key=clean.toLocaleLowerCase().replace(/[\s\p{P}\p{S}_-]/gu,'');
+    // "First" and "End" are workout-order labels, not part of the movement name.
+    const tokens=clean.split(/\s+/).filter(token=>!/^first$/i.test(token)&&!/^end$/i.test(token));
+    const normalized=tokens.join(' ').trim()||clean;
+    const key=normalized.toLocaleLowerCase().replace(/[\s\p{P}\p{S}_-]/gu,'');
     const aliases={
+      pullup:'Pull-Up',pullups:'Pull-Up',pushup:'Push-Up',pushups:'Push-Up',
       elbowlever:'Elbow Lever Full',elbowleverfull:'Elbow Lever Full',
       elbowleverstraddle:'Elbow Lever Straddle',straddleelbowlever:'Elbow Lever Straddle',
       handstandpresswithjump:'Handstand Jump Press',handstandjumppress:'Handstand Jump Press',
       parallelbarhandstand:'Handstand on Parallettes',handstandonparallettes:'Handstand on Parallettes',
       windmill:'Windmill',windmills:'Windmill',abs:'ABS',
       bridge:'Back Bridge',backbridge:'Back Bridge',backbridgepushup:'Back Bridge Push-Up',
-      handstandspushup:'Handstand Push-Up',pullupend:'Pull-Up',pushupend:'Push-Up',
+      handstandspushup:'Handstand Push-Up',
       supermanextensions:'Superman / Prone Back Extension'
     };
-    return aliases[key]||clean;
+    return aliases[key]||normalized;
   }
   function parseExerciseTitle(rawTitle){
     const normalizeDigits=value=>String(value??'').replace(/[۰-۹٠-٩]/g,ch=>{const fa='۰۱۲۳۴۵۶۷۸۹',ar='٠١٢٣٤٥٦٧٨٩';return String(fa.indexOf(ch)>=0?fa.indexOf(ch):ar.indexOf(ch));});

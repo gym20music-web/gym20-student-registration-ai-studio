@@ -379,9 +379,9 @@
       };
       const currentRows = rows.filter(item => !isArchived(item));
       currentRows.sort((a,b)=>Number(a.sort_order)-Number(b.sort_order)||Date.parse(a.created_at||0)-Date.parse(b.created_at||0));
-      // Archive must stay inside the selected term. Group its past exercises by
-      // their actual Tehran dates; do not infer the archive month from term start_date.
-      const archivedRows = rows.filter(item => isArchived(item));
+      // The archive is the student's full history, independent of the selected term.
+      // Every past exercise is grouped under its own Tehran-local Jalali month and day.
+      const archivedRows = allRows.filter(item => isArchived(item));
       const pendingCount = rows.filter(item => !item.is_completed).length;
       const completedCount = rows.length - pendingCount;
       const renderExercise = (x,index,total,allowMove=false) => {
