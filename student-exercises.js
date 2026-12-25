@@ -55,8 +55,7 @@
     const parsed=source.match(/^(?:Reps\s+(\d+(?:\.\d+)?)\s*)?(?:(?:-\s*)?Sec\s+(\d+(?:\.\d+)?)\s*)?(.*)$/i);
     if(!parsed)return esc(source);
     let reps=parsed[1]||'',seconds=parsed[2]||'';const movement=(parsed[3]||'').trim();
-    // Existing combined titles have the two numeric values reversed; correct paired values only.
-    if(reps&&seconds){const originalReps=reps;reps=seconds;seconds=originalReps;}
+    // formatExerciseTitle already normalizes the legacy paired values; do not swap them again here.
     const metric=(unit,value)=>'<span class="gym20-ex-admin-metric"><span class="gym20-ex-admin-unit">'+unit+'&nbsp;</span><b class="gym20-ex-admin-number">'+esc(value)+'</b></span>';
     const parts=[];
     if(reps)parts.push(metric('Reps',reps));
@@ -356,13 +355,9 @@
       };
       const currentRows = rows.filter(item => !isArchived(item));
       currentRows.sort((a,b)=>Number(a.sort_order)-Number(b.sort_order)||Date.parse(a.created_at||0)-Date.parse(b.created_at||0));
-      const selectedTerm = studentTerms.find(term => String(term.id) === requestedTermId);
-      const selectedTermMonth = selectedTerm?.start_date ? tehranJalaliMonthKey(selectedTerm.start_date) : '';
-      // Archive belongs to the selected Jalali calendar month, independent of the
-      // exercise's term_id. This keeps month 08 in Aban and month 09 in Azar.
-      const archivedRows = selectedTermMonth
-        ? allRows.filter(item => isArchived(item) && tehranJalaliMonthKey(item.created_at) === selectedTermMonth)
-        : [];
+      // Archive must stay inside the selected term. Group its past exercises by
+      // their actual Tehran dates; do not infer the archive month from term start_date.
+      const archivedRows = rows.filter(item => isArchived(item));
       const pendingCount = rows.filter(item => !item.is_completed).length;
       const completedCount = rows.length - pendingCount;
       const renderExercise = (x,index,total,allowMove=false) => {
