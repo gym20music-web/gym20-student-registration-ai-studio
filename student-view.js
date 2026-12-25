@@ -65,6 +65,22 @@
     const movement=canonicalExerciseMovement(text.replace(/[|,:;()[\]{}]+/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g,'').trim()||'تمرین');
     return {movement,reps,seconds};
   }
+  // Report-only volume rules: keep the coach's prescribed title visible,
+  // but calculate Handstand and Plank as timed work.
+  function reportExerciseVolume(parsed){
+    const movementKey=String(parsed?.movement||'').normalize('NFKC').toLocaleLowerCase().replace(/[\\s\\p{P}\\p{S}_-]/gu,'');
+    let reps=Number(parsed?.reps)||0,seconds=Number(parsed?.seconds)||0;
+    if(movementKey==='handstand'){
+      seconds=seconds>0?seconds*(reps>0?reps:1):reps;
+      reps=0;
+    }else if(movementKey==='plank'||movementKey==='forearmplank'){
+      seconds=seconds>0?seconds*(reps>0?reps:1):reps;
+      reps=0;
+    }else{
+      seconds=seconds*(reps>0?reps:1);
+    }
+    return {reps,seconds};
+  }
   function createStudentClient(){
     const baseHeaders={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
     const rpc=async(schema,name,args)=>{
@@ -657,7 +673,7 @@
       const stamp=Date.parse(item.created_at||'');
       const {movement,reps,seconds}=parseExerciseTitle(item.title);
       const metrics=(reps||seconds)?'<span class="exercise-metrics">'+(reps?'<span class="exercise-metric"><span class="exercise-unit">Reps&nbsp;</span><b class="exercise-number">'+esc(reps)+'</b></span>':'')+(reps&&seconds?'<span class="exercise-metric-separator">&nbsp;-&nbsp;</span>':'')+(seconds?'<span class="exercise-metric"><span class="exercise-unit">Sec&nbsp;</span><b class="exercise-number">'+esc(seconds)+'</b></span>':'')+'</span>':'';
-      return '<label class="exercise-row '+(done?'completed':'')+'" data-exercise-row="'+esc(item.id)+'" data-created-at="'+(Number.isFinite(stamp)?stamp:0)+'"><input type="checkbox" data-exercise-id="'+esc(item.id)+'" '+(done?'checked':'')+'>'+metrics+'<span class="exercise-title">&nbsp;'+esc(movement)+'</span><span class="exercise-checkmark">'+(done?'✓':'')+'</span></label>';
+      return '<label class="exercise-row '+(done?'completed':'')+'" data-exercise-row="'+esc(item.id)+'" data-created-at="'+(Number.isFinite(stamp)?stamp:0)+'" style="display:flex;flex-direction:row;direction:ltr;align-items:center;gap:6px;width:100%;min-width:0"><input type="checkbox" data-exercise-id="'+esc(item.id)+'" '+(done?'checked':'')+' style="order:0;flex:0 0 auto;margin:0"><span class="exercise-line" style="order:1;display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;white-space:nowrap;direction:ltr;overflow:hidden">'+metrics+'<span class="exercise-title" style="display:block;flex:1 1 auto;min-width:0;margin:0;font-size:10px;color:#fff;line-height:1.5;text-align:left;direction:ltr;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">&nbsp;'+esc(movement)+'</span></span><span class="exercise-checkmark" style="order:2;flex:0 0 auto">'+(done?'✓':'')+'</span></label>';
     }).join('');
   }
   function updateIndividualExerciseProgress(progress,total,done){
@@ -791,7 +807,7 @@
     const total=items.length,done=items.filter(item=>!!item.is_completed).length,pending=Math.max(0,total-done);
     const percent=total?Math.round(done/total*100):0;
     const fa=value=>new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(Number(value)||0);
-    const completedVolume=items.filter(item=>!!item.is_completed).reduce((sum,item)=>{const parsed=parseExerciseTitle(item.title),reps=Number(parsed.reps)||0,seconds=Number(parsed.seconds)||0;sum.reps+=reps;sum.seconds+=seconds*(reps>0?reps:1);return sum;},{reps:0,seconds:0});
+    const completedVolume=items.filter(item=>!!item.is_completed).reduce((sum,item)=>{const volume=reportExerciseVolume(parseExerciseTitle(item.title));sum.reps+=volume.reps;sum.seconds+=volume.seconds;return sum;},{reps:0,seconds:0});
     const movementStats=new Map();
     const movementKey=value=>{const key=String(value||'').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}_-]/gu,'');return key==='forearmplank'?'plank':key;};
     items.forEach(item=>{
@@ -799,7 +815,7 @@
       if(!key)return;
       const entry=movementStats.get(key)||{key,name,total:0,done:0,reps:0,seconds:0};
       entry.total++;
-      if(item.is_completed){entry.done++;const reps=Number(parsed.reps)||0,seconds=Number(parsed.seconds)||0;entry.reps+=reps;entry.seconds+=seconds*(reps>0?reps:1);}
+      if(item.is_completed){entry.done++;const volume=reportExerciseVolume(parsed);entry.reps+=volume.reps;entry.seconds+=volume.seconds;}
       movementStats.set(key,entry);
     });
     const movementEntries=Array.from(movementStats.values());
@@ -816,16 +832,14 @@
         ?Math.min(100,Math.max(0,Number(goalMetric.percent)||0))
         :(entry.total?Math.round(entry.done/entry.total*100):0);
       const isMartialMovement=['nunchaku','bo','katana','box'].includes(entry.key);
-      let volumeMarkup='';
-      const volumes=[];
+      const volumeParts=[];
+      if(entry.key!=='plank'&&entry.key!=='handstand'&&entry.reps>0)volumeParts.push(fa(entry.reps)+' REPS');
       if(entry.seconds>0){
         const minutes=(entry.seconds/60).toFixed(2).replace(/\.?0+$/,'');
-        volumeMarkup='<div class="g20-report-duration"><strong>'+fa(entry.seconds)+' SEC</strong><small>('+minutes+' MIN)</small></div>';
-      }else if(entry.key!=='plank'&&entry.key!=='handstand'&&entry.reps>0){
-        volumes.push(fa(entry.reps)+' REPS');
+        volumeParts.push(fa(entry.seconds)+' SEC ('+minutes+' MIN)');
       }
-      if(!volumeMarkup&&volumes.length)volumeMarkup='<small>'+volumes.join(' · ')+'</small>';
-      if(isMartialMovement)return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+fa(entry.done)+' انجام‌شده</b></div>'+(entry.seconds>0?volumeMarkup:'')+'</article>';
+      const volumeMarkup=volumeParts.length?'<small>'+volumeParts.join(' · ')+'</small>':'';
+      if(isMartialMovement)return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+fa(entry.done)+' انجام‌شده</b></div>'+volumeMarkup+'</article>';
       return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+fa(entry.done)+' انجام‌شده</b></div><div class="g20-report-track movement-progress"><span style="width:'+movementPercent+'%"></span></div>'+volumeMarkup+'</article>';
     };
     const findMovement=names=>names.map(name=>movementEntries.find(entry=>entry.key===movementKey(name))).filter(Boolean);
