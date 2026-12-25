@@ -103,7 +103,9 @@
       const persianName=item[3]||EXERCISE_PERSIAN_NAMES[name]||'';
       return heading+'<div class="gym20-ex-catalog-row"><input type="checkbox" data-catalog-exercise value="'+esc(name)+'"><span class="gym20-ex-catalog-name"><span class="gym20-ex-catalog-english">'+esc(name)+'</span><span class="gym20-ex-catalog-persian">'+esc(persianName)+'</span></span><input class="gym20-ex-catalog-value gym20-ex-reps" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Reps" aria-label="Repetitions for '+esc(name)+'"><input class="gym20-ex-catalog-value gym20-ex-hold" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Sec" aria-label="Seconds for '+esc(name)+'"></div>';
     }).join('');
-    return '<section id="gym20ExerciseCatalog" class="gym20-ex-catalog" aria-label="فهرست حرکات"><div class="gym20-ex-catalog-tools"><button type="button" class="gym20-ex-catalog-add-toggle">＋ افزودن حرکت جدید</button><div class="gym20-ex-catalog-add-form" hidden><select class="gym20-ex-catalog-category" aria-label="دسته حرکت"><option value="Arms">دست و بازو</option><option value="Chest & Shoulders">سینه و سرشانه</option><option value="Back">پشت و زیربغل</option><option value="Abs & Core">شکم و میان‌تنه</option><option value="Legs & Glutes">پا و باسن</option><option value="Dance">دنس</option><option value="Martial Arts">رزمی</option></select><input class="gym20-ex-catalog-new-name" maxlength="70" placeholder="Exercise name (English)" aria-label="نام انگلیسی حرکت"><input class="gym20-ex-catalog-new-fa" maxlength="70" placeholder="نام فارسی (اختیاری)" aria-label="نام فارسی حرکت"><button type="button" class="gym20-ex-catalog-save">ذخیره حرکت</button><small class="gym20-ex-catalog-add-feedback" aria-live="polite"></small></div></div><div class="gym20-ex-catalog-scroll">'+rows+'</div></section>';
+    const categoryOptions=[...new Set([...EXERCISE_CATALOG,...CUSTOM_EXERCISE_CATALOG].map(item=>item[0]))]
+      .map(category=>'<option value="'+esc(category)+'">'+esc(categoryNames[category]||category)+'</option>').join('');
+    return '<section id="gym20ExerciseCatalog" class="gym20-ex-catalog" aria-label="فهرست حرکات"><div class="gym20-ex-catalog-tools"><button type="button" class="gym20-ex-catalog-add-toggle">＋ افزودن حرکت جدید</button><div class="gym20-ex-catalog-add-form" hidden><select class="gym20-ex-catalog-category" aria-label="دسته حرکت">'+categoryOptions+'<option value="__new__">＋ دسته جدید</option></select><input class="gym20-ex-catalog-new-category" maxlength="50" placeholder="نام دسته جدید" aria-label="نام دسته جدید" hidden><input class="gym20-ex-catalog-new-name" maxlength="70" placeholder="Exercise name (English)" aria-label="نام انگلیسی حرکت"><input class="gym20-ex-catalog-new-fa" maxlength="70" placeholder="نام فارسی (اختیاری)" aria-label="نام فارسی حرکت"><button type="button" class="gym20-ex-catalog-save">ذخیره حرکت</button><small class="gym20-ex-catalog-add-feedback" aria-live="polite"></small></div></div><div class="gym20-ex-catalog-scroll">'+rows+'</div></section>';
   }
 
   function authContext() {
@@ -1017,20 +1019,33 @@
       window.setTimeout(()=>integrationObserver.disconnect(),15000);
     }
     const catalogScroll=catalogPicker?.querySelector('.gym20-ex-catalog-scroll');
-    const renderCatalogRows=()=>{if(!catalogScroll)return;const html=buildExerciseCatalogMarkup();const temp=document.createElement('div');temp.innerHTML=html;catalogScroll.innerHTML=temp.querySelector('.gym20-ex-catalog-scroll')?.innerHTML||'';};
+    const renderCatalogRows=(preferredCategory)=>{if(!catalogScroll)return;const html=buildExerciseCatalogMarkup();const temp=document.createElement('div');temp.innerHTML=html;catalogScroll.innerHTML=temp.querySelector('.gym20-ex-catalog-scroll')?.innerHTML||'';const categorySelect=catalogPicker?.querySelector('.gym20-ex-catalog-category'),freshSelect=temp.querySelector('.gym20-ex-catalog-category');if(categorySelect&&freshSelect){const selected=preferredCategory||categorySelect.value;categorySelect.innerHTML=freshSelect.innerHTML;if([...categorySelect.options].some(option=>option.value===selected))categorySelect.value=selected;}};
     const catalogAddToggle=catalogPicker?.querySelector('.gym20-ex-catalog-add-toggle');
     const catalogAddForm=catalogPicker?.querySelector('.gym20-ex-catalog-add-form');
     catalogAddToggle?.addEventListener('click',()=>{catalogAddForm.hidden=!catalogAddForm.hidden;});
+    catalogPicker?.querySelector('.gym20-ex-catalog-category')?.addEventListener('change',event=>{
+      const input=catalogPicker.querySelector('.gym20-ex-catalog-new-category');
+      const isNew=event.target.value==='__new__';
+      if(input){input.hidden=!isNew;if(isNew)input.focus();}
+    });
     catalogPicker?.querySelector('.gym20-ex-catalog-save')?.addEventListener('click',async()=>{
       const name=catalogPicker.querySelector('.gym20-ex-catalog-new-name')?.value.trim()||'';
       const persianName=catalogPicker.querySelector('.gym20-ex-catalog-new-fa')?.value.trim()||'';
-      const category=catalogPicker.querySelector('.gym20-ex-catalog-category')?.value||'Abs & Core';
+      const categorySelect=catalogPicker.querySelector('.gym20-ex-catalog-category');
+      const newCategoryInput=catalogPicker.querySelector('.gym20-ex-catalog-new-category');
       const feedback=catalogPicker.querySelector('.gym20-ex-catalog-add-feedback');
+      let category=categorySelect?.value||'Abs & Core';
+      if(category==='__new__'){
+        const requestedCategory=(newCategoryInput?.value||'').trim();
+        if(!requestedCategory){if(feedback)feedback.textContent='نام دسته جدید را وارد کنید.';newCategoryInput?.focus();return;}
+        if(requestedCategory.length>50){if(feedback)feedback.textContent='نام دسته حداکثر ۵۰ نویسه باشد.';return;}
+        category=[...EXERCISE_CATALOG,...CUSTOM_EXERCISE_CATALOG].map(x=>x[0]).find(x=>x.toLocaleLowerCase()===requestedCategory.toLocaleLowerCase())||requestedCategory;
+      }
       if(!/^[A-Za-z][A-Za-z0-9 &'()/+-]{1,68}$/.test(name)){if(feedback)feedback.textContent='نام انگلیسی معتبر وارد کنید.';return;}
       if([...EXERCISE_CATALOG,...CUSTOM_EXERCISE_CATALOG].some(x=>x[1].toLowerCase()===name.toLowerCase())){if(feedback)feedback.textContent='این حرکت از قبل وجود دارد.';return;}
       const next=[...CUSTOM_EXERCISE_CATALOG,[category,name,0]];
       try{const {error}=await db().from('site_settings').upsert({key:'exercise_catalog',value:next.map(x=>({category:x[0],name:x[1],persianName:x[1]===name?persianName:(CUSTOM_EXERCISE_CATALOG.find(y=>y[1]===x[1])?.[3]||'')}))},{onConflict:'key'});if(error)throw error;
-        CUSTOM_EXERCISE_CATALOG=next.map(x=>[x[0],x[1],0,x[1]===name?persianName:(CUSTOM_EXERCISE_CATALOG.find(y=>y[1]===x[1])?.[3]||'')]);renderCatalogRows();catalogPicker.querySelector('.gym20-ex-catalog-new-name').value='';catalogPicker.querySelector('.gym20-ex-catalog-new-fa').value='';if(feedback)feedback.textContent='حرکت ذخیره شد ✓';
+        CUSTOM_EXERCISE_CATALOG=next.map(x=>[x[0],x[1],0,x[1]===name?persianName:(CUSTOM_EXERCISE_CATALOG.find(y=>y[1]===x[1])?.[3]||'')]);renderCatalogRows(category);categorySelect.value=category;if(newCategoryInput)newCategoryInput.value='';catalogPicker.querySelector('.gym20-ex-catalog-new-name').value='';catalogPicker.querySelector('.gym20-ex-catalog-new-fa').value='';if(feedback)feedback.textContent='حرکت ذخیره شد ✓';
       }catch(e){if(feedback)feedback.textContent=e.message||'ذخیره حرکت ناموفق بود.';}
     });
     (async()=>{try{const {data,error}=await db().from('site_settings').select('value').eq('key','exercise_catalog').maybeSingle();if(error)throw error;const list=Array.isArray(data?.value)?data.value:[];CUSTOM_EXERCISE_CATALOG=list.filter(x=>x&&typeof x.name==='string'&&typeof x.category==='string').map(x=>[x.category,x.name,0,String(x.persianName||'')]);renderCatalogRows();}catch(e){console.warn('GYM20 custom exercise catalog unavailable',e);}})();
