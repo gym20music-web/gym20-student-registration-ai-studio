@@ -55,10 +55,9 @@
       if(trailing){setReps(trailing[1]);text=text.slice(0,trailing.index).trim();}
     }
     const movement=canonicalExerciseMovement(text.replace(/[|,:;()[\]{}]+/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g,'').trim()||'تمرین');
-    // New paired values use an explicit marker; unmarked rows retain legacy decoding.
+    // Preserve the labeled order: Reps always means repetitions and Sec always means seconds.
     if(reps&&seconds){
       if(mode==='storage')return '[G20V2] Reps '+reps+' - Sec '+seconds+' '+movement;
-      if(!isV2&&mode==='display')return 'Reps '+seconds+' - Sec '+reps+' '+movement;
       return 'Reps '+reps+' - Sec '+seconds+' '+movement;
     }
     return (reps?'Reps '+reps+' ':'')+(seconds?'Sec '+seconds+' ':'')+movement;
