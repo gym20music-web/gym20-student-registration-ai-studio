@@ -835,7 +835,7 @@
       const volumeParts=[];
       if(entry.key!=='plank'&&entry.key!=='handstand'&&entry.reps>0)volumeParts.push(fa(entry.reps)+' REPS');
       if(entry.seconds>0){
-        const minutes=(entry.seconds/60).toFixed(2).replace(/\\.?0+$/,'');
+        const minutes=(entry.seconds/60).toFixed(2).replace(/\.?0+$/,'');
         volumeParts.push(fa(entry.seconds)+' SEC ('+minutes+' MIN)');
       }
       const volumeMarkup=volumeParts.length?'<small>'+volumeParts.join(' · ')+'</small>':'';
