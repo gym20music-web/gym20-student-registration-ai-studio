@@ -19,6 +19,13 @@
     };
     return aliases[key]||clean;
   }
+  function formatCatalogExerciseTitle(movement,repsValue,secondsValue){
+    const normalize=value=>String(value??'').replace(/[۰-۹٠-٩]/g,ch=>{const fa='۰۱۲۳۴۵۶۷۸۹',ar='٠١٢٣٤٥٦٧٨٩';return String(fa.indexOf(ch)>=0?fa.indexOf(ch):ar.indexOf(ch));}).replace(/[^0-9]/g,'').slice(0,4);
+    const reps=normalize(repsValue),seconds=normalize(secondsValue);
+    const cleanMovement=formatExerciseTitle(String(movement??'').trim(),'input')||'تمرین';
+    if(reps&&seconds)return '[G20V2] Reps '+Number(reps)+' - Sec '+Number(seconds)+' '+cleanMovement;
+    return formatExerciseTitle(cleanMovement+(reps?' — '+reps+' Reps':'')+(seconds?' — '+seconds+' Sec':''),'storage');
+  }
   function formatExerciseTitle(rawTitle, mode='display'){
     const normalizeDigits=value=>String(value??'').replace(/[۰-۹٠-٩]/g,ch=>{const fa='۰۱۲۳۴۵۶۷۸۹',ar='٠١٢٣٤٥٦٧٨٩';return String(fa.indexOf(ch)>=0?fa.indexOf(ch):ar.indexOf(ch));});
     const raw=String(rawTitle??'');
@@ -456,10 +463,10 @@
     const input=$('gym20ExerciseInput'),button=$('gym20ExerciseAdd'),picker=$('gym20ExerciseCatalog');
     const selectedRows=picker?Array.from(picker.querySelectorAll('[data-catalog-exercise]:checked')):[];
     const titles=selectedRows.length?selectedRows.map(check=>{
-      const row=check.closest('.gym20-ex-catalog-row'),reps=String(row?.querySelector('.gym20-ex-reps')?.value||'').trim(),hold=String(row?.querySelector('.gym20-ex-hold')?.value||'').trim();
-      return check.value+(reps?' — '+reps+' Reps':'')+(hold?' — '+hold+' Sec':'');
+      const row=check.closest('.gym20-ex-catalog-row'),reps=row?.querySelector('.gym20-ex-reps')?.value||'',hold=row?.querySelector('.gym20-ex-hold')?.value||'';
+      return formatCatalogExerciseTitle(check.value,reps,hold);
     }):((input?.value||'').trim()?[(input.value||'').trim()]:[]);
-    for(let i=0;i<titles.length;i++)titles[i]=formatExerciseTitle(titles[i],'storage');
+    for(let i=0;i<titles.length;i++)if(!/^\\s*\\[G20V2\\]/i.test(titles[i]))titles[i]=formatExerciseTitle(titles[i],'storage');
     const context=getIntegratedStudentContext();
     const selectedStudentId=String(context.studentId||$('gym20ExerciseStudentSelect')?.value||currentStudentId||'');
     if(!selectedStudentId){say('ابتدا هنرجو را از بخش هنرجویان و ترم‌ها انتخاب کنید.',true);$('gym20ExerciseStudentSelect')?.focus();return;}
