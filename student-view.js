@@ -65,6 +65,22 @@
     const movement=canonicalExerciseMovement(text.replace(/[|,:;()[\]{}]+/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g,'').trim()||'تمرین');
     return {movement,reps,seconds};
   }
+  // Report-only volume rules: keep the coach's prescribed title visible,
+  // but calculate Handstand and Plank as timed work.
+  function reportExerciseVolume(parsed){
+    const movementKey=String(parsed?.movement||'').normalize('NFKC').toLocaleLowerCase().replace(/[\\s\\p{P}\\p{S}_-]/gu,'');
+    let reps=Number(parsed?.reps)||0,seconds=Number(parsed?.seconds)||0;
+    if(movementKey==='handstand'){
+      seconds=seconds>0?seconds*(reps>0?reps:1):reps;
+      reps=0;
+    }else if(movementKey==='plank'||movementKey==='forearmplank'){
+      seconds=seconds*(reps>0?reps:1);
+      reps=0;
+    }else{
+      seconds=seconds*(reps>0?reps:1);
+    }
+    return {reps,seconds};
+  }
   function createStudentClient(){
     const baseHeaders={apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
     const rpc=async(schema,name,args)=>{
@@ -791,7 +807,7 @@
     const total=items.length,done=items.filter(item=>!!item.is_completed).length,pending=Math.max(0,total-done);
     const percent=total?Math.round(done/total*100):0;
     const fa=value=>new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(Number(value)||0);
-    const completedVolume=items.filter(item=>!!item.is_completed).reduce((sum,item)=>{const parsed=parseExerciseTitle(item.title),reps=Number(parsed.reps)||0,seconds=Number(parsed.seconds)||0;sum.reps+=reps;sum.seconds+=seconds*(reps>0?reps:1);return sum;},{reps:0,seconds:0});
+    const completedVolume=items.filter(item=>!!item.is_completed).reduce((sum,item)=>{const volume=reportExerciseVolume(parseExerciseTitle(item.title));sum.reps+=volume.reps;sum.seconds+=volume.seconds;return sum;},{reps:0,seconds:0});
     const movementStats=new Map();
     const movementKey=value=>{const key=String(value||'').normalize('NFKC').toLocaleLowerCase().replace(/[\s\p{P}\p{S}_-]/gu,'');return key==='forearmplank'?'plank':key;};
     items.forEach(item=>{
@@ -799,7 +815,7 @@
       if(!key)return;
       const entry=movementStats.get(key)||{key,name,total:0,done:0,reps:0,seconds:0};
       entry.total++;
-      if(item.is_completed){entry.done++;const reps=Number(parsed.reps)||0,seconds=Number(parsed.seconds)||0;entry.reps+=reps;entry.seconds+=seconds*(reps>0?reps:1);}
+      if(item.is_completed){entry.done++;const volume=reportExerciseVolume(parsed);entry.reps+=volume.reps;entry.seconds+=volume.seconds;}
       movementStats.set(key,entry);
     });
     const movementEntries=Array.from(movementStats.values());
