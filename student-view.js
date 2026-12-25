@@ -74,7 +74,7 @@
       seconds=seconds>0?seconds*(reps>0?reps:1):reps;
       reps=0;
     }else if(movementKey==='plank'||movementKey==='forearmplank'){
-      seconds=seconds*(reps>0?reps:1);
+      seconds=seconds>0?seconds*(reps>0?reps:1):reps;
       reps=0;
     }else{
       seconds=seconds*(reps>0?reps:1);
