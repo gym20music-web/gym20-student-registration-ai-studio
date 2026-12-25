@@ -299,7 +299,8 @@
         '<option value="'+esc(t.id)+'">'+esc(t.term_name)+(t.status==='active'?' · فعال':'')+'</option>'
       ).join('') : '<option value="">ترمی برای این هنرجو ثبت نشده</option>';
       studentTerms = uniqueTerms;
-      const preferred = uniqueTerms.find(t=>t.status==='active') || uniqueTerms[0];
+      const integratedTermId=String($('stTerm')?.value||window.gym20SelectedStudentContext?.termId||'');
+      const preferred = uniqueTerms.find(t=>String(t.id)===integratedTermId) || uniqueTerms.find(t=>t.status==='active') || uniqueTerms[0];
       currentTermId = preferred ? String(preferred.id) : '';
       termSelect.value = currentTermId;
       termSelect.disabled = !uniqueTerms.length;
@@ -320,8 +321,25 @@
     if(requestedStudentId)ensureExerciseStudentOption(select,requestedStudentId,context.studentName);
     const contextTermId=String(context.termId||'');
     const termSelect=$('gym20ExerciseTermSelect');
-    if(contextTermId&&Array.from(termSelect?.options||[]).some(option=>String(option.value)===contextTermId))termSelect.value=contextTermId;
-    const requestedTermId=String(termSelect?.value||''),revision=selectionRevision;
+    const integratedTermSelect=$('stTerm');
+    // The visible student-term picker is authoritative. The exercise module's
+    // legacy selector can otherwise retain a previous term and show its archive.
+    const authoritativeTermId=String(integratedTermSelect?.value||contextTermId||'');
+    const revision=selectionRevision;
+    if(authoritativeTermId&&termSelect&&!Array.from(termSelect.options).some(option=>String(option.value)===authoritativeTermId)){
+      await loadStudentTermsForExercises(requestedStudentId,Array.isArray(context.terms)?context.terms:null);
+      if(revision!==selectionRevision||String(select.value||'')!==requestedStudentId)return;
+    }
+    if(authoritativeTermId){
+      if(Array.from(termSelect?.options||[]).some(option=>String(option.value)===authoritativeTermId))termSelect.value=authoritativeTermId;
+      else{
+        currentTermId='';
+        list.innerHTML='<p class="hint">ترم انتخاب‌شده در فهرست تمرین‌ها پیدا نشد؛ ترم‌ها را دوباره بارگذاری کنید.</p>';
+        say('ترم انتخاب‌شده با فهرست تمرین‌ها همگام نیست.',true);
+        return;
+      }
+    }else if(contextTermId&&Array.from(termSelect?.options||[]).some(option=>String(option.value)===contextTermId))termSelect.value=contextTermId;
+    const requestedTermId=String(termSelect?.value||'');
     currentStudentId = requestedStudentId;
     if (!currentStudentId) {
       list.innerHTML = '';
