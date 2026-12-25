@@ -55,6 +55,8 @@
       if(leading&&Number(leading[1])<=1000){setReps(leading[1]);text=leading[2].trim();}
       else if(trailing&&Number(trailing[2])<=1000){setReps(trailing[2]);text=trailing[1].trim();}
     }
+    // Paired legacy titles store the two numeric values in reversed label order.
+    if(reps&&seconds){const originalReps=reps;reps=seconds;seconds=originalReps;}
     const movement=canonicalExerciseMovement(text.replace(/[|,:;()[\]{}]+/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g,'').trim()||'تمرین');
     return {movement,reps,seconds};
   }
