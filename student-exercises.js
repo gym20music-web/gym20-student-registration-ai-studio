@@ -19,9 +19,11 @@
     };
     return aliases[key]||clean;
   }
-  function formatExerciseTitle(rawTitle){
+  function formatExerciseTitle(rawTitle, mode='display'){
     const normalizeDigits=value=>String(value??'').replace(/[۰-۹٠-٩]/g,ch=>{const fa='۰۱۲۳۴۵۶۷۸۹',ar='٠١٢٣٤٥٦٧٨٩';return String(fa.indexOf(ch)>=0?fa.indexOf(ch):ar.indexOf(ch));});
-    let text=normalizeDigits(rawTitle).replace(/[–—]/g,' ').replace(/\s+/g,' ').trim();
+    const raw=String(rawTitle??'');
+    const isV2=/^\s*\[G20V2\]\s*/i.test(raw);
+    let text=normalizeDigits(raw.replace(/^\s*\[G20V2\]\s*/i,'')).replace(/[–—]/g,' ').replace(/\s+/g,' ').trim();
     let reps='',seconds='';
     const setReps=value=>{if(!reps&&Number(value)>0)reps=String(Number(value));};
     const setSeconds=value=>{if(!seconds&&Number(value)>0)seconds=String(Number(value));};
@@ -46,8 +48,12 @@
       if(trailing){setReps(trailing[1]);text=text.slice(0,trailing.index).trim();}
     }
     const movement=canonicalExerciseMovement(text.replace(/[|,:;()[\]{}]+/g,' ').replace(/\s+/g,' ').replace(/^[\s\-–—]+|[\s\-–—]+$/g,'').trim()||'تمرین');
-    // Store paired values in the legacy raw order; admin/student parsers normalize them for display.
-    if(reps&&seconds)return 'Reps '+seconds+' - Sec '+reps+' '+movement;
+    // New paired values use an explicit marker; unmarked rows retain legacy decoding.
+    if(reps&&seconds){
+      if(mode==='storage')return '[G20V2] Reps '+reps+' - Sec '+seconds+' '+movement;
+      if(!isV2&&mode==='display')return 'Reps '+seconds+' - Sec '+reps+' '+movement;
+      return 'Reps '+reps+' - Sec '+seconds+' '+movement;
+    }
     return (reps?'Reps '+reps+' ':'')+(seconds?'Sec '+seconds+' ':'')+movement;
   }
   function highlightExerciseTitle(rawTitle){
@@ -453,7 +459,7 @@
       const row=check.closest('.gym20-ex-catalog-row'),reps=String(row?.querySelector('.gym20-ex-reps')?.value||'').trim(),hold=String(row?.querySelector('.gym20-ex-hold')?.value||'').trim();
       return check.value+(reps?' — '+reps+' Reps':'')+(hold?' — '+hold+' Sec':'');
     }):((input?.value||'').trim()?[(input.value||'').trim()]:[]);
-    for(let i=0;i<titles.length;i++)titles[i]=formatExerciseTitle(titles[i]);
+    for(let i=0;i<titles.length;i++)titles[i]=formatExerciseTitle(titles[i],'storage');
     const context=getIntegratedStudentContext();
     const selectedStudentId=String(context.studentId||$('gym20ExerciseStudentSelect')?.value||currentStudentId||'');
     if(!selectedStudentId){say('ابتدا هنرجو را از بخش هنرجویان و ترم‌ها انتخاب کنید.',true);$('gym20ExerciseStudentSelect')?.focus();return;}
@@ -547,7 +553,7 @@
     const field=overlay.querySelector('#gym20ExerciseEditInput');
     const preview=overlay.querySelector('#gym20ExerciseEditPreview');
     field.value=String(currentTitle||'');
-    const updatePreview=()=>{preview.textContent=formatExerciseTitle(field.value.trim())||'—';};
+    const updatePreview=()=>{preview.textContent=formatExerciseTitle(field.value.trim(),'input')||'—';};
     updatePreview();
     const edited=await new Promise(resolve=>{
       let settled=false;
@@ -561,7 +567,7 @@
     });
     if(edited===null)return;
     if(!edited.trim()){say('عنوان تمرین نمی‌تواند خالی باشد.',true);return;}
-    const title=formatExerciseTitle(edited.trim());
+    const title=formatExerciseTitle(edited.trim(),'storage');
     if(title.length>120){say('عنوان تمرین حداکثر ۱۲۰ نویسه باشد.',true);return;}
     try{
       const {error}=await db().from('student_exercises').update({title}).eq('id',id).eq('student_id',currentStudentId);
