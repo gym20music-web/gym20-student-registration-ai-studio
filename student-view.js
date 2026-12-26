@@ -834,7 +834,7 @@
       sum.reps+=entry.reps;
       sum.seconds+=entry.seconds;
       return sum;
-    },{key:'pullup',name:'Pull-Up',total:0,done:0,reps:0,seconds:0}):null;
+    },{key:'pullup',name:'Pull-Up',total:0,done:0,reps:0,seconds:0,isPullUpAggregate:true}):null;
     const reportGoalMetrics=Array.isArray(reportData?.metrics)?reportData.metrics:[];
     const goalIdByMovementKey={pullup:'pullups',pushup:'pushups',handstandpushup:'handstand_pushups',squat:'squats',handstand:'handstand',plank:'plank'};
     const goalMetricForMovement=entry=>{
@@ -849,14 +849,15 @@
         :(entry.total?Math.round(entry.done/entry.total*100):0);
       const isMartialMovement=['nunchaku','bo','katana','box'].includes(entry.key);
       const volumeParts=[];
-      if(entry.key!=='plank'&&entry.key!=='handstand'&&entry.reps>0)volumeParts.push(fa(entry.reps)+' REPS');
+      if(!entry.isPullUpAggregate&&entry.key!=='plank'&&entry.key!=='handstand'&&entry.reps>0)volumeParts.push(fa(entry.reps)+' REPS');
       if(entry.seconds>0){
         const minutes=(entry.seconds/60).toFixed(2).replace(/\.?0+$/,'');
         volumeParts.push(fa(entry.seconds)+' SEC ('+minutes+' MIN)');
       }
       const volumeMarkup=volumeParts.length?'<small>'+volumeParts.join(' · ')+'</small>':'';
-      if(isMartialMovement)return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+fa(entry.done)+' انجام‌شده</b></div>'+volumeMarkup+'</article>';
-      return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+fa(entry.done)+' انجام‌شده</b></div><div class="g20-report-track movement-progress"><span style="width:'+movementPercent+'%"></span></div>'+volumeMarkup+'</article>';
+      const headlineMetric=entry.isPullUpAggregate?fa(entry.reps)+' REPS':fa(entry.done)+' انجام‌شده';
+      if(isMartialMovement)return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+headlineMetric+'</b></div>'+volumeMarkup+'</article>';
+      return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+headlineMetric+'</b></div><div class="g20-report-track movement-progress"><span style="width:'+movementPercent+'%"></span></div>'+volumeMarkup+'</article>';
     };
     const findMovement=names=>names.map(name=>movementKey(name)==='pullup'?pullUpAggregate:movementEntries.find(entry=>entry.key===movementKey(name))).filter(Boolean);
     const mainMovementNames=['Pull-Up','Push-Up','Handstand','Handstand Push-Up','Handstand Hold','Plank','Superman / Prone Back Extension','Squat'];
