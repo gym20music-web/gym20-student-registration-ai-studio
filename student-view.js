@@ -819,6 +819,22 @@
       movementStats.set(key,entry);
     });
     const movementEntries=Array.from(movementStats.values());
+    // Aggregate the nine pull-up family movements only for the main report row.
+    // Keep movementEntries untouched so the detailed report still lists every
+    // original movement and its own completed count and volume.
+    const pullUpVariantKeys=new Set([
+      'pullup','widegrippullup','neutralgrippullup','explosivepullup',
+      'scapularpullup','chinup','closegripchinup','commandopullup',
+      'australianpullup'
+    ]);
+    const pullUpVariants=movementEntries.filter(entry=>pullUpVariantKeys.has(entry.key));
+    const pullUpAggregate=pullUpVariants.length?pullUpVariants.reduce((sum,entry)=>{
+      sum.total+=entry.total;
+      sum.done+=entry.done;
+      sum.reps+=entry.reps;
+      sum.seconds+=entry.seconds;
+      return sum;
+    },{key:'pullup',name:'Pull-Up',total:0,done:0,reps:0,seconds:0}):null;
     const reportGoalMetrics=Array.isArray(reportData?.metrics)?reportData.metrics:[];
     const goalIdByMovementKey={pullup:'pullups',pushup:'pushups',handstandpushup:'handstand_pushups',squat:'squats',handstand:'handstand',plank:'plank'};
     const goalMetricForMovement=entry=>{
@@ -842,7 +858,7 @@
       if(isMartialMovement)return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+fa(entry.done)+' انجام‌شده</b></div>'+volumeMarkup+'</article>';
       return '<article class="g20-report-progress-row"><div class="g20-report-metric-head"><strong>'+esc(entry.name)+'</strong><b>'+fa(entry.done)+' انجام‌شده</b></div><div class="g20-report-track movement-progress"><span style="width:'+movementPercent+'%"></span></div>'+volumeMarkup+'</article>';
     };
-    const findMovement=names=>names.map(name=>movementEntries.find(entry=>entry.key===movementKey(name))).filter(Boolean);
+    const findMovement=names=>names.map(name=>movementKey(name)==='pullup'?pullUpAggregate:movementEntries.find(entry=>entry.key===movementKey(name))).filter(Boolean);
     const mainMovementNames=['Pull-Up','Push-Up','Handstand','Handstand Push-Up','Handstand Hold','Plank','Superman / Prone Back Extension','Squat'];
     const martialMovementNames=['Nunchaku','Bo','Katana','Box'];
     const mainMovementRows=findMovement(mainMovementNames).map(renderMovementProgress).join('');
