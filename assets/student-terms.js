@@ -1486,7 +1486,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
         byVersion=data||[];
       }
       const sessionRows=Array.from(new Map([...(byTerm||[]),...byVersion].map(row=>[String(row.id),row])).values());
-      if(sessionRows.some(row=>String(row.term_id||'')!==termId||!versionIds.includes(String(row.schedule_version_id||'')))){
+      if(sessionRows.some(row=>String(row.term_id||'')!==termId||(row.schedule_version_id&&!versionIds.includes(String(row.schedule_version_id))))){
         throw Error('جلسه‌ای خارج از محدودهٔ همین ترم به نسخه‌های آن متصل است؛ برای جلوگیری از حذف اطلاعات دیگران، عملیات متوقف شد.');
       }
       const sessionIds=sessionRows.map(row=>String(row.id)).filter(Boolean);
