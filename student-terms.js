@@ -1536,7 +1536,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     if(!sorted.length){$('stDraftTable').innerHTML='<p class="st-muted">هنوز جلسه‌ای برای این ترم ثبت نشده است؛ از دکمه «انتخاب جلسات از تقویم» بالای صفحه استفاده کن.</p>';return;}
     $('stDraftTable').innerHTML='<div class="st-sessions-grid">'+sorted.map((r,i)=>{
       const state=sessionState(r),isoDate=localDate(r.starts_at),weekday=weekdayFa(isoDate),n=r.session_number;
-      return '<article data-session-number="'+n+'" class="st-session-card '+state.cls+'"><div class="st-session-head"><button type="button" class="st-session-calendar" data-calendar="stSessionDate'+n+'" aria-label="ویرایش تاریخ جلسه '+fa(n)+'" title="ویرایش تاریخ"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01"/></svg></button><strong>جلسه <span class="st-session-number">'+enNum(n)+'</span></strong><span class="st-session-state '+state.cls+'">'+state.label+'</span><button class="st-btn danger st-row-delete" type="button" data-del="'+i+'" aria-label="حذف جلسه '+fa(n)+'" title="حذف جلسه"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="st-session-fields st-session-fields-modern" style="display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;direction:rtl!important;gap:4px!important;align-items:flex-end!important;width:100%!important;min-width:0!important;box-sizing:border-box!important"><div class="st-session-weekday" aria-label="روز" style="display:flex!important;flex:1 1 0%!important;width:0!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;overflow:hidden!important"><span class="st-session-weekday-label">روز</span><strong class="st-session-weekday-value">'+esc(weekday)+'</strong></div><label class="st-session-field" style="display:flex!important;flex:1 1 0%!important;width:0!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;flex-direction:column!important;gap:3px!important;white-space:nowrap!important">تاریخ<input id="stSessionDate'+n+'" class="st-table-input st-date-input" data-date="'+n+'" value="'+jalaliInput(isoDate)+'" data-jalali-date aria-label="تاریخ جلسه"></label><label class="st-session-field" style="display:flex!important;flex:1 1 0%!important;width:0!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;flex-direction:column!important;gap:3px!important;white-space:nowrap!important">ساعت کلاس<input class="st-table-input st-time-input" type="text" lang="en" dir="ltr" inputmode="none" autocomplete="off" maxlength="5" readonly aria-haspopup="dialog" placeholder="22:57" data-time="'+n+'" value="'+localTime(r.starts_at)+'" aria-label="ساعت کلاس"></label><label class="st-session-field" style="display:flex!important;flex:1 1 0%!important;width:0!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;flex-direction:column!important;gap:3px!important;white-space:nowrap!important">مربی<input type="hidden" data-coach="'+n+'" value="'+esc(r.coach_name==='بهروز'?'بهروز':'هانیه')+'"><button type="button" class="st-coach-swipe" data-coach-swipe="'+n+'" aria-label="تغییر مربی با کشیدن به چپ یا راست"><span class="st-coach-swipe-name">'+esc(r.coach_name==='بهروز'?'بهروز':'هانیه')+'</span></button></label></div></article>';
+      return '<article data-session-number="'+n+'" class="st-session-card '+state.cls+'"><div class="st-session-head"><button type="button" class="st-session-calendar" data-calendar="stSessionDate'+n+'" aria-label="ویرایش تاریخ جلسه '+fa(n)+'" title="ویرایش تاریخ"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01"/></svg></button><strong>جلسه <span class="st-session-number">'+enNum(n)+'</span></strong><span class="st-session-state '+state.cls+'">'+state.label+'</span><button class="st-btn danger st-row-delete" type="button" data-del="'+i+'" aria-label="حذف جلسه '+fa(n)+'" title="حذف جلسه"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="st-session-fields st-session-fields-modern"><div class="st-session-weekday" aria-label="روز"><span class="st-session-weekday-label">روز</span><strong class="st-session-weekday-value">'+esc(weekday)+'</strong></div><label class="st-session-field">تاریخ<input id="stSessionDate'+n+'" class="st-table-input st-date-input" data-date="'+n+'" value="'+jalaliInput(isoDate)+'" data-jalali-date aria-label="تاریخ جلسه"></label><label class="st-session-field">ساعت کلاس<input class="st-table-input st-time-input" type="text" lang="en" dir="ltr" inputmode="none" autocomplete="off" maxlength="5" readonly aria-haspopup="dialog" placeholder="22:57" data-time="'+n+'" value="'+localTime(r.starts_at)+'" aria-label="ساعت کلاس"></label><label class="st-session-field">مربی<input type="hidden" data-coach="'+n+'" value="'+esc(r.coach_name==='بهروز'?'بهروز':'هانیه')+'"><button type="button" class="st-coach-swipe" data-coach-swipe="'+n+'" aria-label="تغییر مربی با کشیدن به چپ یا راست"><span class="st-coach-swipe-name">'+esc(r.coach_name==='بهروز'?'بهروز':'هانیه')+'</span></button></label></div></article>';
     }).join('')+'</div>';
     bindJalaliDates($('stDraftTable'));
     initTermCalendars($('stDraftTable'));
@@ -2746,57 +2746,73 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   style.id='stAdminSessionSingleRowFinal';
   style.textContent=`
     html body #stDraftTable .st-session-fields.st-session-fields-modern{
-      display:flex!important;
-      flex-direction:row!important;
-      flex-wrap:nowrap!important;
-      direction:rtl!important;
-      gap:5px!important;
-      align-items:flex-end!important;
-      justify-content:space-between!important;
-      width:100%!important;
-      min-width:0!important;
+      display:grid!important;
+      grid-template-columns:minmax(0,.82fr) minmax(0,1.38fr) minmax(0,.86fr) minmax(0,1fr)!important;
+      direction:rtl!important;gap:6px!important;align-items:stretch!important;
+      width:100%!important;min-width:0!important;box-sizing:border-box!important;
     }
-    html body #stDraftTable .st-session-fields.st-session-fields-modern>*{
-      display:flex!important;
-      flex:1 1 0!important;
-      flex-direction:column!important;
-      min-width:0!important;
-      max-width:none!important;
-      width:0!important;
-      margin:0!important;
-      box-sizing:border-box!important;
+    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-weekday,
+    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field{
+      display:flex!important;flex-direction:column!important;justify-content:flex-end!important;
+      align-items:stretch!important;box-sizing:border-box!important;width:100%!important;
+      min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;
+      gap:4px!important;font-size:9px!important;line-height:1.35!important;white-space:nowrap!important;
     }
     html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-weekday{
-      height:29px!important;min-height:29px!important;max-height:29px!important;
-      padding:0 3px!important;display:flex!important;flex-direction:column!important;
-      align-items:center!important;justify-content:center!important;gap:0!important;
-      overflow:hidden!important;
-    }
-    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field{
-      display:flex!important;flex-direction:column!important;gap:3px!important;
-      height:auto!important;min-height:0!important;max-height:none!important;
-      font-size:8px!important;line-height:1.35!important;white-space:nowrap!important;
-    }
-    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field input,
-    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field .st-coach-swipe,
-    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field .st-custom-select-trigger{
-      width:100%!important;min-width:0!important;max-width:100%!important;
-      height:29px!important;min-height:29px!important;max-height:29px!important;
-      box-sizing:border-box!important;padding:2px 3px!important;
-      font-size:8px!important;text-align:center!important;
+      height:49px!important;min-height:49px!important;max-height:49px!important;
+      justify-content:space-between!important;padding:2px 5px!important;
+      border:1px solid #39475b!important;border-radius:7px!important;
+      background:linear-gradient(145deg,#232732,#15181f)!important;
+      color:#aeb9c8!important;text-align:center!important;overflow:hidden!important;
     }
     html body #stDraftTable .st-session-fields.st-session-fields-modern .st-session-weekday-label{
-      display:none!important;
+      display:block!important;height:14px!important;line-height:14px!important;
+      font-size:9px!important;text-align:center!important;color:#aeb9c8!important;
     }
     html body #stDraftTable .st-session-fields.st-session-fields-modern .st-session-weekday-value{
-      height:auto!important;font-size:9px!important;line-height:1.2!important;
+      display:flex!important;align-items:center!important;justify-content:center!important;
+      width:100%!important;height:25px!important;min-width:0!important;
+      font-size:10px!important;line-height:1.2!important;font-weight:800!important;
+      color:#f1d9a7!important;white-space:nowrap!important;
+    }
+    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>input,
+    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>.st-coach-swipe,
+    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>.st-custom-select,
+    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>select,
+    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>.st-custom-select>.st-custom-select-trigger{
+      display:flex!important;align-items:center!important;justify-content:center!important;
+      box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
+      height:31px!important;min-height:31px!important;max-height:31px!important;
+      margin:0!important;padding:3px 5px!important;border-radius:7px!important;
+      font-size:9px!important;line-height:1.2!important;text-align:center!important;
+    }
+    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>[data-jalali-date]{
+      direction:ltr!important;text-align:center!important;font-family:Vazirmatn,Arial,sans-serif!important;
+      font-size:9px!important;font-weight:700!important;letter-spacing:-.2px!important;
+      font-variant-numeric:tabular-nums!important;white-space:nowrap!important;
+    }
+    html body #stDraftTable .st-session-fields.st-session-fields-modern .st-time-input{
+      direction:ltr!important;text-align:center!important;font-size:10px!important;
+      font-variant-numeric:tabular-nums!important;letter-spacing:0!important;
+    }
+    html body #stDraftTable .st-session-fields.st-session-fields-modern .st-coach-swipe-name,
+    html body #stDraftTable .st-session-fields.st-session-fields-modern .st-custom-value{
+      display:block!important;max-width:100%!important;overflow:hidden!important;
+      text-overflow:ellipsis!important;white-space:nowrap!important;font-size:9px!important;line-height:1.2!important;
     }
     @media(max-width:390px){
-      html body #stDraftTable .st-session-fields.st-session-fields-modern{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important}
-      html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field{font-size:7px!important}
-      html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field input,
-      html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field .st-coach-swipe,
-      html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field .st-custom-select-trigger{font-size:7px!important;padding:2px!important}
+      html body #stDraftTable .st-session-fields.st-session-fields-modern{
+        grid-template-columns:minmax(0,.78fr) minmax(0,1.32fr) minmax(0,.84fr) minmax(0,.94fr)!important;gap:4px!important;
+      }
+      html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field{font-size:8px!important}
+      html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>input,
+      html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>.st-coach-swipe,
+      html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>.st-custom-select-trigger{
+        padding:2px!important;font-size:8px!important;
+      }
+      html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>[data-jalali-date]{
+        font-size:8px!important;letter-spacing:-.3px!important;
+      }
     }
   `;
   document.head.appendChild(style);
