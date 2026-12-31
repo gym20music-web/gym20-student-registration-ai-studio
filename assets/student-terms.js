@@ -1580,7 +1580,6 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   }
   function initManualMultiCalendar(root){
     const openCalendar=trigger=>{
-      trigger.addEventListener('click',()=>{
         const startDate=gregorianInput($('stStart').value),endDate=gregorianInput($('stEnd').value);
         const storedStart=String(S.term?.start_date||'').slice(0,10),storedEnd=String(S.term?.end_date||'').slice(0,10);
         const addingToExisting=Boolean(S.termId&&startDate===storedStart&&endDate===storedEnd);
@@ -1625,9 +1624,18 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
         const rect=trigger.getBoundingClientRect();pop.style.left=Math.max(8,Math.min(innerWidth-268,rect.left+rect.width/2-126))+'px';pop.style.top=Math.max(8,Math.min(innerHeight-390,rect.bottom+5))+'px';draw();
         const close=e=>{if(!pop.contains(e.target)&&e.target!==trigger){pop.remove();document.removeEventListener('pointerdown',close);}};
         setTimeout(()=>document.addEventListener('pointerdown',close),0);
-      });
     };
-    const create=$('stManualCalendar');if(create)openCalendar(create);
+    // Capture the action at the stable tab root so calendar opening still works
+    // if the button is re-rendered or another handler stops bubbling.
+    root.addEventListener('click',e=>{
+      const trigger=e.target?.closest?.('#stManualCalendar');
+      if(!trigger||!root.contains(trigger))return;
+      e.preventDefault();e.stopPropagation();
+      try{openCalendar(trigger);}catch(error){
+        console.error('[GYM20] manual session calendar failed to open:',error);
+        say(error?.message||'تقویم جلسات باز نشد؛ خطای اجرای دکمه را بررسی کن.',true);
+      }
+    },true);
   }
   async function ensureActiveDraft(){
     if(!S.termId)throw Error('ابتدا ترم موردنظر را انتخاب کن.');
