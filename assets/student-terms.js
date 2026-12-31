@@ -1648,13 +1648,18 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     // Handle touch and mouse activation at pointerup (mobile browsers may
     // suppress a synthesized click); retain click for keyboard activation.
     const pointerKey='__gym20ManualCalendarPointerHandler';
-    const clickKey='__gym20ManualCalendarKeyboardHandler';
+    const clickKey='__gym20ManualCalendarClickHandler';
     if(window[pointerKey])window.removeEventListener('pointerup',window[pointerKey],true);
     if(window[clickKey])window.removeEventListener('click',window[clickKey],true);
+    let lastPointerActivationAt=0;
     const activateCalendar=e=>{
       const trigger=e.target?.closest?.('#stManualCalendar');
       if(!trigger||!root?.contains(trigger))return;
-      if(e.type==='click'&&e.detail!==0)return;
+      // Pointer-up is the primary mobile/mouse path. The real click is also
+      // accepted as a fallback; ignore its synthetic duplicate immediately
+      // after pointer-up so one tap never opens the drawer twice.
+      if(e.type==='click'&&e.detail!==0&&performance.now()-lastPointerActivationAt<700)return;
+      if(e.type==='pointerup')lastPointerActivationAt=performance.now();
       e.preventDefault();e.stopImmediatePropagation();
       try{openCalendar(trigger);}catch(error){
         console.error('[GYM20] manual session calendar failed to open:',error);
