@@ -1016,7 +1016,7 @@
       activeCourseReportItems=allItems.filter(item=>item.kind!=='group');
       activeCoursePlancheGroups=buildPlancheGroups(activeCourseReportItems);
       termExerciseStats.set(String(selectedTermId),items);
-      if(String(activeIndicatorTerm?.id||'')===String(selectedTermId)){activeIndicatorExercises=items;renderTermIndicators();}
+      if(String(activeIndicatorTerm?.id||'')===String(selectedTermId)){activeIndicatorExercises=items;try{renderTermIndicators();}catch(indicatorError){console.warn('GYM20 term indicators could not be refreshed:',indicatorError);}}
       const groupItems=selectedTermId?allItems.filter(item=>{if(item.kind!=='group')return false;const day=tehranDateKey(item.created_at);return !!day&&(!termStart||day>=termStart)&&(!termEnd||day<=termEnd);}):[];
       const groupBox=$('groupExerciseBox');
       const individualBox=$('individualExerciseBox');
@@ -1031,6 +1031,9 @@
       const archivedItems=items.filter(isIndividualArchived);
       mainItems.sort((a,b)=>{const ao=Number(a.sort_order),bo=Number(b.sort_order);return Number.isFinite(ao)&&Number.isFinite(bo)&&ao!==bo?ao-bo:Date.parse(a.created_at||0)-Date.parse(b.created_at||0);});
       list.innerHTML=!selectedTermId?'':(mainItems.length?exerciseRowsMarkup(mainItems):'<div class="empty">برای امروز تمرین در انتظاری ندارید.</div>');
+      // Mark the core exercise list as rendered before optional archive/report UI work.
+      // A later secondary-render error must never erase successfully fetched exercises.
+      list.dataset.loaded='1';
       const groups=new Map();
       archivedItems.forEach(item=>{
         const key=tehranDateKey(item.created_at);
