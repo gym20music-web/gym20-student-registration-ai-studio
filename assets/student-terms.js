@@ -1455,48 +1455,85 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     if(button?.disabled)return;
     if(button)button.disabled=true;
     try{
-      say('در حال بررسی وابستگی‌های ترم…');
-      const {data:versions,error:versionsError}=await db().from('term_schedule_versions').select('id').eq('term_id',termId);
+      say('در حال بررسی مالکیت و وابستگی‌های همین ترم…');
+      // Verify the selected term belongs to the currently selected student.
+      const {data:ownedTerm,error:ownedTermError}=await db().from('student_terms').select('id,student_id,term_name').eq('id',termId).eq('student_id',studentId).maybeSingle();
+      if(ownedTermError)throw ownedTermError;
+      if(!ownedTerm||String(ownedTerm.student_id)!==studentId)throw Error('این ترم متعلق به هنرجوی انتخاب‌شده نیست؛ برای جلوگیری از حذف اطلاعات دیگران عملیات متوقف شد.');
+
+      const {data:termLinks,error:linksError}=await db().from('term_enrollments').select('enrollment_id').eq('term_id',termId);
+      if(linksError)throw linksError;
+      const linkedEnrollmentIds=Array.from(new Set((termLinks||[]).map(x=>String(x.enrollment_id||'')).filter(Boolean)));
+      if(linkedEnrollmentIds.length){
+        const {data:ownedEnrollments,error:enrollmentError}=await db().from('enrollments').select('id').eq('student_id',studentId).in('id',linkedEnrollmentIds);
+        if(enrollmentError)throw enrollmentError;
+        const ownedIds=new Set((ownedEnrollments||[]).map(x=>String(x.id)));
+        if(linkedEnrollmentIds.some(id=>!ownedIds.has(id)))throw Error('یکی از ثبت‌نام‌های متصل به این ترم متعلق به هنرجوی دیگری است؛ برای حفظ اطلاعات او، حذف انجام نشد.');
+      }
+      const ownedEnrollmentSet=new Set(linkedEnrollmentIds);
+
+      const {data:versions,error:versionsError}=await db().from('term_schedule_versions').select('id,term_id').eq('term_id',termId);
       if(versionsError)throw versionsError;
       const versionIds=(versions||[]).map(row=>String(row.id)).filter(Boolean);
-      const {data:byTerm,error:termSessionsError}=await db().from('class_sessions').select('id').eq('term_id',termId);
+      if((versions||[]).some(row=>String(row.term_id)!==termId))throw Error('نسخه‌ای با مالکیت نامعتبر شناسایی شد؛ حذف برای جلوگیری از آسیب به اطلاعات متوقف شد.');
+
+      const {data:byTerm,error:termSessionsError}=await db().from('class_sessions').select('id,term_id,schedule_version_id,enrollment_id').eq('term_id',termId);
       if(termSessionsError)throw termSessionsError;
       let byVersion=[];
       if(versionIds.length){
-        const {data,error}=await db().from('class_sessions').select('id').in('schedule_version_id',versionIds);
+        const {data,error}=await db().from('class_sessions').select('id,term_id,schedule_version_id,enrollment_id').in('schedule_version_id',versionIds);
         if(error)throw error;
         byVersion=data||[];
       }
-      const sessionIds=Array.from(new Set([...(byTerm||[]),...byVersion].map(row=>String(row.id)).filter(Boolean)));
+      const sessionRows=Array.from(new Map([...(byTerm||[]),...byVersion].map(row=>[String(row.id),row])).values());
+      if(sessionRows.some(row=>String(row.term_id||'')!==termId||(row.schedule_version_id&&!versionIds.includes(String(row.schedule_version_id))))){
+        throw Error('جلسه‌ای خارج از محدودهٔ همین ترم به نسخه‌های آن متصل است؛ برای جلوگیری از حذف اطلاعات دیگران، عملیات متوقف شد.');
+      }
+      const sessionIds=sessionRows.map(row=>String(row.id)).filter(Boolean);
+      const sessionEnrollmentIds=sessionRows.map(row=>String(row.enrollment_id||'')).filter(Boolean);
+      if(sessionEnrollmentIds.some(id=>!ownedEnrollmentSet.has(id)))throw Error('جلسه‌ای به ثبت‌نام هنرجوی دیگری متصل است؛ حذف برای حفظ اطلاعات او متوقف شد.');
+
+      if(sessionIds.length){
+        const {data:styleLinks,error:styleError}=await db().from('class_session_styles').select('session_id,enrollment_id').in('session_id',sessionIds);
+        if(styleError)throw styleError;
+        if((styleLinks||[]).some(row=>!ownedEnrollmentSet.has(String(row.enrollment_id||''))))throw Error('یکی از سبک‌های متصل به جلسات متعلق به هنرجوی دیگری است؛ حذف انجام نشد.');
+      }
       let attendanceCount=0;
       if(sessionIds.length){
         const {count,error}=await db().from('attendance').select('id',{count:'exact',head:true}).in('session_id',sessionIds);
         if(error)throw error;
         attendanceCount=Number(count)||0;
       }
-      if(attendanceCount>0){
-        throw Error('برای این ترم سابقه حضور و غیاب ثبت شده است. برای حفظ سوابق، حذف خودکار متوقف شد؛ ابتدا باید وضعیت این سوابق مشخص شود.');
-      }
-      const termName=String(term.term_name||'این ترم');
+      if(attendanceCount>0)throw Error('برای این ترم سابقه حضور و غیاب ثبت شده است. برای حفظ سوابق، حذف خودکار متوقف شد؛ ابتدا باید وضعیت این سوابق مشخص شود.');
+
+      const termName=String(ownedTerm.term_name||term.term_name||'این ترم');
       const visibleSessionCount=Array.isArray(S.rows)?S.rows.length:sessionIds.length;
       const confirmed=await openTermDeleteDialog({termName,visibleSessionCount,linkedSessionCount:sessionIds.length});
       if(!confirmed)return;
-      say('در حال حذف ترم و جلسات مرتبط…');
-      if((byTerm||[]).length){
-        const {error}=await db().from('class_sessions').delete().eq('term_id',termId);
+
+      // Re-check the UI selection after the dialog. Never continue if the admin
+      // switched to another student or term while the confirmation was open.
+      if(String(S.studentId||'')!==studentId||String($('stTerm')?.value||'')!==termId)throw Error('هنرجو یا ترم انتخاب‌شده تغییر کرده است؛ برای امنیت، عملیات لغو شد.');
+      const {data:stillOwned,error:stillOwnedError}=await db().from('student_terms').select('id').eq('id',termId).eq('student_id',studentId).maybeSingle();
+      if(stillOwnedError)throw stillOwnedError;
+      if(!stillOwned)throw Error('ترم انتخاب‌شده دیگر متعلق به این هنرجو نیست؛ عملیات لغو شد.');
+
+      say('در حال حذف فقط ترم انتخاب‌شده و برنامه‌های متعلق به آن…');
+      if(sessionIds.length){
+        const {error}=await db().from('class_sessions').delete().in('id',sessionIds).eq('term_id',termId);
         if(error)throw error;
       }
       if(versionIds.length){
-        const {error}=await db().from('class_sessions').delete().in('schedule_version_id',versionIds);
+        const {error}=await db().from('term_schedule_versions').delete().in('id',versionIds).eq('term_id',termId);
         if(error)throw error;
       }
       const {data:deleted,error:deleteError}=await db().from('student_terms').delete().eq('id',termId).eq('student_id',studentId).select('id');
       if(deleteError)throw deleteError;
       if(!deleted?.length)throw Error('ترم حذف نشد؛ ممکن است انتخاب هنرجو تغییر کرده باشد. پرونده را دوباره دریافت کن.');
       await loadStudent(studentId);
-      say('ترم «'+termName+'» و نسخه‌های برنامهٔ مرتبط با موفقیت حذف شدند.');
+      say('فقط ترم «'+termName+'» از پروندهٔ همین هنرجو حذف شد؛ ترم‌ها و اطلاعات سایر هنرجویان دست‌نخورده ماندند.');
     }catch(error){
-      console.warn('GYM20 term deletion failed:',error);
+      console.warn('GYM20 scoped term deletion failed:',error);
       say(error?.message||'حذف ترم انجام نشد. دوباره تلاش کن.',true);
     }finally{
       if(button)button.disabled=!String($('stTerm')?.value||'');
