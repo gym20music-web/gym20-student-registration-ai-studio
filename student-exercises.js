@@ -398,7 +398,8 @@
         const statusLabel = completed ? '✓ انجام‌شده' : overdue ? 'انجام‌نشده' : 'در انتظار انجام';
         const titleMarkup=highlightExerciseTitle(formatExerciseTitle(x.title));
 
-        return '<article class="gym20-ex-admin-row" data-exercise-id="'+esc(x.id)+'" data-exercise-sortable="'+(allowMove?'true':'false')+'"><div class="gym20-ex-info"><span class="gym20-ex-day-number" style="flex:0 0 auto;color:#d7c28e;font:800 10px Montserrat,Vazirmatn,sans-serif">'+new Intl.NumberFormat('fa-IR').format(index+1)+'.</span>'+'<strong class="gym20-ex-title">'+titleMarkup+'</strong>' +
+        return '<article class="gym20-ex-admin-row" data-exercise-id="'+esc(x.id)+'" data-exercise-sortable="'+(allowMove?'true':'false')+'"><div class="gym20-ex-info"><div style="display:flex;align-items:center;gap:5px;min-width:0;width:100%"><span class="gym20-ex-day-number" style="flex:0 0 auto;color:#d7c28e;font:800 10px Montserrat,Vazirmatn,sans-serif">'+new Intl.NumberFormat('fa-IR').format(index+1)+'.</span>'+'<strong class="gym20-ex-title">'+titleMarkup+'</strong>' +
+          '</div>' +
           '<span class="gym20-ex-status ' + statusClass + '" data-toggle-exercise="' + esc(x.id) + '" data-completed="' + completed + '" role="button" tabindex="0" aria-label="' + (completed ? 'بازگردانی تمرین' : 'ثبت انجام تمرین') + '" title="' + (completed ? 'بازگردانی' : 'انجام شد') + '">' + statusLabel + '</span>' +
           (stamp ? '<small class="gym20-ex-date">' + esc(stamp.day) + '</small><small class="gym20-ex-time">ساعت ' + esc(stamp.time) + '</small>' : '') +
           '</div><div class="gym20-ex-actions">' +
