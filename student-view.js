@@ -305,7 +305,7 @@
     #schedule .session-card-head>strong{display:flex!important;align-items:center!important;gap:5px!important;font:800 11px Vazirmatn,sans-serif!important;color:#f1d58d!important}
     #schedule .session-card-head .session-number{font:800 12px Montserrat,Arial,sans-serif!important;color:#f1d58d!important}
     #schedule .session-card-head>.status{font:700 8px Vazirmatn,sans-serif!important;padding:3px 8px!important;border-radius:20px!important}
-    #schedule .session-details-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;direction:rtl!important}
+    #schedule .session-list.view-list{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}#schedule .session-details-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;direction:rtl!important}
     #schedule .session-details-grid .session-fact{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;min-width:0!important;padding:6px 8px!important;border:1px solid #ffffff12!important;border-radius:7px!important;background:#ffffff06!important;text-align:right!important}
     #schedule .session-details-grid .session-fact i{font:500 8px Vazirmatn,sans-serif!important;color:#91a0b2!important;font-style:normal!important}
     #schedule .session-details-grid .session-fact b{display:block!important;width:100%!important;font:750 10px Vazirmatn,sans-serif!important;color:#edf1f7!important;text-align:right!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
