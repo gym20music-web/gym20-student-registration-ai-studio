@@ -2745,72 +2745,73 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   const style=document.createElement('style');
   style.id='stAdminSessionSingleRowFinal';
   style.textContent=`
-    html body #stDraftTable .st-session-fields.st-session-fields-modern{
+    html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern{
       display:grid!important;
       grid-template-columns:minmax(0,.82fr) minmax(0,1.38fr) minmax(0,.86fr) minmax(0,1fr)!important;
+      grid-template-rows:49px!important;grid-auto-flow:column!important;
       direction:rtl!important;gap:6px!important;align-items:stretch!important;
       width:100%!important;min-width:0!important;box-sizing:border-box!important;
     }
-    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-weekday,
-    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field{
+    html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-weekday,
+    html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field{
       display:flex!important;flex-direction:column!important;justify-content:flex-end!important;
       align-items:stretch!important;box-sizing:border-box!important;width:100%!important;
-      min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;
+      min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;grid-row:1!important;
       gap:4px!important;font-size:9px!important;line-height:1.35!important;white-space:nowrap!important;
     }
-    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-weekday{
+    html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-weekday{
       height:49px!important;min-height:49px!important;max-height:49px!important;
       justify-content:space-between!important;padding:2px 5px!important;
       border:1px solid #39475b!important;border-radius:7px!important;
       background:linear-gradient(145deg,#232732,#15181f)!important;
       color:#aeb9c8!important;text-align:center!important;overflow:hidden!important;
     }
-    html body #stDraftTable .st-session-fields.st-session-fields-modern .st-session-weekday-label{
+    html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern .st-session-weekday-label{
       display:block!important;height:14px!important;line-height:14px!important;
       font-size:9px!important;text-align:center!important;color:#aeb9c8!important;
     }
-    html body #stDraftTable .st-session-fields.st-session-fields-modern .st-session-weekday-value{
+    html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern .st-session-weekday-value{
       display:flex!important;align-items:center!important;justify-content:center!important;
       width:100%!important;height:25px!important;min-width:0!important;
       font-size:10px!important;line-height:1.2!important;font-weight:800!important;
       color:#f1d9a7!important;white-space:nowrap!important;
     }
-    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>input,
-    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>.st-coach-swipe,
-    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>.st-custom-select,
-    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>select,
-    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>.st-custom-select>.st-custom-select-trigger{
+    html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>input,
+    html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>.st-coach-swipe,
+    html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>.st-custom-select,
+    html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>select,
+    html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>.st-custom-select>.st-custom-select-trigger{
       display:flex!important;align-items:center!important;justify-content:center!important;
       box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
       height:31px!important;min-height:31px!important;max-height:31px!important;
       margin:0!important;padding:3px 5px!important;border-radius:7px!important;
       font-size:9px!important;line-height:1.2!important;text-align:center!important;
     }
-    html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>[data-jalali-date]{
+    html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>[data-jalali-date]{
       direction:ltr!important;text-align:center!important;font-family:Vazirmatn,Arial,sans-serif!important;
       font-size:9px!important;font-weight:700!important;letter-spacing:-.2px!important;
       font-variant-numeric:tabular-nums!important;white-space:nowrap!important;
     }
-    html body #stDraftTable .st-session-fields.st-session-fields-modern .st-time-input{
+    html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern .st-time-input{
       direction:ltr!important;text-align:center!important;font-size:10px!important;
       font-variant-numeric:tabular-nums!important;letter-spacing:0!important;
     }
-    html body #stDraftTable .st-session-fields.st-session-fields-modern .st-coach-swipe-name,
-    html body #stDraftTable .st-session-fields.st-session-fields-modern .st-custom-value{
+    html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern .st-coach-swipe-name,
+    html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern .st-custom-value{
       display:block!important;max-width:100%!important;overflow:hidden!important;
       text-overflow:ellipsis!important;white-space:nowrap!important;font-size:9px!important;line-height:1.2!important;
     }
     @media(max-width:390px){
-      html body #stDraftTable .st-session-fields.st-session-fields-modern{
+      html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern{
         grid-template-columns:minmax(0,.78fr) minmax(0,1.32fr) minmax(0,.84fr) minmax(0,.94fr)!important;gap:4px!important;
       }
-      html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field{font-size:8px!important}
-      html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>input,
-      html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>.st-coach-swipe,
-      html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>.st-custom-select-trigger{
+      html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field{font-size:8px!important}
+      html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>input,
+      html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>.st-coach-swipe,
+      html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>.st-custom-select-trigger{
         padding:2px!important;font-size:8px!important;
       }
-      html body #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>[data-jalali-date]{
+      html body #adminModal #studentTermsTab #stDraftTable, html body #studentTermsTab #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-field>[data-jalali-date]{
         font-size:8px!important;letter-spacing:-.3px!important;
       }
     }
