@@ -284,21 +284,21 @@
     pendingClassNotice="";
     requestAnimationFrame(()=>showClassNotice(notice));
   }
-  // Keep every session label and value aligned to the same RTL edge.
-  const studentFieldRightStyle=document.createElement('style');
-  studentFieldRightStyle.textContent=`
+  // Center each label and value inside its own compact session field.
+  const studentFieldCenterStyle=document.createElement('style');
+  studentFieldCenterStyle.textContent=`
     #schedule .session-compact-row .session-inline .session-fact{
       display:flex!important;flex-direction:column!important;
-      align-items:flex-start!important;justify-content:flex-start!important;
-      text-align:right!important;
+      align-items:center!important;justify-content:center!important;
+      text-align:center!important;
     }
     #schedule .session-compact-row .session-inline .session-fact>i,
     #schedule .session-compact-row .session-inline .session-fact>b{
-      display:block!important;width:100%!important;text-align:right!important;
+      display:block!important;width:100%!important;text-align:center!important;
     }
     #schedule .session-compact-row .session-inline .session-status-fact .status{
-      display:inline-flex!important;align-items:center!important;justify-content:flex-start!important;
-      margin-inline:0!important;
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      margin-inline:auto!important;
     }
 `;
   document.head.appendChild(studentFieldRightStyle);
@@ -594,7 +594,7 @@
     const sessionIdentity=(s,termId)=>String(s.id||s.session_id||[termId,s.starts_at,s.ends_at,s.coach_name||''].join('|'));
     const upcomingIdentity=nextEntry?sessionIdentity(nextEntry.session,nextEntry.termId):'';
     $('schedule').innerHTML='<div class="session-list view-list">'+sessions.slice().sort((a,b)=>new Date(a.starts_at)-new Date(b.starts_at)).map((s,i)=>{const start=new Date(s.starts_at),end=new Date(s.ends_at),mins=Math.max(1,Math.round((end-start)/60000));const a=att[s.attendance||'pending']||att.pending;let timeClass='time-future',timeLabel='جلسه برگزار نشده';if(Number.isFinite(end.getTime())&&end.getTime()<=now){timeClass='time-past';timeLabel='جلسه برگزار شده';}else if(Number.isFinite(start.getTime())&&Number.isFinite(end.getTime())&&start.getTime()<=now&&now<end.getTime()){timeClass='time-live';timeLabel='در حال برگزاری';}else if(upcomingIdentity&&sessionIdentity(s,String(t.id||''))===upcomingIdentity){timeClass='time-next';timeLabel='جلسه آینده';}const statusText=timeClass==='time-live'?'در حال برگزاری':((s.attendance||'pending')==='pending'?timeLabel:a[0]);const date=new Date(s.starts_at),weekday=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'Asia/Tehran',weekday:'long'}).format(date),dateText=latinDigits(faDate(s.starts_at));
-      return '<article class="session-card session-compact-row '+timeClass+'"><div class="session-inline"><span class="session-fact session-number-fact" style="align-items:flex-start!important;text-align:right!important"><i style="text-align:right!important">جلسه</i><b class="session-number" style="text-align:right!important">'+num(i+1)+'</b></span><span class="session-fact" style="align-items:flex-start!important;text-align:right!important"><i style="text-align:right!important">روز</i><b style="text-align:right!important">'+weekday+'</b></span><span class="session-fact" style="align-items:flex-start!important;text-align:right!important"><i style="text-align:right!important">تاریخ</i><b class="session-date" style="text-align:right!important">'+dateText+'</b></span><span class="session-fact" style="align-items:flex-start!important;text-align:right!important"><i style="text-align:right!important">ساعت کلاس</i><b class="session-time" style="text-align:right!important">'+faTime(s.starts_at)+'</b></span><span class="session-fact" style="align-items:flex-start!important;text-align:right!important"><i style="text-align:right!important">مربی</i><b style="text-align:right!important">'+esc(s.coach_name||'تعیین نشده')+'</b></span><span class="session-fact session-status-fact" style="align-items:flex-start!important;text-align:right!important"><i style="text-align:right!important">وضعیت</i><b class="status '+a[1]+' '+timeClass+'" style="text-align:right!important;justify-content:flex-start!important;margin-inline:0!important">'+statusText+'</b></span></div></article>';}).join('')+'</div>';
+      return '<article class="session-card session-compact-row '+timeClass+'"><div class="session-inline"><span class="session-fact session-number-fact"><i>جلسه</i><b class="session-number">'+num(i+1)+'</b></span><span class="session-fact"><i>روز</i><b>'+weekday+'</b></span><span class="session-fact"><i>تاریخ</i><b class="session-date">'+dateText+'</b></span><span class="session-fact"><i>ساعت کلاس</i><b class="session-time">'+faTime(s.starts_at)+'</b></span><span class="session-fact"><i>مربی</i><b>'+esc(s.coach_name||'تعیین نشده')+'</b></span><span class="session-fact session-status-fact"><i>وضعیت</i><b class="status '+a[1]+' '+timeClass+'">'+statusText+'</b></span></div></article>';}).join('')+'</div>';
 
   }
   function celebrateExercise(title){
