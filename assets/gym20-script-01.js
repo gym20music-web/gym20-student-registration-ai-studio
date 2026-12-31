@@ -1184,7 +1184,7 @@ function loadGym20AdminModules(){
     // Keep the student/term tab independent. Exercise tools are mounted lazily
     // after the student workspace is visible, so they cannot delay this tab.
     const requiredModules=[
-      '/student-terms.js?v=20261231-remove-save-term-details-v1'
+      '/student-terms.js?v=20261231-owner-auth-student-load-v1'
     ];
     const optionalModules=[
       '/student-push-admin.js?v=20261125-push-independent-v1'
@@ -1226,6 +1226,7 @@ function openAuthorizedAdminPanel(){
   if(status){status.textContent='پنل مدیریت باز شد؛ بخش‌های تخصصی در پس‌زمینه آماده می‌شوند…';status.style.color='#e2e8f0';}
   loadGym20AdminModules().then(()=>{
     if(!gym20OwnerAuthorized)return;
+    window.dispatchEvent(new Event('gym20:owner-authorized'));
     if(status)status.textContent='';
   }).catch(err=>{
     console.error('GYM20 admin modules failed:',err);

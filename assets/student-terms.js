@@ -674,7 +674,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
         flex:0 0 36px!important;width:36px!important;height:36px!important;min-height:36px!important;
         border-radius:9px!important;
       }
-      #studentTermsTab #stManualCalendar,#studentTermsTab #stSaveTermDetails{
+      #studentTermsTab #stManualCalendar{
         min-height:40px!important;padding:8px 14px!important;border-radius:9px!important;
         font-size:11px!important;line-height:1.5!important;white-space:normal!important;
       }
@@ -696,7 +696,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
         #studentTermsTab .st-term-picker-row .st-icon-delete-term{
           flex-basis:34px!important;width:34px!important;height:34px!important;min-height:34px!important;
         }
-        #studentTermsTab #stManualCalendar,#studentTermsTab #stSaveTermDetails{width:100%!important;min-height:38px!important;font-size:10px!important}
+        #studentTermsTab #stManualCalendar{width:100%!important;min-height:38px!important;font-size:10px!important}
         #studentTermsTab .st-create-compact{padding:10px!important}
       }
       @media(max-width:350px){
@@ -806,7 +806,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       '<div class="st-field"><label>شروع ترم</label><div class="st-date-wrap"><input id="stStart" data-jalali-date type="text" placeholder="تاریخ شروع" required><button type="button" class="st-calendar-btn" data-calendar="stStart" aria-label="انتخاب تاریخ شروع" title="انتخاب تاریخ"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01"/></svg></button></div></div>'+
       '<div class="st-field"><label>پایان ترم</label><div class="st-date-wrap"><input id="stEnd" data-jalali-date type="text" placeholder="تاریخ پایان" required><button type="button" class="st-calendar-btn" data-calendar="stEnd" aria-label="انتخاب تاریخ پایان" title="انتخاب تاریخ"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01"/></svg></button></div></div>'+
 
-      '<div class="st-actions st-calendar-action-row"><button class="st-btn primary" type="button" id="stManualCalendar">▦ انتخاب جلسات از تقویم</button><button class="st-btn" type="button" id="stSaveTermDetails" hidden>ذخیره مشخصات ترم</button><span id="stManualCount" class="st-muted"></span></div>'+
+      '<div class="st-actions st-calendar-action-row"><button class="st-btn primary" type="button" id="stManualCalendar">▦ انتخاب جلسات از تقویم</button><span id="stManualCount" class="st-muted"></span></div>'+
       '<div class="st-field st-term-picker-field"><label>ترم‌های هنرجو</label><div class="st-term-picker-row"><select id="stTerm"><option value="">انتخاب ترم…</option></select><button type="button" class="st-btn danger st-icon-delete-term" id="stDeleteTerm" disabled aria-label="حذف ترم" title="حذف کامل ترم انتخاب‌شده" style="width:36px;min-width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="width:17px;height:17px;display:block"><path d="M4 7h16M10 11v6m4-6v6M5.5 7l1 13h11l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>'+
       '</div></form></div>'+
       '<div id="stSchedule" class="st-hide">'+
@@ -968,7 +968,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     selectObserver.observe(p,{childList:true,subtree:true});
     initTermCalendars(p);
     bindJalaliDates(p);
-      const todayFa=jalaliInput(localDate(new Date()));$('stStart').value=todayFa;$('stEnd').value=todayFa;$('stName').dataset.userEdited='0';syncTermName();$('stSaveTermDetails').hidden=true;$('stPublish').textContent='ثبت نهایی';
+      const todayFa=jalaliInput(localDate(new Date()));$('stStart').value=todayFa;$('stEnd').value=todayFa;$('stName').dataset.userEdited='0';syncTermName();$('stPublish').textContent='ثبت نهایی';
     $('stTrainingGoalAdd').addEventListener('click',()=>{S.trainingGoals.push({id:'custom-'+Date.now(),name:'',target:100,unit:'reps',keywords:[]});renderTrainingGoals();});
     $('stTrainingGoalsList').addEventListener('click',e=>{const remove=e.target.closest('[data-remove-goal]');if(!remove)return;const row=remove.closest('[data-goal-id]');S.trainingGoals=S.trainingGoals.filter(goal=>String(goal.id)!==String(row?.dataset.goalId||''));renderTrainingGoals();});
     $('stTrainingGoalSave').addEventListener('click',saveTrainingGoals);
@@ -979,7 +979,6 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     $('stCreate').addEventListener('submit',e=>e.preventDefault());
     $('stName').addEventListener('input',()=>{$('stName').dataset.userEdited='1';$('stName').dataset.manuallyEdited='1';});
     $('stStart').addEventListener('change',syncTermName);
-    $('stSaveTermDetails').addEventListener('click',saveTermDetails);
     $('stTerm').addEventListener('change',e=>{$('stDeleteTerm').disabled=!e.target.value;loadTerm(e.target.value);if(window.gym20SelectedStudentContext)window.gym20SelectedStudentContext.termId=String(e.target.value||'');window.dispatchEvent(new CustomEvent('gym20:student-term-selected',{detail:{studentId:String(S.studentId||''),termId:String(e.target.value||'')}}));});
     $('stDeleteTerm').addEventListener('click',deleteSelectedTerm);
     initManualMultiCalendar(p);
@@ -1299,6 +1298,8 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
 
   // Refresh the student/term selector immediately after a complete student deletion.
   window.addEventListener('gym20:student-deleted',()=>loadStudents());
+  // Load the selector after successful owner authentication, even when the tab was already active.
+  window.addEventListener('gym20:owner-authorized',()=>{const p=$(TAB);if(p?.classList.contains('active'))loadStudents();});
 
   async function loadStudent(id){
     S.studentId=id;S.allPublishedSessions=[];if($('stPushActiveCount')){$('stPushActiveCount').textContent=id?'…':'';$('stPushActiveCount').classList.remove('is-active','is-inactive');}if($('stStudentSelected'))$('stStudentSelected').dataset.studentId=id||'';S.termId='';S.term=null;S.terms=[];S.enrollments=[];S.rows=[];S.manualDates=[];S.draftId='';S.publishedId=null;S.publishedReadOnly=false;$('stManualCalendar').textContent='▦ انتخاب جلسات از تقویم';$('stManualCalendar').hidden=false;$('stPublish').hidden=false;$('stPublish').textContent='ثبت نهایی';$('stMain').classList.toggle('st-hide',!id);$('stSchedule').classList.add('st-hide');const reminderCard=$('stPushCard');if(reminderCard){reminderCard.hidden=false;reminderCard.classList.toggle('st-needs-student',!id);}if(!id){loadTrainingGoals('');const emptyContext={studentId:'',termId:'',studentName:'',terms:[]};window.gym20SelectedStudentContext=emptyContext;window.dispatchEvent(new CustomEvent('gym20:student-selected',{detail:emptyContext}));return;}
@@ -1319,7 +1320,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       S.termId=preferredTermId;
       window.gym20SelectedStudentContext={studentId:String(id||''),termId:preferredTermId,studentName:String(student?.full_name||''),terms:S.terms};
       if(preferredTermId) await loadTerm(preferredTermId);
-      else{$('stName').dataset.userEdited='0';syncTermName();$('stSaveTermDetails').hidden=true;say('پرونده هنرجو دریافت شد؛ هنوز ترمی برای او ثبت نشده است.');}
+      else{$('stName').dataset.userEdited='0';syncTermName();say('پرونده هنرجو دریافت شد؛ هنوز ترمی برای او ثبت نشده است.');}
       await loadTrainingGoals(id);
       // Publish the integrated student context only after the selected term has finished loading.
       // This gives the individual-exercise module one authoritative, fully hydrated selection.
@@ -1388,7 +1389,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       // carry the old term name into the new-term flow. Preserve a name the
       // admin has already changed manually (for example, "ترم دی ۱۴۰۵").
       if(!manuallyEnteredTermName||(previousTermName&&enteredTermName===previousTermName)){$('stName').value='';$('stName').dataset.userEdited='1';$('stName').dataset.manuallyEdited='0';$('stName').setCustomValidity('');}else{$('stName').dataset.userEdited='1';}
-      $('stSaveTermDetails').hidden=true;
+      
       const termSelect=$('stTerm');if(termSelect){termSelect.value='';const wrap=termSelect.closest('.st-custom-select');if(wrap)syncCustomSelect(wrap);}
       const mins=60;
       S.rows=S.manualDates.map((d,i)=>{const startAt=localISO(d,'18:00');return {enrollment_ids:ids,session_number:i+1,starts_at:startAt,ends_at:new Date(new Date(startAt).getTime()+mins*60000).toISOString(),venue:null,coach_name:'هانیه',notes:null};});
@@ -1398,59 +1399,11 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     }catch(e){say(e.message||'آماده‌سازی ترم ناموفق بود.',true);}
   }
 
-    async function saveTermDetails(){
-    const id=S.termId,term=S.terms.find(x=>String(x.id)===String(id));
-    if(!id||!term){say('ابتدا ترم موردنظر را از فهرست انتخاب کن.',true);return;}
-    const name=String($('stName').value||'').trim();
-    if(!name){say('نام ترم را وارد کن.',true);$('stName').focus();return;}
-    const btn=$('stSaveTermDetails');
-    try{
-      const startDate=gregorianInput($('stStart').value),endDate=gregorianInput($('stEnd').value);
-      if(!startDate||!endDate||endDate<startDate)throw Error('تاریخ شروع و پایان ترم را درست انتخاب کن.');
-      const duplicate=await db().from('student_terms').select('id,term_name').eq('student_id',S.studentId).eq('term_name',name).neq('id',id);
-      if(duplicate.error)throw duplicate.error;
-      if((duplicate.data||[]).length)throw Error('این نام برای ترم دیگری ثبت شده است؛ نام دیگری انتخاب کن یا همان ترم را از فهرست باز کن.');
-      btn.disabled=true;say('در حال ذخیره مشخصات ترم…');
-      const {data,error}=await db().from('student_terms').update({term_name:name,start_date:startDate,end_date:endDate}).eq('id',id).eq('student_id',S.studentId).select('id,term_name,start_date,end_date,total_sessions,duration_minutes,default_venue,schedule_mode,status,published_version_id,created_at').single();
-      if(error)throw error;
-      S.term={...term,...data};S.terms=S.terms.map(x=>String(x.id)===String(id)?{...x,...data}:x);
-      if(window.gym20SelectedStudentContext)window.gym20SelectedStudentContext.terms=S.terms;
-      const option=Array.from($('stTerm').options).find(x=>String(x.value)===String(id));if(option)option.textContent=data.term_name||name;
-      const wrap=$('stTerm').closest('.st-custom-select');if(wrap)syncCustomSelect(wrap);
-      $('stName').value=data.term_name;$('stName').dataset.userEdited='1';
-      say('مشخصات ترم ذخیره شد. برای تغییر تاریخ واقعی هر جلسه، تاریخ همان جلسه را در جدول برنامه ویرایش کن.');
-    }catch(e){say(e.message||'ذخیره مشخصات ترم ناموفق بود.',true);}
-    finally{btn.disabled=false;}
-  }
-
-  async function deleteSelectedTerm(){
-    const id=S.termId,term=S.terms.find(t=>t.id===id);
-    if(!id||!term){say('ابتدا ترم موردنظر را انتخاب کن.',true);return;}
-    const name=term.term_name||'این ترم';
-    if(!confirm('هشدار: با حذف «'+name+'»، تمام جلسات، برنامه‌های منتشرشده و پیش‌نویس‌ها و سوابق حضور و غیاب همین ترم نیز حذف می‌شوند. سوابق تمرین مستقل باقی می‌مانند و فقط از این ترم جدا می‌شوند. ثبت‌نام سبک‌ها و پرونده هنرجو حذف نمی‌شود. آیا مطمئنی؟'))return;
-    const btn=$('stDeleteTerm');btn.disabled=true;
-    try{
-      say('در حال حذف ترم و اطلاعات وابسته…');
-      const {data:sessions,error:se}=await db().from('class_sessions').select('id').eq('term_id',id);if(se)throw se;
-      const sessionIds=(sessions||[]).map(x=>x.id);
-      if(sessionIds.length){const {error}=await db().from('attendance').delete().in('session_id',sessionIds);if(error)throw error;}
-      const {error:ce}=await db().from('class_sessions').delete().eq('term_id',id);if(ce)throw ce;
-      const {error:ue}=await db().from('student_terms').update({published_version_id:null}).eq('id',id);if(ue)throw ue;
-      const {error:ve}=await db().from('term_schedule_versions').delete().eq('term_id',id);if(ve)throw ve;
-      const {error:te}=await db().from('student_terms').delete().eq('id',id);if(te)throw te;
-      S.termId='';S.term=null;S.draftId='';S.rows=[];S.publishedId=null;
-      await loadStudent(S.studentId);
-      if(S.termId){$('stTerm').value=S.termId;const wrap=$('stTerm').closest('.st-custom-select');if(wrap)syncCustomSelect(wrap);}
-      say('ترم «'+name+'» و جلسات و سوابق حضور و غیاب وابسته حذف شد.');
-    }catch(e){say(e.message||'حذف ترم انجام نشد.',true);}
-    finally{btn.disabled=!S.termId;}
-  }
-
   async function loadTerm(id){
     S.manualDates=[];S.termId=id;S.term=S.terms.find(x=>x.id===id)||null;S.reminderDraft={};
     S.draftId='';S.rows=[];S.publishedId=null;S.publishedReadOnly=false;
-    if(S.term){$('stStart').value=jalaliInput(S.term.start_date||'');$('stEnd').value=jalaliInput(S.term.end_date||'');$('stName').value=S.term.term_name||'';$('stName').dataset.userEdited='1';$('stName').dataset.manuallyEdited='0';$('stSaveTermDetails').hidden=false;}
-    else{$('stName').dataset.userEdited='0';$('stName').dataset.manuallyEdited='0';syncTermName();$('stSaveTermDetails').hidden=true;}
+    if(S.term){$('stStart').value=jalaliInput(S.term.start_date||'');$('stEnd').value=jalaliInput(S.term.end_date||'');$('stName').value=S.term.term_name||'';$('stName').dataset.userEdited='1';$('stName').dataset.manuallyEdited='0';}
+    else{$('stName').dataset.userEdited='0';$('stName').dataset.manuallyEdited='0';syncTermName();}
     $('stSchedule').classList.toggle('st-hide',!id);
     $('stManualCalendar').textContent='▦ انتخاب جلسات از تقویم';
     setTimeout(()=>enhanceAllSelects($('studentTermsTab')),0);
@@ -1497,7 +1450,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     const {data:links,error}=await db().from('term_enrollments').select('enrollment_id').eq('term_id',S.termId);if(error)throw error;
     const ids=(links||[]).map(x=>x.enrollment_id);S.termEnrollmentIds=ids;
     $('stManual')?.classList.remove('st-hide');
-    $('stStart').value=jalaliInput(S.term.start_date||'');$('stEnd').value=jalaliInput(S.term.end_date||'');$('stName').value=S.term.term_name||'';$('stName').dataset.userEdited='1';$('stSaveTermDetails').hidden=false;
+    $('stStart').value=jalaliInput(S.term.start_date||'');$('stEnd').value=jalaliInput(S.term.end_date||'');$('stName').value=S.term.term_name||'';$('stName').dataset.userEdited='1';
     drawDraft();
   }
   function sessionState(r){
