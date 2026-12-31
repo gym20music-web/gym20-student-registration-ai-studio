@@ -847,6 +847,7 @@ function switchAdminTab(tId){
   if(saveButton)saveButton.style.display=tId==='requestsTab'?'none':'block';
   if(tId==='requestsTab')loadRegistrationRequests();
   if(tId==='studentTermsTab'&&gym20OwnerAuthorized)loadGym20ExerciseAdminModule();
+  if(tId==='studentTermsTab'&&gym20OwnerAuthorized)window.dispatchEvent(new Event('gym20:student-terms-tab-opened'));
   if(tId==='exercisesTab')window.dispatchEvent(new Event('gym20:exercise-tab-opened'));
 }
 
