@@ -2746,21 +2746,24 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   style.id='stAdminSessionSingleRowFinal';
   style.textContent=`
     html body #studentTermsTab .st-session-fields.st-session-fields-modern{
-      display:grid!important;
-      grid-template-columns:repeat(4,minmax(0,1fr))!important;
-      grid-auto-flow:row!important;
-      grid-auto-columns:auto!important;
+      display:flex!important;
+      flex-direction:row!important;
       flex-wrap:nowrap!important;
+      direction:rtl!important;
       gap:5px!important;
-      align-items:end!important;
+      align-items:flex-end!important;
+      justify-content:space-between!important;
       width:100%!important;
       min-width:0!important;
     }
     html body #studentTermsTab .st-session-fields.st-session-fields-modern>*{
-      grid-column:auto!important;
+      display:flex!important;
+      flex:1 1 0!important;
+      flex-direction:column!important;
       min-width:0!important;
-      max-width:100%!important;
-      width:100%!important;
+      max-width:none!important;
+      width:0!important;
+      margin:0!important;
       box-sizing:border-box!important;
     }
     html body #studentTermsTab .st-session-fields.st-session-fields-modern>.st-session-weekday{
