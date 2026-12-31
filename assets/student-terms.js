@@ -2633,16 +2633,16 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
 })();
 
 
-/* Mobile session editor: align all labels and controls on a shared baseline. */
+/* Mobile session editor: consistent two-column field layout. */
 (function(){
   const style=document.createElement('style');
-  style.id='stSessionFieldsSingleRowMobile';
+  style.id='stSessionFieldsTwoColumnMobile';
   style.textContent=`
     @media(max-width:600px){
       #adminModal #studentTermsTab .st-session-fields-modern{
         display:grid!important;
-        grid-template-columns:minmax(34px,.52fr) minmax(68px,1.08fr) minmax(56px,.82fr) minmax(64px,1fr)!important;
-        gap:4px!important;align-items:start!important;width:100%!important;
+        grid-template-columns:repeat(2,minmax(0,1fr))!important;
+        gap:8px 7px!important;align-items:start!important;width:100%!important;
       }
       #adminModal #studentTermsTab .st-session-fields-modern>.st-session-weekday,
       #adminModal #studentTermsTab .st-session-fields-modern>.st-session-field{
@@ -2650,29 +2650,29 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
         max-width:100%!important;margin:0!important;
       }
       #adminModal #studentTermsTab .st-session-fields-modern>.st-session-field{
-        display:grid!important;grid-template-rows:12px 30px!important;
-        align-content:start!important;align-items:stretch!important;gap:2px!important;
-        padding:0!important;font-size:8px!important;line-height:12px!important;
+        display:grid!important;grid-template-rows:14px 34px!important;
+        align-content:start!important;align-items:stretch!important;gap:3px!important;
+        padding:0!important;font-size:9px!important;line-height:14px!important;
         white-space:nowrap!important;text-align:right!important;
       }
       #adminModal #studentTermsTab .st-session-fields-modern>.st-session-weekday{
-        display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
-        align-items:stretch!important;gap:2px!important;padding:0 2px!important;
-        height:44px!important;min-height:44px!important;box-sizing:border-box!important;
-        border:0!important;background:transparent!important;box-shadow:none!important;
-        color:inherit!important;font-size:8px!important;line-height:12px!important;
-        white-space:nowrap!important;
+        display:grid!important;grid-template-rows:14px 34px!important;
+        align-content:start!important;align-items:stretch!important;gap:3px!important;
+        box-sizing:border-box!important;height:auto!important;min-height:0!important;
+        padding:0!important;border:0!important;background:transparent!important;
+        box-shadow:none!important;color:inherit!important;font-size:9px!important;
+        line-height:14px!important;white-space:nowrap!important;text-align:right!important;
       }
       #adminModal #studentTermsTab .st-session-fields-modern>.st-session-weekday::before{
-        content:'روز'!important;display:block!important;height:12px!important;
-        line-height:12px!important;text-align:right!important;color:var(--text-secondary)!important;
-        font-size:8px!important;
+        content:'روز'!important;display:block!important;height:14px!important;
+        line-height:14px!important;text-align:right!important;color:var(--text-secondary)!important;
+        font-size:9px!important;
       }
       #adminModal #studentTermsTab .st-session-fields-modern>.st-session-weekday{
         position:relative!important;
       }
       #adminModal #studentTermsTab .st-session-fields-modern>.st-session-weekday{
-        text-align:center!important;
+        padding-top:0!important;
       }
       #adminModal #studentTermsTab .st-session-fields-modern>.st-session-field>input,
       #adminModal #studentTermsTab .st-session-fields-modern>.st-session-field>.st-coach-swipe,
@@ -2681,29 +2681,20 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       #adminModal #studentTermsTab .st-session-fields-modern>.st-session-field>.st-custom-select>.st-custom-select-trigger{
         display:flex!important;align-items:center!important;justify-content:center!important;
         box-sizing:border-box!important;width:100%!important;min-width:0!important;
-        max-width:100%!important;height:30px!important;min-height:30px!important;
-        max-height:30px!important;margin:0!important;padding:0 3px!important;
-        border-radius:5px!important;font-size:8px!important;line-height:28px!important;
+        max-width:100%!important;height:34px!important;min-height:34px!important;
+        max-height:34px!important;margin:0!important;padding:0 6px!important;
+        border-radius:6px!important;font-size:9px!important;line-height:32px!important;
       }
       #adminModal #studentTermsTab .st-session-fields-modern .st-time-input{
-        font-size:9px!important;text-align:center!important;letter-spacing:0!important;
+        font-size:10px!important;text-align:center!important;letter-spacing:0!important;
       }
-      #adminModal #studentTermsTab .st-session-fields-modern .st-coach-swipe-name{
-        display:block!important;max-width:100%!important;overflow:hidden!important;
-        text-overflow:ellipsis!important;white-space:nowrap!important;font-size:8px!important;
-        line-height:28px!important;
-      }
+      #adminModal #studentTermsTab .st-session-fields-modern .st-coach-swipe-name,
       #adminModal #studentTermsTab .st-session-fields-modern .st-custom-value{
-        overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
-        line-height:28px!important;
-      }
-    }
-    @media(max-width:360px){
-      #adminModal #studentTermsTab .st-session-fields-modern{
-        grid-template-columns:minmax(30px,.48fr) minmax(62px,1.05fr) minmax(52px,.8fr) minmax(58px,.95fr)!important;
-        gap:3px!important;
+        display:block!important;max-width:100%!important;overflow:hidden!important;
+        text-overflow:ellipsis!important;white-space:nowrap!important;
+        font-size:9px!important;line-height:32px!important;
       }
     }
   `;
   document.head.appendChild(style);
-})();;
+})();
