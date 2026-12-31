@@ -110,7 +110,7 @@ jobs:
           assert "async function saveTermDetails()" in source, "Existing term metadata must be editable"
           assert "term_name:name,start_date:startDate,end_date:endDate" in source, "Term name and date range must be saved together"
           assert "const termName=String($('stName').value||'').trim()" in source, "New terms must use the manually entered name"
-          assert "ترم «'+termName+'» از قبل وجود داشت و انتخاب شد." in source, "Duplicate term names must select the existing term"
+          assert "ترم «'+termName+'» از قبل وجود دارد. برای ساخت ترم مستقل، نام تازه‌ای وارد کن؛ ترم قبلی و تاریخ‌های آن تغییر نمی‌کنند." in source, "Duplicate term names must be rejected without modifying the existing term"
           assert "بازه تاریخ ترم تغییر کرده است؛ ابتدا «ذخیره مشخصات ترم» را بزن" in source, "Save edited term range before adding sessions"
           assert "async function deleteSelectedTerm()" in source and "stDeleteTerm" in source, "Selected-term deletion must remain available"
           print("Manual term management regression checks passed")
