@@ -668,7 +668,7 @@
     return weekday+' - '+parts.year+'/'+parts.month+'/'+parts.day;
   };
   function exerciseRowsMarkup(items){
-    return items.map(item=>{
+    return items.map((item,index)=>{
       const done=!!item.is_completed;
       const stamp=Date.parse(item.created_at||'');
       const {movement,reps,seconds}=parseExerciseTitle(item.title);
