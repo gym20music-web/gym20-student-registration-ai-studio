@@ -993,26 +993,34 @@
       const items=selectedTermId?allItems.filter(item=>
         item.kind!=='group'&&effectiveTermIdForExercise(item)===String(selectedTermId)
       ):[];
-      let nextTrainingReport=null,nextCourseTrainingReport=null;
+      // Goal/report RPCs are optional secondary data. Start them in the background
+      // so a slow or failing report request can never block the exercise list.
+      activeTrainingReport=null;
+      activeCourseTrainingReport=null;
       if(shortCode){
-        const goalResult=await client.rpc('get_student_training_goals_by_code_for_exercises',{
-          p_code:shortCode,
-          p_exercise_ids:items.map(item=>item.id)
-        });
-        if(goalResult.error)console.warn('GYM20 term training report unavailable:',goalResult.error);
-        else nextTrainingReport=goalResult.data||null;
         const courseItems=allItems.filter(item=>item.kind!=='group');
-        const courseGoalResult=await client.rpc('get_student_training_goals_by_code_for_exercises',{
-          p_code:shortCode,
-          p_exercise_ids:courseItems.map(item=>item.id)
-        });
-        if(courseGoalResult.error)console.warn('GYM20 course training report unavailable:',courseGoalResult.error);
-        else nextCourseTrainingReport=courseGoalResult.data||null;
+        Promise.all([
+          client.rpc('get_student_training_goals_by_code_for_exercises',{
+            p_code:shortCode,
+            p_exercise_ids:items.map(item=>item.id)
+          }),
+          client.rpc('get_student_training_goals_by_code_for_exercises',{
+            p_code:shortCode,
+            p_exercise_ids:courseItems.map(item=>item.id)
+          })
+        ]).then(([goalResult,courseGoalResult])=>{
+          if(loadSequence!==studentExerciseLoadSequence)return;
+          if(goalResult?.error)console.warn('GYM20 term training report unavailable:',goalResult.error);
+          else activeTrainingReport=goalResult?.data||null;
+          if(courseGoalResult?.error)console.warn('GYM20 course training report unavailable:',courseGoalResult.error);
+          else activeCourseTrainingReport=courseGoalResult?.data||null;
+          if($('g20TrainingReport'))openTrainingReport();
+          individualBox?.classList.toggle('hide',items.length===0&&!activeTrainingReport?.configured);
+          panel.classList.toggle('hide',items.length===0&&groupItems.length===0&&!activeTrainingReport?.configured);
+        }).catch(reportError=>console.warn('GYM20 optional training report load failed:',reportError));
       }
       // Exercise rows and report metrics must come from the same newest refresh and same archive rows.
       if(loadSequence!==studentExerciseLoadSequence)return;
-      activeTrainingReport=nextTrainingReport;
-      activeCourseTrainingReport=nextCourseTrainingReport;
       activeCourseReportItems=allItems.filter(item=>item.kind!=='group');
       activeCoursePlancheGroups=buildPlancheGroups(activeCourseReportItems);
       termExerciseStats.set(String(selectedTermId),items);
