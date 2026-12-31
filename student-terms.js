@@ -1420,6 +1420,31 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     }catch(e){say(e.message||'آماده‌سازی ترم ناموفق بود.',true);}
   }
 
+
+  function openTermDeleteDialog({termName,visibleSessionCount,linkedSessionCount}){
+    return new Promise(resolve=>{
+      if(!document.getElementById('stTermDeleteDialogStyle')){
+        const style=document.createElement('style');style.id='stTermDeleteDialogStyle';
+        style.textContent=`.st-term-delete-backdrop{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:rgba(5,8,13,.76);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}.st-term-delete-dialog{box-sizing:border-box;width:min(430px,100%);padding:18px;border:1px solid rgba(226,232,240,.24);border-radius:16px;background:linear-gradient(155deg,#252a34,#171b22 78%);box-shadow:0 24px 80px #000b;color:#f8fafc;font-family:Vazirmatn,sans-serif;direction:rtl;animation:stTermDeleteIn .16s ease-out}@keyframes stTermDeleteIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}.st-term-delete-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}.st-term-delete-icon{display:grid;place-items:center;flex:0 0 36px;height:36px;border:1px solid #f8717145;border-radius:10px;background:#ef444414;color:#fca5a5;font-size:18px}.st-term-delete-head small{display:block;margin-bottom:3px;color:#cbd5e1;font:700 9px Montserrat,sans-serif;letter-spacing:1px}.st-term-delete-head strong{display:block;font-size:14px;font-weight:800}.st-term-delete-copy{margin:0;color:#d1d5db;font-size:11px;line-height:2}.st-term-delete-count{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:10px 12px;border:1px solid #e2e8f026;border-radius:10px;background:#ffffff08}.st-term-delete-count span{color:#cbd5e1;font-size:10px}.st-term-delete-count b{color:#f8fafc;font-size:17px;font-variant-numeric:tabular-nums}.st-term-delete-note{margin:0;color:#aeb8c5;font-size:9px;line-height:1.9}.st-term-delete-warning{margin:10px 0 0;color:#fca5a5;font-size:10px;font-weight:700}.st-term-delete-actions{display:flex;gap:8px;margin-top:16px}.st-term-delete-actions button{flex:1;min-height:36px;border-radius:9px;font:800 10px Vazirmatn,sans-serif;cursor:pointer}.st-term-delete-cancel{border:1px solid #ffffff2b;background:#ffffff0b;color:#e2e8f0}.st-term-delete-approve{border:1px solid #ef4444;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff}.st-term-delete-actions button:focus-visible{outline:2px solid #e2e8f0;outline-offset:3px}@media(max-width:420px){.st-term-delete-dialog{padding:15px;border-radius:13px}.st-term-delete-head strong{font-size:13px}}`;
+        document.head.appendChild(style);
+      }
+      const overlay=document.createElement('div');overlay.className='st-term-delete-backdrop';
+      const dialog=document.createElement('section');dialog.className='st-term-delete-dialog';dialog.setAttribute('role','alertdialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','stTermDeleteTitle');dialog.setAttribute('aria-describedby','stTermDeleteDescription');
+      const head=document.createElement('div');head.className='st-term-delete-head';
+      const icon=document.createElement('span');icon.className='st-term-delete-icon';icon.textContent='⌫';
+      const heading=document.createElement('div'),eyebrow=document.createElement('small'),title=document.createElement('strong');eyebrow.textContent='GYM20 · TERM MANAGEMENT';title.id='stTermDeleteTitle';title.textContent='حذف '+termName+'؟';heading.append(eyebrow,title);head.append(icon,heading);
+      const copy=document.createElement('p');copy.className='st-term-delete-copy';copy.id='stTermDeleteDescription';copy.textContent='برنامهٔ انتخابی این ترم حذف می‌شود و تمرین‌های انفرادی حفظ خواهند شد.';
+      const count=document.createElement('div');count.className='st-term-delete-count';const label=document.createElement('span'),number=document.createElement('b');label.textContent='تعداد جلسات برنامهٔ فعلی';number.textContent=String(visibleSessionCount);count.append(label,number);
+      const note=document.createElement('p');note.className='st-term-delete-note';note.textContent=linkedSessionCount>visibleSessionCount?'نسخه‌های قبلی و پیش‌نویس‌های داخلی مرتبط نیز هنگام حذف ترم پاک‌سازی می‌شوند؛ عدد بالا فقط تعداد جلسات برنامهٔ انتخابی است.':'نسخه‌های برنامهٔ مرتبط نیز همراه ترم پاک‌سازی می‌شوند.';
+      const warning=document.createElement('p');warning.className='st-term-delete-warning';warning.textContent='این عملیات قابل بازگشت نیست.';
+      const actions=document.createElement('div');actions.className='st-term-delete-actions';const cancel=document.createElement('button'),approve=document.createElement('button');cancel.type=approve.type='button';cancel.className='st-term-delete-cancel';approve.className='st-term-delete-approve';cancel.textContent='انصراف';approve.textContent='حذف ترم';actions.append(cancel,approve);dialog.append(head,copy,count,note,warning,actions);overlay.append(dialog);
+      const body=document.body,oldOverflow=body.style.overflow;body.style.overflow='hidden';let settled=false;
+      const finish=value=>{if(settled)return;settled=true;document.removeEventListener('keydown',onKey);overlay.remove();body.style.overflow=oldOverflow;resolve(value);};
+      const onKey=e=>{if(e.key==='Escape'){e.preventDefault();finish(false);}else if(e.key==='Tab'){const first=cancel,last=approve;if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};
+      cancel.addEventListener('click',()=>finish(false));approve.addEventListener('click',()=>finish(true));overlay.addEventListener('click',e=>{if(e.target===overlay)finish(false);});document.addEventListener('keydown',onKey);document.body.append(overlay);approve.focus();
+    });
+  }
+
   async function deleteSelectedTerm(){
     const termId=String($('stTerm')?.value||S.termId||'').trim();
     const studentId=String(S.studentId||'').trim();
@@ -1453,12 +1478,8 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
         throw Error('برای این ترم سابقه حضور و غیاب ثبت شده است. برای حفظ سوابق، حذف خودکار متوقف شد؛ ابتدا باید وضعیت این سوابق مشخص شود.');
       }
       const termName=String(term.term_name||'این ترم');
-      const confirmed=window.confirm(
-        'حذف «'+termName+'»؟\n\n'+
-        'تمام جلسات مرتبط با این ترم ('+fa(sessionIds.length)+' جلسه) و نسخه‌های برنامه حذف می‌شوند.\n'+
-        'تمرین‌های انفرادی حفظ می‌شوند، اما از این ترم جدا خواهند شد.\n'+
-        'این عملیات قابل بازگشت نیست.'
-      );
+      const visibleSessionCount=Array.isArray(S.rows)?S.rows.length:sessionIds.length;
+      const confirmed=await openTermDeleteDialog({termName,visibleSessionCount,linkedSessionCount:sessionIds.length});
       if(!confirmed)return;
       say('در حال حذف ترم و جلسات مرتبط…');
       if((byTerm||[]).length){
@@ -1473,7 +1494,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       if(deleteError)throw deleteError;
       if(!deleted?.length)throw Error('ترم حذف نشد؛ ممکن است انتخاب هنرجو تغییر کرده باشد. پرونده را دوباره دریافت کن.');
       await loadStudent(studentId);
-      say('ترم «'+termName+'» و '+fa(sessionIds.length)+' جلسه مرتبط با موفقیت حذف شد.');
+      say('ترم «'+termName+'» و نسخه‌های برنامهٔ مرتبط با موفقیت حذف شدند.');
     }catch(error){
       console.warn('GYM20 term deletion failed:',error);
       say(error?.message||'حذف ترم انجام نشد. دوباره تلاش کن.',true);
