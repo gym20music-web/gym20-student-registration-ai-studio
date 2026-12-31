@@ -2739,3 +2739,62 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   `;
   document.head.appendChild(style);
 })();
+
+/* Final override: keep the four admin session fields on one horizontal row at every viewport. */
+(function(){
+  const style=document.createElement('style');
+  style.id='stAdminSessionSingleRowFinal';
+  style.textContent=`
+    html body #studentTermsTab .st-session-fields.st-session-fields-modern{
+      display:grid!important;
+      grid-template-columns:repeat(4,minmax(0,1fr))!important;
+      grid-auto-flow:row!important;
+      grid-auto-columns:auto!important;
+      flex-wrap:nowrap!important;
+      gap:5px!important;
+      align-items:end!important;
+      width:100%!important;
+      min-width:0!important;
+    }
+    html body #studentTermsTab .st-session-fields.st-session-fields-modern>*{
+      grid-column:auto!important;
+      min-width:0!important;
+      max-width:100%!important;
+      width:100%!important;
+      box-sizing:border-box!important;
+    }
+    html body #studentTermsTab .st-session-fields.st-session-fields-modern>.st-session-weekday{
+      height:29px!important;min-height:29px!important;max-height:29px!important;
+      padding:0 3px!important;display:flex!important;flex-direction:column!important;
+      align-items:center!important;justify-content:center!important;gap:0!important;
+      overflow:hidden!important;
+    }
+    html body #studentTermsTab .st-session-fields.st-session-fields-modern>.st-session-field{
+      display:flex!important;flex-direction:column!important;gap:3px!important;
+      height:auto!important;min-height:0!important;max-height:none!important;
+      font-size:8px!important;line-height:1.35!important;white-space:nowrap!important;
+    }
+    html body #studentTermsTab .st-session-fields.st-session-fields-modern>.st-session-field input,
+    html body #studentTermsTab .st-session-fields.st-session-fields-modern>.st-session-field .st-coach-swipe,
+    html body #studentTermsTab .st-session-fields.st-session-fields-modern>.st-session-field .st-custom-select-trigger{
+      width:100%!important;min-width:0!important;max-width:100%!important;
+      height:29px!important;min-height:29px!important;max-height:29px!important;
+      box-sizing:border-box!important;padding:2px 3px!important;
+      font-size:8px!important;text-align:center!important;
+    }
+    html body #studentTermsTab .st-session-fields.st-session-fields-modern .st-session-weekday-label{
+      display:none!important;
+    }
+    html body #studentTermsTab .st-session-fields.st-session-fields-modern .st-session-weekday-value{
+      height:auto!important;font-size:9px!important;line-height:1.2!important;
+    }
+    @media(max-width:390px){
+      html body #studentTermsTab .st-session-fields.st-session-fields-modern{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important}
+      html body #studentTermsTab .st-session-fields.st-session-fields-modern>.st-session-field{font-size:7px!important}
+      html body #studentTermsTab .st-session-fields.st-session-fields-modern>.st-session-field input,
+      html body #studentTermsTab .st-session-fields.st-session-fields-modern>.st-session-field .st-coach-swipe,
+      html body #studentTermsTab .st-session-fields.st-session-fields-modern>.st-session-field .st-custom-select-trigger{font-size:7px!important;padding:2px!important}
+    }
+  `;
+  document.head.appendChild(style);
+})();
