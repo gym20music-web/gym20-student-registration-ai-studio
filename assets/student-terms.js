@@ -1417,7 +1417,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   }
 
   async function loadTerm(id){
-    S.manualDates=[];S.termId=id;S.term=S.terms.find(x=>x.id===id)||null;S.reminderDraft={};
+    S.manualDates=[];S.termId=id;S.term=S.terms.find(x=>x.id===id)||null;S.termEnrollmentIds=[];S.reminderDraft={};
     S.draftId='';S.rows=[];S.publishedId=null;S.publishedReadOnly=false;
     if(S.term){$('stStart').value=jalaliInput(S.term.start_date||'');$('stEnd').value=jalaliInput(S.term.end_date||'');$('stName').value=S.term.term_name||'';$('stName').dataset.userEdited='1';$('stName').dataset.manuallyEdited='0';}
     else{$('stName').dataset.userEdited='0';$('stName').dataset.manuallyEdited='0';syncTermName();}
@@ -1587,7 +1587,6 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
         const rangeChanged=Boolean(S.termId&&!addingToExisting);
         if(!startDate||!endDate||endDate<startDate){say('ابتدا تاریخ شروع و پایان ترم را درست انتخاب کن.',true);return;}
         if(rangeChanged){say('بازه تاریخ ترم تغییر کرده است؛ ابتدا «ذخیره مشخصات ترم» را بزن، سپس جلسات را از تقویم انتخاب کن.',true);return;}
-        if(addingToExisting&&!S.draftId){say('این ترم نسخه قابل ویرایش ندارد؛ ابتدا یک برنامه منتشرشده برای آن ثبت کن.',true);return;}
         document.querySelectorAll('.st-jcal').forEach(x=>x.remove());
         const pop=document.createElement('div');pop.className='st-jcal';document.body.appendChild(pop);
         const startJ=enDigits(jalaliInput(startDate)).split('/').map(Number),endJ=enDigits(jalaliInput(endDate)).split('/').map(Number);
@@ -1620,7 +1619,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
             if(!addingToExisting){stageNewTerm(dates);return;}
             const ids=S.termEnrollmentIds.length?S.termEnrollmentIds:S.enrollments.filter(e=>e.status==='active').map(e=>e.id),mins=Number(S.term?.duration_minutes)||60;
             dates.forEach(d=>{const starts=localISO(d,'18:00');S.rows.push({enrollment_ids:ids,session_number:S.rows.length+1,starts_at:starts,ends_at:new Date(new Date(starts).getTime()+mins*60000).toISOString(),venue:null,coach_name:null,notes:null});});
-            normalizeDraftSessionNumbers();drawDraft();say(fa(dates.length)+' جلسه به ترم موجود اضافه شد؛ ساعت و مربی هر جلسه را تنظیم کن و ثبت نهایی را بزن.');
+            normalizeDraftSessionNumbers();$('stPublish').hidden=false;$('stPublish').textContent='ثبت نهایی و انتشار تغییرات';$('stSchedule').classList.remove('st-hide');drawDraft();say(fa(dates.length)+' جلسه به ترم موجود اضافه شد؛ ساعت و مربی هر جلسه را تنظیم کن و ثبت نهایی را بزن.');
           };
         };
         const rect=trigger.getBoundingClientRect();pop.style.left=Math.max(8,Math.min(innerWidth-268,rect.left+rect.width/2-126))+'px';pop.style.top=Math.max(8,Math.min(innerHeight-390,rect.bottom+5))+'px';draw();
