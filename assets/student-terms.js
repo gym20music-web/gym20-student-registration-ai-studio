@@ -1625,21 +1625,22 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
         const close=e=>{if(!pop.contains(e.target)&&e.target!==trigger){pop.remove();document.removeEventListener('pointerdown',close);}};
         setTimeout(()=>document.addEventListener('pointerdown',close),0);
     };
-    // Bind once at document capture level: the admin tab may be remounted or
-    // its local listeners may be bypassed by another capture handler.
-    if(!document.documentElement.dataset.gym20ManualCalendarBound){
-      document.documentElement.dataset.gym20ManualCalendarBound='1';
-      document.addEventListener('click',e=>{
-        const trigger=e.target?.closest?.('#stManualCalendar');
-        const panel=document.getElementById(TAB);
-        if(!trigger||!panel?.contains(trigger))return;
-        e.preventDefault();e.stopImmediatePropagation();
-        try{openCalendar(trigger);}catch(error){
-          console.error('[GYM20] manual session calendar failed to open:',error);
-          say(error?.message||'تقویم جلسات باز نشد؛ خطای اجرای دکمه را بررسی کن.',true);
-        }
-      },true);
-    }
+    // Replace the previous module instance's handler on every initialization.
+    // A persistent DOM flag alone can leave a stale closure after the module reloads.
+    const handlerKey='__gym20ManualCalendarClickHandler';
+    if(window[handlerKey])document.removeEventListener('click',window[handlerKey],true);
+    const manualCalendarClickHandler=e=>{
+      const trigger=e.target?.closest?.('#stManualCalendar');
+      const panel=document.getElementById(TAB);
+      if(!trigger||!panel?.contains(trigger))return;
+      e.preventDefault();e.stopImmediatePropagation();
+      try{openCalendar(trigger);}catch(error){
+        console.error('[GYM20] manual session calendar failed to open:',error);
+        say(error?.message||'تقویم جلسات باز نشد؛ خطای اجرای دکمه را بررسی کن.',true);
+      }
+    };
+    window[handlerKey]=manualCalendarClickHandler;
+    document.addEventListener('click',manualCalendarClickHandler,true);
   }
   async function ensureActiveDraft(){
     if(!S.termId)throw Error('ابتدا ترم موردنظر را انتخاب کن.');
