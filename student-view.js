@@ -673,7 +673,7 @@
       const stamp=Date.parse(item.created_at||'');
       const {movement,reps,seconds}=parseExerciseTitle(item.title);
       const metrics=(reps||seconds)?'<span class="exercise-metrics">'+(reps?'<span class="exercise-metric"><span class="exercise-unit">Reps&nbsp;</span><b class="exercise-number">'+esc(reps)+'</b></span>':'')+(reps&&seconds?'<span class="exercise-metric-separator">&nbsp;-&nbsp;</span>':'')+(seconds?'<span class="exercise-metric"><span class="exercise-unit">Sec&nbsp;</span><b class="exercise-number">'+esc(seconds)+'</b></span>':'')+'</span>':'';
-      return '<label class="exercise-row '+(done?'completed':'')+'" data-exercise-row="'+esc(item.id)+'" data-created-at="'+(Number.isFinite(stamp)?stamp:0)+'" style="display:flex!important;flex-direction:row!important;direction:ltr!important;justify-content:flex-start!important;align-items:center;gap:6px;width:100%;min-width:0"><input type="checkbox" data-exercise-id="'+esc(item.id)+'" '+(done?'checked':'')+' style="order:-1!important;position:static!important;float:none!important;flex:0 0 auto;margin:0!important;margin-inline:0!important;align-self:center"><span class="exercise-line" style="order:1;display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;white-space:nowrap;direction:ltr;overflow:hidden">'+metrics+'<span class="exercise-title" style="display:block;flex:1 1 auto;min-width:0;margin:0;font-size:10px;color:#fff;line-height:1.5;text-align:left;direction:ltr;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">&nbsp;'+esc(movement)+'</span></span><span class="exercise-checkmark" style="order:2;flex:0 0 auto">'+(done?'✓':'')+'</span></label>';
+      return '<label class="exercise-row '+(done?'completed':'')+'" data-exercise-row="'+esc(item.id)+'" data-created-at="'+(Number.isFinite(stamp)?stamp:0)+'" style="display:flex!important;flex-direction:row!important;direction:ltr!important;justify-content:flex-start!important;align-items:center;gap:6px;width:100%;min-width:0"><input type="checkbox" data-exercise-id="'+esc(item.id)+'" '+(done?'checked':'')+' style="order:-1!important;position:static!important;float:none!important;flex:0 0 auto;margin:0!important;margin-inline:0!important;align-self:center"><span class="exercise-line" style="order:1;display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;white-space:nowrap;direction:ltr;overflow:hidden"><b class="exercise-day-number" style="flex:0 0 auto;color:#d7c28e;font:800 10px Montserrat,Vazirmatn,sans-serif">'+new Intl.NumberFormat('fa-IR').format(index+1)+'.</b>'+metrics+'<span class="exercise-title" style="display:block;flex:1 1 auto;min-width:0;margin:0;font-size:10px;color:#fff;line-height:1.5;text-align:left;direction:ltr;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">&nbsp;'+esc(movement)+'</span></span><span class="exercise-checkmark" style="order:2;flex:0 0 auto">'+(done?'✓':'')+'</span></label>';
     }).join('');
   }
   function updateIndividualExerciseProgress(progress,total,done){
@@ -1029,7 +1029,7 @@
       };
       const mainItems=items.filter(item=>!isIndividualArchived(item));
       const archivedItems=items.filter(isIndividualArchived);
-      mainItems.sort((a,b)=>{const doneOrder=Number(!!a.is_completed)-Number(!!b.is_completed);if(doneOrder)return doneOrder;const ao=Number(a.sort_order),bo=Number(b.sort_order);return Number.isFinite(ao)&&Number.isFinite(bo)?ao-bo:Date.parse(a.created_at||0)-Date.parse(b.created_at||0);});
+      mainItems.sort((a,b)=>{const ao=Number(a.sort_order),bo=Number(b.sort_order);return Number.isFinite(ao)&&Number.isFinite(bo)&&ao!==bo?ao-bo:Date.parse(a.created_at||0)-Date.parse(b.created_at||0);});
       list.innerHTML=!selectedTermId?'':(mainItems.length?exerciseRowsMarkup(mainItems):'<div class="empty">برای امروز تمرین در انتظاری ندارید.</div>');
       const groups=new Map();
       archivedItems.forEach(item=>{
@@ -1038,7 +1038,7 @@
         groups.get(key).push(item);
       });
       archive.innerHTML=Array.from(groups.entries()).sort((a,b)=>b[0].localeCompare(a[0])).map(([day,rows])=>{
-        rows.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+        rows.sort((a,b)=>{const ao=Number(a.sort_order),bo=Number(b.sort_order);return Number.isFinite(ao)&&Number.isFinite(bo)&&ao!==bo?ao-bo:Date.parse(a.created_at||0)-Date.parse(b.created_at||0);});
         const opened=openDays.has(day)?' open':'';
         const pendingCount=rows.filter(item=>!item.is_completed).length;
         const pendingLabel=pendingCount?' <span class="exercise-archive-pending" style="color:#ff6262;font-weight:700">('+pendingCount.toLocaleString('fa-IR')+' تمرین انجام نشده)</span>':'';

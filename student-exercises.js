@@ -384,7 +384,7 @@
         return !!day && day < today;
       };
       const currentRows = rows.filter(item => !isArchived(item));
-      currentRows.sort((a,b)=>Number(a.sort_order)-Number(b.sort_order)||Date.parse(a.created_at||0)-Date.parse(b.created_at||0));
+      currentRows.sort((a,b)=>{const ao=Number(a.sort_order),bo=Number(b.sort_order);return Number.isFinite(ao)&&Number.isFinite(bo)&&ao!==bo?ao-bo:Date.parse(a.created_at||0)-Date.parse(b.created_at||0);});
       // The archive is the student's full history, independent of the selected term.
       // Every past exercise is grouped under its own Tehran-local Jalali month and day.
       const archivedRows = allRows.filter(item => isArchived(item));
@@ -398,7 +398,8 @@
         const statusLabel = completed ? '✓ انجام‌شده' : overdue ? 'انجام‌نشده' : 'در انتظار انجام';
         const titleMarkup=highlightExerciseTitle(formatExerciseTitle(x.title));
 
-        return '<article class="gym20-ex-admin-row" data-exercise-id="'+esc(x.id)+'" data-exercise-sortable="'+(allowMove?'true':'false')+'"><div class="gym20-ex-info">'+'<strong class="gym20-ex-title">'+titleMarkup+'</strong>' +
+        return '<article class="gym20-ex-admin-row" data-exercise-id="'+esc(x.id)+'" data-exercise-sortable="'+(allowMove?'true':'false')+'"><div class="gym20-ex-info"><div style="display:flex;align-items:center;gap:5px;min-width:0;width:100%"><span class="gym20-ex-day-number" style="flex:0 0 auto;color:#d7c28e;font:800 10px Montserrat,Vazirmatn,sans-serif">'+new Intl.NumberFormat('fa-IR').format(index+1)+'.</span>'+'<strong class="gym20-ex-title">'+titleMarkup+'</strong>' +
+          '</div>' +
           '<span class="gym20-ex-status ' + statusClass + '" data-toggle-exercise="' + esc(x.id) + '" data-completed="' + completed + '" role="button" tabindex="0" aria-label="' + (completed ? 'بازگردانی تمرین' : 'ثبت انجام تمرین') + '" title="' + (completed ? 'بازگردانی' : 'انجام شد') + '">' + statusLabel + '</span>' +
           (stamp ? '<small class="gym20-ex-date">' + esc(stamp.day) + '</small><small class="gym20-ex-time">ساعت ' + esc(stamp.time) + '</small>' : '') +
           '</div><div class="gym20-ex-actions">' +
@@ -421,7 +422,7 @@
         .flatMap(days => Array.from(days.entries()))
         .sort((a,b)=>b[0].localeCompare(a[0]));
       const archiveMarkup = archiveDays.map(([day,items]) => {
-        items.sort((a,b)=>Date.parse(b.created_at||0)-Date.parse(a.created_at||0));
+        items.sort((a,b)=>{const ao=Number(a.sort_order),bo=Number(b.sort_order);return Number.isFinite(ao)&&Number.isFinite(bo)&&ao!==bo?ao-bo:Date.parse(a.created_at||0)-Date.parse(b.created_at||0);});
         const opened = openDays.has(day) ? ' open' : '';
         const archivedPending = items.filter(item => !item.is_completed).length;
         const pendingLabel = archivedPending
