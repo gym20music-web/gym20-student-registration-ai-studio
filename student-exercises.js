@@ -844,7 +844,10 @@
 
   function syncCurrentStudentContext() {
     const context=getIntegratedStudentContext();
-    if(context.pending)return Promise.resolve();
+    // The visible picker is authoritative while the shared context catches up.
+    // getIntegratedStudentContext() clears term data when pending, so syncing now
+    // safely reveals the individual card and loads the selected student's terms.
+
     const integratedPicker=$('stStudentSelected');
     // The standalone admin page has no integrated student picker; there the
     // exercise student select is the authoritative selection.
