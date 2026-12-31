@@ -1653,7 +1653,9 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     if(window[clickKey])window.removeEventListener('click',window[clickKey],true);
     let lastPointerActivationAt=0;
     const activateCalendar=e=>{
-      const trigger=e.target?.closest?.('#stManualCalendar');
+      const trigger=e.currentTarget?.id==='stManualCalendar'
+        ?e.currentTarget
+        :e.target?.closest?.('#stManualCalendar');
       if(!trigger||!root?.contains(trigger))return;
       // Pointer-up is the primary mobile/mouse path. The real click is also
       // accepted as a fallback; ignore its synthetic duplicate immediately
@@ -1670,6 +1672,14 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     window[clickKey]=activateCalendar;
     window.addEventListener('pointerup',activateCalendar,true);
     window.addEventListener('click',activateCalendar,true);
+    // A direct button listener is a final fallback if a surrounding layer
+    // retargets or interferes with the window-level event target.
+    const manualButton=root?.querySelector?.('#stManualCalendar');
+    if(manualButton&&!manualButton.dataset.directCalendarActivation){
+      manualButton.dataset.directCalendarActivation='1';
+      manualButton.addEventListener('pointerup',activateCalendar);
+      manualButton.addEventListener('click',activateCalendar);
+    }
   }
   async function ensureActiveDraft(){
     if(!S.termId)throw Error('ابتدا ترم موردنظر را انتخاب کن.');
