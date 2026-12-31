@@ -1507,7 +1507,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
 
       const termName=String(ownedTerm.term_name||term.term_name||'این ترم');
       const visibleSessionCount=Array.isArray(S.rows)?S.rows.length:sessionIds.length;
-      const confirmed=await openTermDeleteDialog({termName,visibleSessionCount,linkedSessionCount:sessionIds.length});
+      const confirmed=await openTermDeleteDialog({termName,visibleSessionCount});
       if(!confirmed)return;
 
       // Re-check the UI selection after the dialog. Never continue if the admin
