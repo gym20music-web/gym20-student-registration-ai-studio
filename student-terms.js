@@ -1625,22 +1625,26 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
         const close=e=>{if(!pop.contains(e.target)&&e.target!==trigger){pop.remove();document.removeEventListener('pointerdown',close);}};
         setTimeout(()=>document.addEventListener('pointerdown',close),0);
     };
-    // Replace the previous module instance's handler on every initialization.
-    // A persistent DOM flag alone can leave a stale closure after the module reloads.
-    const handlerKey='__gym20ManualCalendarClickHandler';
-    if(window[handlerKey])window.removeEventListener('click',window[handlerKey],true);
-    const manualCalendarClickHandler=e=>{
+    // Handle touch and mouse activation at pointerup (mobile browsers may
+    // suppress a synthesized click); retain click for keyboard activation.
+    const pointerKey='__gym20ManualCalendarPointerHandler';
+    const clickKey='__gym20ManualCalendarKeyboardHandler';
+    if(window[pointerKey])window.removeEventListener('pointerup',window[pointerKey],true);
+    if(window[clickKey])window.removeEventListener('click',window[clickKey],true);
+    const activateCalendar=e=>{
       const trigger=e.target?.closest?.('#stManualCalendar');
-      const panel=document.getElementById(TAB);
-      if(!trigger||!panel?.contains(trigger))return;
+      if(!trigger||!root?.contains(trigger))return;
+      if(e.type==='click'&&e.detail!==0)return;
       e.preventDefault();e.stopImmediatePropagation();
       try{openCalendar(trigger);}catch(error){
         console.error('[GYM20] manual session calendar failed to open:',error);
         say(error?.message||'تقویم جلسات باز نشد؛ خطای اجرای دکمه را بررسی کن.',true);
       }
     };
-    window[handlerKey]=manualCalendarClickHandler;
-    window.addEventListener('click',manualCalendarClickHandler,true);
+    window[pointerKey]=activateCalendar;
+    window[clickKey]=activateCalendar;
+    window.addEventListener('pointerup',activateCalendar,true);
+    window.addEventListener('click',activateCalendar,true);
   }
   async function ensureActiveDraft(){
     if(!S.termId)throw Error('ابتدا ترم موردنظر را انتخاب کن.');
