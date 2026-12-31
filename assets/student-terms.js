@@ -1420,6 +1420,68 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     }catch(e){say(e.message||'آماده‌سازی ترم ناموفق بود.',true);}
   }
 
+  async function deleteSelectedTerm(){
+    const termId=String($('stTerm')?.value||S.termId||'').trim();
+    const studentId=String(S.studentId||'').trim();
+    const term=S.terms.find(item=>String(item.id)===termId);
+    const button=$('stDeleteTerm');
+    if(!studentId||!termId||!term){say('ابتدا هنرجو و ترم موردنظر را انتخاب کن.',true);return;}
+    if(!gym20OwnerAuthorized||!gym20AdminClient){say('برای حذف ترم باید با حساب مدیر وارد شده باشی.',true);return;}
+    if(button?.disabled)return;
+    if(button)button.disabled=true;
+    try{
+      say('در حال بررسی وابستگی‌های ترم…');
+      const {data:versions,error:versionsError}=await db().from('term_schedule_versions').select('id').eq('term_id',termId);
+      if(versionsError)throw versionsError;
+      const versionIds=(versions||[]).map(row=>String(row.id)).filter(Boolean);
+      const {data:byTerm,error:termSessionsError}=await db().from('class_sessions').select('id').eq('term_id',termId);
+      if(termSessionsError)throw termSessionsError;
+      let byVersion=[];
+      if(versionIds.length){
+        const {data,error}=await db().from('class_sessions').select('id').in('schedule_version_id',versionIds);
+        if(error)throw error;
+        byVersion=data||[];
+      }
+      const sessionIds=Array.from(new Set([...(byTerm||[]),...byVersion].map(row=>String(row.id)).filter(Boolean)));
+      let attendanceCount=0;
+      if(sessionIds.length){
+        const {count,error}=await db().from('attendance').select('id',{count:'exact',head:true}).in('session_id',sessionIds);
+        if(error)throw error;
+        attendanceCount=Number(count)||0;
+      }
+      if(attendanceCount>0){
+        throw Error('برای این ترم سابقه حضور و غیاب ثبت شده است. برای حفظ سوابق، حذف خودکار متوقف شد؛ ابتدا باید وضعیت این سوابق مشخص شود.');
+      }
+      const termName=String(term.term_name||'این ترم');
+      const confirmed=window.confirm(
+        'حذف «'+termName+'»؟\n\n'+
+        'تمام جلسات مرتبط با این ترم ('+fa(sessionIds.length)+' جلسه) و نسخه‌های برنامه حذف می‌شوند.\n'+
+        'تمرین‌های انفرادی حفظ می‌شوند، اما از این ترم جدا خواهند شد.\n'+
+        'این عملیات قابل بازگشت نیست.'
+      );
+      if(!confirmed)return;
+      say('در حال حذف ترم و جلسات مرتبط…');
+      if((byTerm||[]).length){
+        const {error}=await db().from('class_sessions').delete().eq('term_id',termId);
+        if(error)throw error;
+      }
+      if(versionIds.length){
+        const {error}=await db().from('class_sessions').delete().in('schedule_version_id',versionIds);
+        if(error)throw error;
+      }
+      const {data:deleted,error:deleteError}=await db().from('student_terms').delete().eq('id',termId).eq('student_id',studentId).select('id');
+      if(deleteError)throw deleteError;
+      if(!deleted?.length)throw Error('ترم حذف نشد؛ ممکن است انتخاب هنرجو تغییر کرده باشد. پرونده را دوباره دریافت کن.');
+      await loadStudent(studentId);
+      say('ترم «'+termName+'» و '+fa(sessionIds.length)+' جلسه مرتبط با موفقیت حذف شد.');
+    }catch(error){
+      console.warn('GYM20 term deletion failed:',error);
+      say(error?.message||'حذف ترم انجام نشد. دوباره تلاش کن.',true);
+    }finally{
+      if(button)button.disabled=!String($('stTerm')?.value||'');
+    }
+  }
+
   async function loadTerm(id){
     const requestId=String(id||''),requestToken=++S.termLoadToken;
     const isCurrent=()=>requestToken===S.termLoadToken&&String(S.termId||'')===requestId;
