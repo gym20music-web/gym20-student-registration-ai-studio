@@ -1645,41 +1645,28 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
         const close=e=>{if(!pop.contains(e.target)&&e.target!==trigger){pop.remove();document.removeEventListener('pointerdown',close);}};
         setTimeout(()=>document.addEventListener('pointerdown',close),0);
     };
-    // Handle touch and mouse activation at pointerup (mobile browsers may
-    // suppress a synthesized click); retain click for keyboard activation.
-    const pointerKey='__gym20ManualCalendarPointerHandler';
-    const clickKey='__gym20ManualCalendarClickHandler';
-    if(window[pointerKey])window.removeEventListener('pointerup',window[pointerKey],true);
-    if(window[clickKey])window.removeEventListener('click',window[clickKey],true);
+    // Bind only to the actual button. A window capture listener can stop
+    // propagation before the button listener runs on touch devices.
+    const manualButton=root?.querySelector?.('#stManualCalendar');
+    if(!manualButton)return;
+    const previous=manualButton.__gym20CalendarHandlers;
+    if(previous){
+      manualButton.removeEventListener('pointerup',previous);
+      manualButton.removeEventListener('click',previous);
+    }
     let lastPointerActivationAt=0;
     const activateCalendar=e=>{
-      const trigger=e.currentTarget?.id==='stManualCalendar'
-        ?e.currentTarget
-        :e.target?.closest?.('#stManualCalendar');
-      if(!trigger||!root?.contains(trigger))return;
-      // Pointer-up is the primary mobile/mouse path. The real click is also
-      // accepted as a fallback; ignore its synthetic duplicate immediately
-      // after pointer-up so one tap never opens the drawer twice.
       if(e.type==='click'&&e.detail!==0&&performance.now()-lastPointerActivationAt<700)return;
       if(e.type==='pointerup')lastPointerActivationAt=performance.now();
-      e.preventDefault();e.stopImmediatePropagation();
-      try{openCalendar(trigger);}catch(error){
+      e.preventDefault();
+      try{openCalendar(manualButton);}catch(error){
         console.error('[GYM20] manual session calendar failed to open:',error);
         say(error?.message||'تقویم جلسات باز نشد؛ خطای اجرای دکمه را بررسی کن.',true);
       }
     };
-    window[pointerKey]=activateCalendar;
-    window[clickKey]=activateCalendar;
-    window.addEventListener('pointerup',activateCalendar,true);
-    window.addEventListener('click',activateCalendar,true);
-    // A direct button listener is a final fallback if a surrounding layer
-    // retargets or interferes with the window-level event target.
-    const manualButton=root?.querySelector?.('#stManualCalendar');
-    if(manualButton&&!manualButton.dataset.directCalendarActivation){
-      manualButton.dataset.directCalendarActivation='1';
-      manualButton.addEventListener('pointerup',activateCalendar);
-      manualButton.addEventListener('click',activateCalendar);
-    }
+    manualButton.__gym20CalendarHandlers=activateCalendar;
+    manualButton.addEventListener('pointerup',activateCalendar);
+    manualButton.addEventListener('click',activateCalendar);
   }
   async function ensureActiveDraft(){
     if(!S.termId)throw Error('ابتدا ترم موردنظر را انتخاب کن.');
