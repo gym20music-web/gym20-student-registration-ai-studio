@@ -2818,3 +2818,30 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   `;
   document.head.appendChild(style);
 })();
+
+
+/* Admin draft weekday chip: visually match the adjacent date/time/coach controls. */
+(function(){
+  const style=document.createElement('style');
+  style.id='stAdminWeekdayControlMatch';
+  style.textContent=`
+    html body :is(#adminModal #studentTermsTab, #studentTermsTab) #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-weekday{
+      display:flex!important;align-items:center!important;justify-content:center!important;
+      box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
+      height:31px!important;min-height:31px!important;max-height:31px!important;
+      margin:0!important;padding:3px 5px!important;
+      border:1px solid rgba(226,232,240,.48)!important;border-radius:7px!important;
+      background:linear-gradient(145deg,#232732,#191c23)!important;
+      color:#f8fafc!important;font-family:Vazirmatn,Arial,sans-serif!important;
+      font-size:9px!important;font-weight:650!important;line-height:1.2!important;
+      text-align:center!important;white-space:nowrap!important;
+      box-shadow:inset 0 1px 2px #0007,0 2px 6px #0002!important;
+    }
+    @media(max-width:390px){
+      html body :is(#adminModal #studentTermsTab, #studentTermsTab) #stDraftTable .st-session-fields.st-session-fields-modern>.st-session-weekday{
+        height:31px!important;min-height:31px!important;padding:2px!important;font-size:8px!important;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+})();
