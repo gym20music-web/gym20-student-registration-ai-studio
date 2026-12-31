@@ -1420,7 +1420,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     }catch(e){say(e.message||'آماده‌سازی ترم ناموفق بود.',true);}
   }
 
-  async function deleteSelectedTerm(){
+  async async function deleteSelectedTerm(){
     const termId=String($('stTerm')?.value||S.termId||'').trim();
     const studentId=String(S.studentId||'').trim();
     const term=S.terms.find(item=>String(item.id)===termId);
