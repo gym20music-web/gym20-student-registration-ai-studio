@@ -2633,66 +2633,86 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
 })();
 
 
-/* Mobile session editor: consistent two-column field layout. */
+/* Mobile session editor: four aligned fields with a readable date column. */
 (function(){
   const style=document.createElement('style');
-  style.id='stSessionFieldsTwoColumnMobile';
+  style.id='stSessionFieldsBalancedMobile';
   style.textContent=`
-    @media(max-width:600px){
+    #studentTermsTab .st-session-fields-modern{
+      display:grid!important;
+      grid-template-columns:minmax(0,.78fr) minmax(0,1.42fr) minmax(0,.9fr) minmax(0,.96fr)!important;
+      gap:6px!important;align-items:end!important;width:100%!important;
+    }
+    #studentTermsTab .st-session-fields-modern>.st-session-weekday,
+    #studentTermsTab .st-session-fields-modern>.st-session-field{
+      box-sizing:border-box!important;width:100%!important;min-width:0!important;
+      max-width:100%!important;margin:0!important;
+    }
+    #studentTermsTab .st-session-fields-modern>.st-session-field{
+      display:grid!important;grid-template-rows:14px 34px!important;
+      align-content:start!important;align-items:stretch!important;gap:3px!important;
+      padding:0!important;font-size:9px!important;line-height:14px!important;
+      white-space:nowrap!important;text-align:right!important;
+    }
+    #studentTermsTab .st-session-fields-modern>.st-session-weekday{
+      display:grid!important;grid-template-rows:14px 34px!important;
+      align-content:start!important;align-items:stretch!important;gap:3px!important;
+      box-sizing:border-box!important;height:auto!important;min-height:0!important;
+      padding:0!important;border:0!important;background:transparent!important;
+      box-shadow:none!important;color:inherit!important;font-size:9px!important;
+      line-height:14px!important;white-space:nowrap!important;text-align:right!important;
+    }
+    #studentTermsTab .st-session-fields-modern>.st-session-weekday::before{
+      content:'روز'!important;display:block!important;height:14px!important;
+      line-height:14px!important;text-align:right!important;
+      color:var(--text-secondary)!important;font-size:9px!important;
+    }
+    #studentTermsTab .st-session-fields-modern>.st-session-weekday{
+      position:relative!important;padding-top:0!important;
+    }
+    #studentTermsTab .st-session-fields-modern>.st-session-field>input,
+    #studentTermsTab .st-session-fields-modern>.st-session-field>.st-coach-swipe,
+    #studentTermsTab .st-session-fields-modern>.st-session-field>.st-custom-select,
+    #studentTermsTab .st-session-fields-modern>.st-session-field>select,
+    #studentTermsTab .st-session-fields-modern>.st-session-field>.st-custom-select>.st-custom-select-trigger{
+      display:flex!important;align-items:center!important;justify-content:center!important;
+      box-sizing:border-box!important;width:100%!important;min-width:0!important;
+      max-width:100%!important;height:34px!important;min-height:34px!important;
+      max-height:34px!important;margin:0!important;padding:0 4px!important;
+      border-radius:6px!important;font-size:9px!important;line-height:32px!important;
+    }
+    #studentTermsTab .st-session-fields-modern>.st-session-field>[data-jalali-date]{
+      direction:ltr!important;text-align:center!important;
+      font-family:Vazirmatn,Arial,sans-serif!important;
+      font-size:9px!important;font-weight:600!important;
+      letter-spacing:-.25px!important;font-variant-numeric:tabular-nums!important;
+      white-space:nowrap!important;overflow:visible!important;
+    }
+    #studentTermsTab .st-session-fields-modern .st-time-input{
+      direction:ltr!important;font-size:10px!important;
+      text-align:center!important;letter-spacing:0!important;
+      font-variant-numeric:tabular-nums!important;
+    }
+    #studentTermsTab .st-session-fields-modern .st-coach-swipe-name,
+    #studentTermsTab .st-session-fields-modern .st-custom-value{
+      display:block!important;max-width:100%!important;overflow:hidden!important;
+      text-overflow:ellipsis!important;white-space:nowrap!important;
+      font-size:9px!important;line-height:32px!important;
+    }
+    @media(max-width:390px){
       #studentTermsTab .st-session-fields-modern{
-        display:grid!important;
-        grid-template-columns:minmax(0,.82fr) minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr)!important;
-        gap:5px!important;align-items:end!important;width:100%!important;
-      }
-      #studentTermsTab .st-session-fields-modern>.st-session-weekday,
-      #studentTermsTab .st-session-fields-modern>.st-session-field{
-        box-sizing:border-box!important;width:100%!important;min-width:0!important;
-        max-width:100%!important;margin:0!important;
-      }
-      #studentTermsTab .st-session-fields-modern>.st-session-field{
-        display:grid!important;grid-template-rows:14px 34px!important;
-        align-content:start!important;align-items:stretch!important;gap:3px!important;
-        padding:0!important;font-size:9px!important;line-height:14px!important;
-        white-space:nowrap!important;text-align:right!important;
-      }
-      #studentTermsTab .st-session-fields-modern>.st-session-weekday{
-        display:grid!important;grid-template-rows:14px 34px!important;
-        align-content:start!important;align-items:stretch!important;gap:3px!important;
-        box-sizing:border-box!important;height:auto!important;min-height:0!important;
-        padding:0!important;border:0!important;background:transparent!important;
-        box-shadow:none!important;color:inherit!important;font-size:9px!important;
-        line-height:14px!important;white-space:nowrap!important;text-align:right!important;
-      }
-      #studentTermsTab .st-session-fields-modern>.st-session-weekday::before{
-        content:'روز'!important;display:block!important;height:14px!important;
-        line-height:14px!important;text-align:right!important;color:var(--text-secondary)!important;
-        font-size:9px!important;
-      }
-      #studentTermsTab .st-session-fields-modern>.st-session-weekday{
-        position:relative!important;
-      }
-      #studentTermsTab .st-session-fields-modern>.st-session-weekday{
-        padding-top:0!important;
+        grid-template-columns:minmax(0,.72fr) minmax(0,1.45fr) minmax(0,.88fr) minmax(0,.92fr)!important;
+        gap:4px!important;
       }
       #studentTermsTab .st-session-fields-modern>.st-session-field>input,
       #studentTermsTab .st-session-fields-modern>.st-session-field>.st-coach-swipe,
       #studentTermsTab .st-session-fields-modern>.st-session-field>.st-custom-select,
       #studentTermsTab .st-session-fields-modern>.st-session-field>select,
       #studentTermsTab .st-session-fields-modern>.st-session-field>.st-custom-select>.st-custom-select-trigger{
-        display:flex!important;align-items:center!important;justify-content:center!important;
-        box-sizing:border-box!important;width:100%!important;min-width:0!important;
-        max-width:100%!important;height:34px!important;min-height:34px!important;
-        max-height:34px!important;margin:0!important;padding:0 6px!important;
-        border-radius:6px!important;font-size:9px!important;line-height:32px!important;
+        padding:0 2px!important;font-size:8px!important;
       }
-      #studentTermsTab .st-session-fields-modern .st-time-input{
-        font-size:10px!important;text-align:center!important;letter-spacing:0!important;
-      }
-      #studentTermsTab .st-session-fields-modern .st-coach-swipe-name,
-      #studentTermsTab .st-session-fields-modern .st-custom-value{
-        display:block!important;max-width:100%!important;overflow:hidden!important;
-        text-overflow:ellipsis!important;white-space:nowrap!important;
-        font-size:9px!important;line-height:32px!important;
+      #studentTermsTab .st-session-fields-modern>.st-session-field>[data-jalali-date]{
+        font-size:8px!important;letter-spacing:-.35px!important;
       }
     }
   `;
