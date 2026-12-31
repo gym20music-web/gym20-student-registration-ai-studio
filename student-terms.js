@@ -2641,8 +2641,8 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     @media(max-width:600px){
       #adminModal #studentTermsTab .st-session-fields-modern{
         display:grid!important;
-        grid-template-columns:repeat(2,minmax(0,1fr))!important;
-        gap:8px 7px!important;align-items:start!important;width:100%!important;
+        grid-template-columns:minmax(0,.82fr) minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr)!important;
+        gap:5px!important;align-items:end!important;width:100%!important;
       }
       #adminModal #studentTermsTab .st-session-fields-modern>.st-session-weekday,
       #adminModal #studentTermsTab .st-session-fields-modern>.st-session-field{
