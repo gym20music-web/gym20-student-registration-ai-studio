@@ -3,6 +3,7 @@
   const SUPABASE_KEY='sb_publishable_hqqbaInJ5kXtySlybUdwjA_i0QHxpV3';
   const $=id=>document.getElementById(id);
   let activeTrainingReport=null;
+  let activeTrainingReportTermId='';
   let activeReportTerm=null;
   let refreshTrainingReportData=null;
   // Prevent an older exercise/goal response from overwriting a newer checkbox state.
@@ -967,6 +968,12 @@
     const loadSequence=++studentExerciseLoadSequence;
     const selectedTermId=$('termSelect')?.value||'';
     activeReportTerm=selectedTerm||terms.find(term=>String(term.id||'')===String(selectedTermId))||null;
+    const reportTermId=String(selectedTermId||'');
+    if(activeTrainingReportTermId!==reportTermId){
+      activeTrainingReportTermId=reportTermId;
+      activeTrainingReport=null;
+      activeCourseTrainingReport=null;
+    }
     if(list.dataset.loaded!=='1'){panel.classList.remove('hide');list.innerHTML='<div class="exercise-loading">در حال دریافت تمرین‌ها…</div>';}
     try{
       const exerciseResult=shortCode
@@ -993,8 +1000,6 @@
       ):[];
       // Goal/report RPCs are optional secondary data. Start them in the background
       // so a slow or failing report request can never block the exercise list.
-      activeTrainingReport=null;
-      activeCourseTrainingReport=null;
       if(shortCode){
         const courseItems=allItems.filter(item=>item.kind!=='group');
         Promise.all([
@@ -1295,7 +1300,7 @@
       applyScheduleData(data);
       // Start periodic exercise refresh only after the active term is available.
       // Keep the student exercise card close to real time without requiring a page reload.
-      window.setInterval(refreshStudentExercises,5000);
+      window.setInterval(refreshStudentExercises,3000);
       // While the performance report is open, check for changes more frequently.
       // loadStudentExercises updates the existing dialog in place, without a page reload.
       window.setInterval(()=>{if($('g20TrainingReport'))refreshStudentExercises();},2500);
@@ -1306,7 +1311,7 @@
       let refreshInFlight=false,lastRefreshAt=Date.now();
       const refreshPublishedSchedule=async(force=false)=>{
         if(refreshInFlight||document.visibilityState==='hidden')return;
-        if(!force&&Date.now()-lastRefreshAt<4000)return;
+        if(!force&&Date.now()-lastRefreshAt<2500)return;
         refreshInFlight=true;
         try{
           const fresh=await getSchedule();
@@ -1317,7 +1322,7 @@
         finally{refreshInFlight=false;}
       };
       // Keep the published schedule and exercises close to real time without requiring a manual reload.
-      window.setInterval(()=>refreshPublishedSchedule(false),15000)
+      window.setInterval(()=>refreshPublishedSchedule(false),3000)
       document.addEventListener('visibilitychange',()=>{
         if(document.visibilityState==='visible'){
           refreshPublishedSchedule(true);
