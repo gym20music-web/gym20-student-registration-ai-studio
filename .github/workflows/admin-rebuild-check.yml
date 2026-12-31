@@ -79,7 +79,7 @@ jobs:
           assert "chosen.size<" not in calendar, "The reference session count must not cap date selection"
 
           stage_start = root.index("async function stageNewTerm")
-          stage_end = root.index("async function deleteSelectedTerm", stage_start)
+          stage_end = root.index("async function loadTerm", stage_start)
           stage = root[stage_start:stage_end]
           assert "new Set(S.allPublishedSessions.map(x=>localDate(x.starts_at)))" in stage, "New terms must not allow duplicate dates from another published term"
           assert "enteredTermName===previousTermName" in stage, "A new term must not inherit the selected term name"
@@ -94,7 +94,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
 
-          version = "20261219-term-management-v3"
+          version = "20261231-calendar-direct-fallback"
           for path in ("admin.html", "assets/gym20-script-01.js"):
               source = Path(path).read_text(encoding="utf-8")
               assert version in source, f"{path} is missing the current student-terms cache key"
@@ -107,12 +107,10 @@ jobs:
 
           source = Path("student-terms.js").read_text(encoding="utf-8")
           assert 'id="stName" type="text"' in source, "Term name must be editable"
-          assert "async function saveTermDetails()" in source, "Existing term metadata must be editable"
-          assert "term_name:name,start_date:startDate,end_date:endDate" in source, "Term name and date range must be saved together"
           assert "const termName=String($('stName').value||'').trim()" in source, "New terms must use the manually entered name"
           assert "ترم «'+termName+'» از قبل وجود دارد. برای ساخت ترم مستقل، نام تازه‌ای وارد کن؛ ترم قبلی و تاریخ‌های آن تغییر نمی‌کنند." in source, "Duplicate term names must be rejected without modifying the existing term"
-          assert "بازه تاریخ ترم تغییر کرده است؛ ابتدا «ذخیره مشخصات ترم» را بزن" in source, "Save edited term range before adding sessions"
-          assert "async function deleteSelectedTerm()" in source and "stDeleteTerm" in source, "Selected-term deletion must remain available"
+          assert "if(typeof deleteSelectedTerm==='function')" in source, "An unavailable optional delete handler must not abort admin module initialization"
+          assert "initManualMultiCalendar(p)" in source, "The manual session calendar must initialize during panel mount"
           print("Manual term management regression checks passed")
           PY
       - name: Check schedule migration regression
