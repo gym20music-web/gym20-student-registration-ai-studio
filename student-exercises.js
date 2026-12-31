@@ -461,7 +461,7 @@
   }
   async function addExercise() {
     const input=$('gym20ExerciseInput'),button=$('gym20ExerciseAdd'),picker=$('gym20ExerciseCatalog');
-    const selectedRows=picker?Array.from(picker.querySelectorAll('[data-catalog-exercise]:checked')):[];
+    const selectedRows=picker?Array.from(picker.querySelectorAll('[data-catalog-exercise]:checked')).sort((a,b)=>Number(a.dataset.selectionOrder||Number.MAX_SAFE_INTEGER)-Number(b.dataset.selectionOrder||Number.MAX_SAFE_INTEGER)):[];
     const titles=selectedRows.length?selectedRows.map(check=>{
       const row=check.closest('.gym20-ex-catalog-row'),reps=row?.querySelector('.gym20-ex-reps')?.value||'',hold=row?.querySelector('.gym20-ex-hold')?.value||'';
       return formatCatalogExerciseTitle(check.value,reps,hold);
@@ -487,7 +487,7 @@
       if(error)throw error;
       if(input)input.value='';
       if(picker)picker.querySelectorAll('[data-catalog-exercise]:checked').forEach(check=>{
-        check.checked=false;const row=check.closest('.gym20-ex-catalog-row');
+        check.checked=false;delete check.dataset.selectionOrder;const row=check.closest('.gym20-ex-catalog-row');
         row?.querySelectorAll('.gym20-ex-catalog-value').forEach(value=>value.value='');row?.classList.remove('is-selected');
       });
       await loadStudentExercisesAdmin();
@@ -1309,6 +1309,14 @@
     });
     add.type = 'button';
     add.addEventListener('click', addExercise);
+    const catalogPicker=$('gym20ExerciseCatalog');
+    let catalogSelectionSequence=0;
+    catalogPicker?.addEventListener('change',event=>{
+      const checkbox=event.target.closest('[data-catalog-exercise]');
+      if(!checkbox||!catalogPicker.contains(checkbox))return;
+      if(checkbox.checked)checkbox.dataset.selectionOrder=String(++catalogSelectionSequence);
+      else delete checkbox.dataset.selectionOrder;
+    });
     input.addEventListener('keydown', event => {
       if (event.key === 'Enter') { event.preventDefault(); addExercise(); }
     });
