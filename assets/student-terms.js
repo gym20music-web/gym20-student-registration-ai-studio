@@ -1541,7 +1541,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       <div class="st-session-field"><span class="st-session-field-label">تاریخ</span><input id="stSessionDate'+n+'" class="st-table-input st-date-input" data-date="'+n+'" value="'+jalaliInput(isoDate)+'" data-jalali-date aria-label="تاریخ جلسه"></div>
       <div class="st-session-field"><span class="st-session-field-label">ساعت کلاس</span><input class="st-table-input st-time-input" type="text" lang="en" dir="ltr" inputmode="none" autocomplete="off" maxlength="5" readonly aria-haspopup="dialog" placeholder="22:57" data-time="'+n+'" value="'+localTime(r.starts_at)+'" aria-label="ساعت کلاس"></div>
       <div class="st-session-field"><span class="st-session-field-label">مربی</span><input type="hidden" data-coach="'+n+'" value="'+esc(r.coach_name==='بهروز'?'بهروز':'هانیه')+'"><button type="button" class="st-coach-swipe" data-coach-swipe="'+n+'" aria-label="تغییر مربی با کشیدن به چپ یا راست"><span class="st-coach-swipe-name">'+esc(r.coach_name==='بهروز'?'بهروز':'هانیه')+'</span></button></div>
-    </div></article></article>';
+    </div></article>';
     }).join('')+'</div>';
     bindJalaliDates($('stDraftTable'));
     initTermCalendars($('stDraftTable'));
