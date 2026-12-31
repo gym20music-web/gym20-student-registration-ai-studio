@@ -1628,7 +1628,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     // Replace the previous module instance's handler on every initialization.
     // A persistent DOM flag alone can leave a stale closure after the module reloads.
     const handlerKey='__gym20ManualCalendarClickHandler';
-    if(window[handlerKey])document.removeEventListener('click',window[handlerKey],true);
+    if(window[handlerKey])window.removeEventListener('click',window[handlerKey],true);
     const manualCalendarClickHandler=e=>{
       const trigger=e.target?.closest?.('#stManualCalendar');
       const panel=document.getElementById(TAB);
@@ -1640,7 +1640,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       }
     };
     window[handlerKey]=manualCalendarClickHandler;
-    document.addEventListener('click',manualCalendarClickHandler,true);
+    window.addEventListener('click',manualCalendarClickHandler,true);
   }
   async function ensureActiveDraft(){
     if(!S.termId)throw Error('ابتدا ترم موردنظر را انتخاب کن.');
