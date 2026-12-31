@@ -847,6 +847,7 @@ function switchAdminTab(tId){
   if(saveButton)saveButton.style.display=tId==='requestsTab'?'none':'block';
   if(tId==='requestsTab')loadRegistrationRequests();
   if(tId==='studentTermsTab'&&gym20OwnerAuthorized)loadGym20ExerciseAdminModule();
+  if(tId==='studentTermsTab'&&gym20OwnerAuthorized)window.dispatchEvent(new Event('gym20:student-terms-tab-opened'));
   if(tId==='exercisesTab')window.dispatchEvent(new Event('gym20:exercise-tab-opened'));
 }
 
@@ -1184,7 +1185,7 @@ function loadGym20AdminModules(){
     // Keep the student/term tab independent. Exercise tools are mounted lazily
     // after the student workspace is visible, so they cannot delay this tab.
     const requiredModules=[
-      '/student-terms.js?v=20261231-owner-auth-student-load-v1'
+      '/student-terms.js?v=20261231-student-tab-open-v2'
     ];
     const optionalModules=[
       '/student-push-admin.js?v=20261125-push-independent-v1'
