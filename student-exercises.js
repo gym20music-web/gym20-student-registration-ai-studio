@@ -1309,7 +1309,6 @@
     });
     add.type = 'button';
     add.addEventListener('click', addExercise);
-    const catalogPicker=$('gym20ExerciseCatalog');
     let catalogSelectionSequence=0;
     catalogPicker?.addEventListener('change',event=>{
       const checkbox=event.target.closest('[data-catalog-exercise]');
