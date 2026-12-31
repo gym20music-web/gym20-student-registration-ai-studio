@@ -995,7 +995,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     $('stName').addEventListener('input',()=>{$('stName').dataset.userEdited='1';$('stName').dataset.manuallyEdited='1';});
     $('stStart').addEventListener('change',syncTermName);
     $('stTerm').addEventListener('change',e=>{$('stDeleteTerm').disabled=!e.target.value;loadTerm(e.target.value);if(window.gym20SelectedStudentContext)window.gym20SelectedStudentContext.termId=String(e.target.value||'');window.dispatchEvent(new CustomEvent('gym20:student-term-selected',{detail:{studentId:String(S.studentId||''),termId:String(e.target.value||'')}}));});
-    $('stDeleteTerm').addEventListener('click',deleteSelectedTerm);
+    if(typeof deleteSelectedTerm==='function')$('stDeleteTerm').addEventListener('click',deleteSelectedTerm);else{$('stDeleteTerm').disabled=true;$('stDeleteTerm').title='حذف ترم در نسخه فعلی فعال نیست';}
     initManualMultiCalendar(p);
     $('stPublish').addEventListener('click',publish);
     $('stSavePushTemplates').addEventListener('click',savePushTemplates);
