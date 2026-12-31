@@ -1,5 +1,5 @@
 (() => {
-  const TAB='studentTermsTab', S={students:[],enrollments:[],terms:[],allPublishedSessions:[],studentId:'',termId:'',term:null,draftId:'',rows:[],manualDates:[],publishedId:null,publishedReadOnly:false,sessions:[],termEnrollmentIds:[],reminderDraft:{},pushTemplatesLoaded:false,trainingGoals:[],trainingDeadlineDays:10,trainingStartedAt:null,trainingGoalsStudentId:''};
+  const TAB='studentTermsTab', S={students:[],enrollments:[],terms:[],allPublishedSessions:[],studentId:'',termId:'',termLoadToken:0,term:null,draftId:'',rows:[],manualDates:[],publishedId:null,publishedReadOnly:false,sessions:[],termEnrollmentIds:[],reminderDraft:{},pushTemplatesLoaded:false,trainingGoals:[],trainingDeadlineDays:10,trainingStartedAt:null,trainingGoalsStudentId:''};
   const $=id=>document.getElementById(id);
   const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const fa=v=>Number(v||0).toLocaleString('fa-IR');
@@ -1319,6 +1319,8 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   window.addEventListener('gym20:student-terms-tab-opened',()=>{if(gym20OwnerAuthorized)loadStudents();});
 
   async function loadStudent(id){
+    // Invalidate any pending term load before switching student context.
+    S.termLoadToken++;
     S.studentId=id;S.allPublishedSessions=[];if($('stPushActiveCount')){$('stPushActiveCount').textContent=id?'…':'';$('stPushActiveCount').classList.remove('is-active','is-inactive');}if($('stStudentSelected'))$('stStudentSelected').dataset.studentId=id||'';S.termId='';S.term=null;S.terms=[];S.enrollments=[];S.rows=[];S.manualDates=[];S.draftId='';S.publishedId=null;S.publishedReadOnly=false;$('stManualCalendar').textContent='▦ انتخاب جلسات از تقویم';$('stManualCalendar').hidden=false;$('stPublish').hidden=false;$('stPublish').textContent='ثبت نهایی';$('stMain').classList.toggle('st-hide',!id);$('stSchedule').classList.add('st-hide');const reminderCard=$('stPushCard');if(reminderCard){reminderCard.hidden=false;reminderCard.classList.toggle('st-needs-student',!id);}if(!id){loadTrainingGoals('');const emptyContext={studentId:'',termId:'',studentName:'',terms:[]};window.gym20SelectedStudentContext=emptyContext;window.dispatchEvent(new CustomEvent('gym20:student-selected',{detail:emptyContext}));return;}
     try{say('در حال دریافت پرونده هنرجو…');const student=S.students.find(x=>x.id===id);
       const [er,tr]=await Promise.all([
@@ -1377,6 +1379,8 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   }
 
   async function stageNewTerm(selectedDates){
+    // A new-term flow supersedes any asynchronous load of the previously selected term.
+    S.termLoadToken++;
     const previousTermName=String(S.term?.term_name||'').trim();
     const enteredTermName=String($('stName')?.value||'').trim();
     const manuallyEnteredTermName=$('stName')?.dataset.manuallyEdited==='1';
@@ -1417,16 +1421,19 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
   }
 
   async function loadTerm(id){
-    S.manualDates=[];S.termId=id;S.term=S.terms.find(x=>x.id===id)||null;S.termEnrollmentIds=[];S.reminderDraft={};
+    const requestId=String(id||''),requestToken=++S.termLoadToken;
+    const isCurrent=()=>requestToken===S.termLoadToken&&String(S.termId||'')===requestId;
+    S.manualDates=[];S.termId=requestId;S.term=S.terms.find(x=>String(x.id)===requestId)||null;S.termEnrollmentIds=[];S.reminderDraft={};
     S.draftId='';S.rows=[];S.publishedId=null;S.publishedReadOnly=false;
     if(S.term){$('stStart').value=jalaliInput(S.term.start_date||'');$('stEnd').value=jalaliInput(S.term.end_date||'');$('stName').value=S.term.term_name||'';$('stName').dataset.userEdited='1';$('stName').dataset.manuallyEdited='0';}
     else{$('stName').dataset.userEdited='0';$('stName').dataset.manuallyEdited='0';syncTermName();}
-    $('stSchedule').classList.toggle('st-hide',!id);
+    $('stSchedule').classList.toggle('st-hide',!requestId);
     $('stManualCalendar').textContent='▦ انتخاب جلسات از تقویم';
     setTimeout(()=>enhanceAllSelects($('studentTermsTab')),0);
-    if(!id){$('stPublish').hidden=false;$('stManualCalendar').hidden=false;return;}
+    if(!requestId){$('stPublish').hidden=false;$('stManualCalendar').hidden=false;return;}
     try{
-      const {data,error}=await db().from('term_schedule_versions').select('id,status,version_number').eq('term_id',id).order('created_at',{ascending:false});if(error)throw error;
+      const {data,error}=await db().from('term_schedule_versions').select('id,status,version_number').eq('term_id',requestId).order('created_at',{ascending:false});if(error)throw error;
+      if(!isCurrent())return;
       const vs=data||[],pub=vs.find(v=>v.status==='published');
       S.publishedId=pub?.id||S.term?.published_version_id||null;
       S.draftId=vs.find(v=>v.status==='draft')?.id||'';
@@ -1434,15 +1441,17 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       // published sessions and their style links atomically under owner RLS.
       if(S.publishedId){
         say('در حال آماده‌سازی نسخه قابل ویرایش…');
-        const {data:editDraft,error:editDraftError}=await db().rpc('create_term_edit_draft',{p_term_id:id});
+        const {data:editDraft,error:editDraftError}=await db().rpc('create_term_edit_draft',{p_term_id:requestId});
         if(editDraftError)throw editDraftError;
+        if(!isCurrent())return;
         S.draftId=editDraft;
       }
       if(S.draftId){
         S.publishedReadOnly=false;
         $('stPublish').hidden=false;$('stPublish').textContent='ثبت نهایی و انتشار تغییرات';
         $('stManualCalendar').hidden=false;
-        await loadDraftRows();await renderBuilder();
+        const loaded=await loadDraftRows(S.draftId,requestToken);if(!loaded||!isCurrent())return;
+        await renderBuilder(requestId,requestToken);if(!isCurrent())return;
         say(S.publishedId?'نسخه ویرایشی آماده است؛ تغییرات را انجام بده و «ثبت نهایی و انتشار تغییرات» را بزن.':'پیش‌نویس ترم آماده و قابل ویرایش است.');
       }else if(S.publishedId){
         throw Error('نسخه ویرایشی این ترم آماده نشد؛ دوباره ترم را انتخاب کن یا وضعیت دسترسی مدیر را بررسی کن.');
@@ -1451,7 +1460,7 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
         $('stDraftTable').innerHTML='<p class="st-muted">برای این ترم هنوز برنامه‌ای ثبت نشده است.</p>';
         $('stSchedule').classList.remove('st-hide');
       }
-    }catch(e){say(e.message||'دریافت ترم ناموفق بود.',true);}
+    }catch(e){if(isCurrent())say(e.message||'دریافت ترم ناموفق بود.',true);}
   }
   // Published schedules are never edited in place. This renderer now always
   // uses the separate draft editor created by create_term_edit_draft().
@@ -1460,15 +1469,26 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
     drawDraft();
   }
 
-  async function loadDraftRows(){
-    if(!S.draftId)return;const {data,error}=await db().from('class_sessions').select('id,course_id,enrollment_id,session_number,starts_at,ends_at,venue,coach_name,notes,courses(name)').eq('schedule_version_id',S.draftId).order('starts_at');if(error)throw error;S.rows=(data||[]).map(x=>({...x,enrollment_ids:x.enrollment_id?[x.enrollment_id]:[]}));if(S.rows.length){const rr=await db().from('class_session_styles').select('session_id,enrollment_id').in('session_id',S.rows.map(x=>x.id));if(rr.error)throw rr.error;rr.data.forEach(z=>{const row=S.rows.find(x=>x.id===z.session_id);if(row)row.enrollment_ids.push(z.enrollment_id);});}normalizeDraftSessionNumbers();
+  async function loadDraftRows(draftId=S.draftId,requestToken=null){
+    const versionId=String(draftId||'');if(!versionId)return false;
+    const {data,error}=await db().from('class_sessions').select('id,course_id,enrollment_id,session_number,starts_at,ends_at,venue,coach_name,notes,courses(name)').eq('schedule_version_id',versionId).order('starts_at');if(error)throw error;
+    const rows=(data||[]).map(x=>({...x,enrollment_ids:x.enrollment_id?[x.enrollment_id]:[]}));
+    if(rows.length){const rr=await db().from('class_session_styles').select('session_id,enrollment_id').in('session_id',rows.map(x=>x.id));if(rr.error)throw rr.error;rr.data.forEach(z=>{const row=rows.find(x=>x.id===z.session_id);if(row)row.enrollment_ids.push(z.enrollment_id);});}
+    if(requestToken!==null&&requestToken!==S.termLoadToken)return false;
+    S.rows=rows;normalizeDraftSessionNumbers();return true;
   }
-  async function renderBuilder(){
-    const {data:links,error}=await db().from('term_enrollments').select('enrollment_id').eq('term_id',S.termId);if(error)throw error;
+  async function renderBuilder(termId,requestToken){
+    const id=String(termId||''),token=requestToken??S.termLoadToken;
+    if(!id)throw Error('برای دریافت سبک‌های ترم، ابتدا ترم را انتخاب کن.');
+    if(token!==S.termLoadToken||String(S.termId||'')!==id)return false;
+    const term=S.terms.find(x=>String(x.id)===id)||S.term;
+    if(!term||String(term.id)!==id)throw Error('ترم انتخاب‌شده دیگر فعال نیست؛ دوباره آن را انتخاب کن.');
+    const {data:links,error}=await db().from('term_enrollments').select('enrollment_id').eq('term_id',id);if(error)throw error;
+    if(token!==S.termLoadToken||String(S.termId||'')!==id)return false;
     const ids=(links||[]).map(x=>x.enrollment_id);S.termEnrollmentIds=ids;
     $('stManual')?.classList.remove('st-hide');
-    $('stStart').value=jalaliInput(S.term.start_date||'');$('stEnd').value=jalaliInput(S.term.end_date||'');$('stName').value=S.term.term_name||'';$('stName').dataset.userEdited='1';
-    drawDraft();
+    $('stStart').value=jalaliInput(term.start_date||'');$('stEnd').value=jalaliInput(term.end_date||'');$('stName').value=term.term_name||'';$('stName').dataset.userEdited='1';
+    drawDraft();return true;
   }
   function sessionState(r){
     const now=Date.now(),start=Date.parse(r?.starts_at||''),end=Date.parse(r?.ends_at||'');
