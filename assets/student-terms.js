@@ -531,6 +531,21 @@ css.textContent += '#stPushCard .st-reminder-row:not(.st-custom-push-row){displa
       @keyframes gym20StatusPulse{0%,100%{opacity:1;transform:scale(1);box-shadow:0 0 0 0 currentColor}50%{opacity:.48;transform:scale(.82);box-shadow:0 0 0 4px transparent}}
       @media(prefers-reduced-motion:reduce){#studentTermsTab .st-session-state.live:before,#studentTermsTab .st-session-state.next:before{animation:none;opacity:1;box-shadow:none}}
     `;
+    statusPaletteCss.textContent += `
+      /* Keep the admin session editor readable inside the narrow mobile sidebar layout. */
+      #studentTermsTab .st-sessions-grid{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+      #studentTermsTab .st-session-fields-modern{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;align-items:stretch!important}
+      #studentTermsTab .st-session-fields-modern .st-session-weekday{height:32px!important;min-height:32px!important;justify-content:flex-start!important;padding:0 9px!important;font-size:10px!important}
+      #studentTermsTab .st-session-fields-modern .st-session-field{min-width:0!important;font-size:9px!important;gap:4px!important}
+      #studentTermsTab .st-session-fields-modern input,#studentTermsTab .st-session-fields-modern .st-coach-swipe{width:100%!important;box-sizing:border-box!important;height:34px!important;min-height:34px!important;padding:4px 8px!important;font-size:11px!important}
+      #studentTermsTab .st-session-fields-modern .st-time-input{font-size:12px!important}
+      #studentTermsTab .st-session-head{gap:8px!important;margin-bottom:9px!important}
+      #studentTermsTab .st-session-head strong{font-size:11px!important}
+      #studentTermsTab .st-session-head .st-session-state{font-size:9px!important;padding:4px 8px!important}
+      #studentTermsTab .st-session-head .st-row-delete{width:30px!important;height:30px!important;min-height:30px!important;padding:3px!important}
+      #studentTermsTab .st-session-calendar{width:30px!important;height:30px!important;min-height:30px!important}
+      @media(max-width:390px){#studentTermsTab .st-session-fields-modern{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}#studentTermsTab .st-session-fields-modern .st-session-field{font-size:8px!important}}
+    `;
     document.head.appendChild(statusPaletteCss);
     const polishedScheduleReminderCss=document.createElement('style');
     polishedScheduleReminderCss.id='stPolishedScheduleReminderCss';
