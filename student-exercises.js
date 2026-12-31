@@ -227,6 +227,16 @@
       }
     }
   }
+  function syncIndividualExerciseCardVisibility(studentId) {
+    const card=$('gym20ExerciseIndividualToggle')?.closest('.gym20-exercise-individual-card');
+    const panel=$('gym20ExerciseIndividualPanel'),toggle=$('gym20ExerciseIndividualToggle');
+    const hasStudent=!!String(studentId||'');
+    if(card)card.hidden=!hasStudent;
+    if(!hasStudent&&panel){
+      panel.hidden=true;
+      if(toggle){toggle.setAttribute('aria-expanded','false');const chevron=toggle.querySelector('.gym20-exercise-panel-chevron');if(chevron)chevron.textContent='⌄';}
+    }
+  }
   function syncGroupExerciseCardVisibility(studentId) {
     const groupCard=$('gym20ExerciseGroupToggle')?.closest('.gym20-exercise-group-card');
     const groupPanel=$('gym20ExerciseGroupPanel'),groupToggle=$('gym20ExerciseGroupToggle');
@@ -240,6 +250,8 @@
     if(!select||!termSelect||!list)return;
     const studentId=String(detail.studentId||''),termId=String(detail.termId||'');
     syncGroupExerciseCardVisibility(studentId);
+    // Reveal the individual entry immediately; term loading is asynchronous.
+    syncIndividualExerciseCardVisibility(studentId);
     const revision=++selectionRevision;
     currentStudentId=studentId;
     ensureExerciseStudentOption(select,studentId,detail.studentName);
@@ -263,7 +275,7 @@
     termSelect.value=preferredTerm;
     currentTermId=preferredTerm;
     const individual=$('gym20ExerciseIndividualPanel'),toggle=$('gym20ExerciseIndividualToggle'),card=toggle?.closest('.gym20-exercise-individual-card');
-    if(card)card.hidden=false;
+    syncIndividualExerciseCardVisibility(studentId);
     if(individual)individual.hidden=true;
     if(toggle){toggle.setAttribute('aria-expanded','false');const chevron=toggle.querySelector('.gym20-exercise-panel-chevron');if(chevron)chevron.textContent='⌄';}
     if(preferredTerm)await loadStudentExercisesAdmin();
@@ -1033,7 +1045,9 @@
       if(goalsCard)integratedTab.appendChild(goalsCard);
       // Re-apply visibility after the cards reach their final DOM location. The
       // student-selected event can arrive before this lazy integration is attached.
-      syncGroupExerciseCardVisibility(String($('stStudentSelected')?.dataset.studentId||''));
+      const selectedStudentId=String($('stStudentSelected')?.dataset.studentId||'');
+      syncGroupExerciseCardVisibility(selectedStudentId);
+      syncIndividualExerciseCardVisibility(selectedStudentId);
       const legacyCard=panel.querySelector('.gym20-exercises-panel');
       if(legacyCard)legacyCard.hidden=true;
       panel.hidden=true;
@@ -1093,7 +1107,11 @@
     // only with the async student-selected event (which may race DOM attachment).
     const selectedStudentNode=$('stStudentSelected');
     if(selectedStudentNode&&!window.gym20ExerciseGroupVisibilityObserver){
-      const visibilityObserver=new MutationObserver(()=>syncGroupExerciseCardVisibility(String(selectedStudentNode.dataset.studentId||'')));
+      const visibilityObserver=new MutationObserver(()=>{
+        const selectedStudentId=String(selectedStudentNode.dataset.studentId||'');
+        syncGroupExerciseCardVisibility(selectedStudentId);
+        syncIndividualExerciseCardVisibility(selectedStudentId);
+      });
       visibilityObserver.observe(selectedStudentNode,{attributes:true,attributeFilter:['data-student-id']});
       window.gym20ExerciseGroupVisibilityObserver=visibilityObserver;
     }
